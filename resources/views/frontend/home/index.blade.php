@@ -1806,7 +1806,7 @@
                         <span>Premium Support Facility Management Ltd</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'المكتب الرئيسي - حي الفيصلية، جدة، المملكة العربية السعودية' : 'Head Office - Al Faisaliyyah, Jeddah, Saudi Arabia' }}</span>
                         <span class="psfm-phone-support-stack">
-                            <span>{{ $contact['phone_display'] }}</span>
+                            <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_client_trust_contact_call">{{ $contact['phone_display'] }}</a>
                             <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i> {{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                         </span>
                         <span>{{ app()->getLocale() === 'ar' ? 'واتساب الأعمال - ' : 'Business WhatsApp - ' }}{{ $contact['whatsapp_display'] }}</span>
