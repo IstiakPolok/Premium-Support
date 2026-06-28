@@ -1,0 +1,147 @@
+<?php
+
+$privacyEn = <<<'HTML'
+<div class="policy-content">
+    <h2>Privacy and Cookie Policy for Premium Support Facility Management Ltd</h2>
+    <p>Premium Support Facility Management Ltd (PSFM) respects the privacy of clients, website visitors, suppliers, candidates, employees, and business contacts who interact with PSFM through premium-sa.com, PSFM service channels, and approved administrative workflows. This policy explains how PSFM handles personal information, website data, cookies, tracking tools, forms, uploads, AI assistant enquiries, and third-party services used to support facility management, manpower supply, cleaning, maintenance, RFQ, recruitment, supplier, and client communication activities in Saudi Arabia and GCC markets.</p>
+
+    <h3>Information We Collect</h3>
+    <p>PSFM may collect information submitted through contact forms, RFQ forms, service booking forms, vendor registration forms, supplier documents, career applications, employee or support portal forms, AI assistant enquiries, WhatsApp links, telephone calls, email messages, and direct business communications. This may include name, company name, job title, phone number, WhatsApp number, email address, city, site location, service requirement, manpower quantity, preferred start date, project scope, uploaded files, CVs, supplier profile documents, commercial registration or VAT documents where voluntarily provided, and related information needed to review an enquiry or business request.</p>
+
+    <h3>How We Use Information</h3>
+    <p>Information is used to respond to enquiries, qualify leads, prepare quotations or proposals, review manpower and project requirements, coordinate service discussions, process vendor or candidate submissions, manage client communication, improve website performance, protect forms from spam or misuse, maintain business records, and support legitimate commercial, administrative, compliance, and operational purposes.</p>
+
+    <h3>Forms, Uploads, and Portal Requests</h3>
+    <p>Files and information uploaded through vendor, career, contact, RFQ, employee, supplier, or support workflows are used only for the purpose for which they were submitted, such as supplier evaluation, quotation review, HR screening, service planning, document verification, or business communication. Users should avoid submitting unnecessary sensitive information unless it is required for the specific request.</p>
+
+    <h3>Cookies and Similar Technologies</h3>
+    <p>The website may use cookies, Laravel session identifiers, CSRF protection tokens, browser storage, and similar technologies to keep forms secure, maintain session continuity, remember basic website preferences, prevent duplicate click submissions, support lead attribution, and improve website reliability. Some cookies or scripts may be provided by third-party services listed below when those services are enabled.</p>
+
+    <h3>Analytics, Tracking, and Website Measurement</h3>
+    <p>PSFM may use Google Analytics 4, Google Tag Manager, Google Search Console verification, Meta Pixel, conversion tracking, and internal lead tracking to understand website performance, traffic quality, service interest, CTA interactions, form submissions, and marketing effectiveness. Analytics configuration may include IP anonymization where supported. Tracking is used for business measurement and improvement, not for selling personal information.</p>
+
+    <h3>Google Services, Maps, and Anti-Spam Protection</h3>
+    <p>The website may use Google services including Google Analytics, Google Tag Manager, Google Search Console, Google Maps or Google Business Profile links, and Google reCAPTCHA where enabled. These services may process technical information such as device, browser, IP address, page URL, interaction data, or security tokens according to their own policies.</p>
+
+    <h3>AI Assistant and Automated Support</h3>
+    <p>The PSFM AI Assistant may process visitor messages, selected page context, and enquiry details to provide service guidance, qualify requests, and prepare lead information for PSFM review. Where the OpenAI-powered assistant is enabled, messages are processed server-side through approved AI configuration. The assistant does not issue final pricing, contracts, legal decisions, or binding commitments; PSFM staff review business enquiries before action.</p>
+
+    <h3>WhatsApp, Telephone, Email, and Third-Party Links</h3>
+    <p>The website includes telephone, email, WhatsApp, social sharing, map, and other third-party links. When a user clicks or uses these services, the relevant third party may receive information according to its own terms and privacy practices. PSFM may also use internal email notifications, CRM lead routing, WhatsApp alert workflows where configured, and admin review tools to handle submitted enquiries.</p>
+
+    <h3>Data Sharing</h3>
+    <p>PSFM does not sell personal information. PSFM may share limited information only where necessary for service delivery, quotation preparation, recruitment review, supplier evaluation, operational coordination, IT support, security monitoring, legal compliance, professional advice, or approved business administration. Access is limited to authorized PSFM personnel and approved service providers with a business need.</p>
+
+    <h3>Data Protection and Retention</h3>
+    <p>PSFM takes reasonable administrative, technical, and operational measures to protect submitted information from unauthorized access, misuse, loss, or disclosure. Information may be retained for as long as reasonably required for enquiry handling, service coordination, recruitment or supplier evaluation, accounting, legal, compliance, security, dispute resolution, or business record purposes, and then deleted or archived according to PSFM requirements.</p>
+
+    <h3>Your Privacy Choices</h3>
+    <p>You may request review, correction, update, withdrawal, or deletion of your information where legally and operationally appropriate. Browser settings may also allow users to block or delete cookies, although some website security, forms, or measurement features may not work correctly if cookies or scripts are disabled.</p>
+
+    <h3>Policy Review</h3>
+    <p>This policy is reviewed against the website's active forms, scripts, analytics, maps, communication links, AI assistant, and admin integrations. Last reviewed: 26 June 2026.</p>
+
+    <h3>Contact</h3>
+    <p>For privacy questions, contact PSFM at <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> or <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>, or call <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
+</div>
+HTML;
+
+$privacyAr = <<<'HTML'
+<div class="policy-content" dir="rtl" lang="ar">
+    <h2>سياسة الخصوصية وملفات تعريف الارتباط لشركة الدعم المتميز لإدارة المرافق المحدودة</h2>
+    <p>تحترم شركة الدعم المتميز لإدارة المرافق المحدودة (PSFM) خصوصية العملاء وزوار الموقع والموردين والمرشحين والموظفين وجهات الاتصال التجارية الذين يتعاملون مع الشركة من خلال premium-sa.com أو قنوات التواصل المعتمدة أو إجراءات الإدارة الداخلية. توضح هذه السياسة كيفية تعامل PSFM مع البيانات الشخصية وبيانات الموقع وملفات تعريف الارتباط وأدوات التتبع والنماذج والمرفقات واستفسارات المساعد الذكي والخدمات الخارجية المستخدمة لدعم خدمات إدارة المرافق وتوريد القوى العاملة والتنظيف والصيانة وطلبات عروض الأسعار والتوظيف والموردين والتواصل مع العملاء في المملكة العربية السعودية وأسواق الخليج.</p>
+
+    <h3>المعلومات التي نجمعها</h3>
+    <p>قد تجمع PSFM المعلومات المقدمة من خلال نماذج التواصل وطلبات عروض الأسعار وحجوزات الخدمات وتسجيل الموردين ومستندات الموردين وطلبات التوظيف ونماذج بوابة الموظفين أو الدعم واستفسارات المساعد الذكي وروابط واتساب والمكالمات الهاتفية والبريد الإلكتروني والتواصل التجاري المباشر. وقد تشمل هذه المعلومات الاسم، اسم الشركة، المسمى الوظيفي، رقم الهاتف، رقم واتساب، البريد الإلكتروني، المدينة، موقع العمل، الخدمة المطلوبة، عدد العمالة، تاريخ البدء المتوقع، نطاق المشروع، الملفات المرفقة، السير الذاتية، مستندات ملف المورد، السجل التجاري أو شهادة ضريبة القيمة المضافة عند تقديمها طوعا، وأي معلومات ذات صلة مطلوبة لمراجعة الاستفسار أو الطلب التجاري.</p>
+
+    <h3>كيفية استخدام المعلومات</h3>
+    <p>تستخدم المعلومات للرد على الاستفسارات، تأهيل العملاء المحتملين، إعداد عروض الأسعار أو المقترحات، مراجعة متطلبات القوى العاملة والمشاريع، تنسيق مناقشات الخدمة، معالجة طلبات الموردين أو المرشحين، إدارة التواصل مع العملاء، تحسين أداء الموقع، حماية النماذج من الرسائل المزعجة أو سوء الاستخدام، حفظ السجلات التجارية، ودعم الأغراض التجارية والإدارية والتشغيلية والامتثالية المشروعة.</p>
+
+    <h3>النماذج والمرفقات وطلبات البوابات</h3>
+    <p>تستخدم الملفات والمعلومات المرفوعة من خلال إجراءات الموردين أو التوظيف أو التواصل أو طلبات عروض الأسعار أو الموظفين أو الموردين أو الدعم فقط للغرض الذي قدمت من أجله، مثل تقييم الموردين، مراجعة عروض الأسعار، فرز طلبات الموارد البشرية، تخطيط الخدمة، التحقق من المستندات، أو التواصل التجاري. يجب على المستخدمين تجنب إرسال معلومات حساسة غير ضرورية ما لم تكن مطلوبة للطلب المحدد.</p>
+
+    <h3>ملفات تعريف الارتباط والتقنيات المشابهة</h3>
+    <p>قد يستخدم الموقع ملفات تعريف الارتباط ومعرفات جلسات Laravel ورموز حماية CSRF وتخزين المتصفح وتقنيات مشابهة للحفاظ على أمان النماذج، استمرار الجلسة، تذكر تفضيلات أساسية للموقع، منع تكرار إرسال النقرات، دعم تتبع العملاء المحتملين، وتحسين موثوقية الموقع. قد يتم توفير بعض ملفات تعريف الارتباط أو السكربتات من خلال خدمات خارجية مذكورة أدناه عند تفعيلها.</p>
+
+    <h3>التحليلات والتتبع وقياس أداء الموقع</h3>
+    <p>قد تستخدم PSFM خدمات Google Analytics 4 وGoogle Tag Manager والتحقق من Google Search Console وMeta Pixel وتتبع التحويلات والتتبع الداخلي للعملاء المحتملين لفهم أداء الموقع وجودة الزيارات والاهتمام بالخدمات وتفاعلات أزرار التواصل وإرسال النماذج وفعالية التسويق. قد يتضمن إعداد التحليلات إخفاء عنوان IP حيثما يكون ذلك مدعوما. يستخدم التتبع لأغراض القياس والتحسين التجاري وليس لبيع البيانات الشخصية.</p>
+
+    <h3>خدمات Google والخرائط والحماية من الرسائل المزعجة</h3>
+    <p>قد يستخدم الموقع خدمات Google بما في ذلك Google Analytics وGoogle Tag Manager وGoogle Search Console وروابط Google Maps أو ملف Google Business Profile وخدمة Google reCAPTCHA عند تفعيلها. قد تعالج هذه الخدمات معلومات تقنية مثل الجهاز والمتصفح وعنوان IP ورابط الصفحة وبيانات التفاعل أو رموز الأمان وفقا لسياساتها الخاصة.</p>
+
+    <h3>المساعد الذكي والدعم الآلي</h3>
+    <p>قد يعالج مساعد PSFM الذكي رسائل الزوار وسياق الصفحة المختار وتفاصيل الاستفسار لتقديم إرشاد حول الخدمات وتأهيل الطلبات وتجهيز معلومات العميل المحتمل لمراجعة فريق PSFM. عند تفعيل المساعد المدعوم من OpenAI، تتم معالجة الرسائل من جانب الخادم من خلال إعدادات الذكاء الاصطناعي المعتمدة. لا يصدر المساعد أسعارا نهائية أو عقودا أو قرارات قانونية أو التزامات ملزمة؛ وتتم مراجعة الاستفسارات التجارية من قبل فريق PSFM قبل اتخاذ أي إجراء.</p>
+
+    <h3>واتساب والهاتف والبريد الإلكتروني والروابط الخارجية</h3>
+    <p>يتضمن الموقع روابط للهاتف والبريد الإلكتروني وواتساب والمشاركة الاجتماعية والخرائط وروابط خارجية أخرى. عند نقر المستخدم على هذه الخدمات أو استخدامها، قد تتلقى الجهة الخارجية ذات الصلة معلومات وفقا لشروطها وسياساتها الخاصة. قد تستخدم PSFM أيضا إشعارات بريد إلكتروني داخلية، وتوجيه العملاء المحتملين في نظام CRM، وتنبيهات واتساب عند إعدادها، وأدوات مراجعة إدارية لمعالجة الاستفسارات المقدمة.</p>
+
+    <h3>مشاركة البيانات</h3>
+    <p>لا تبيع PSFM البيانات الشخصية. قد تشارك PSFM معلومات محدودة فقط عند الحاجة لتقديم الخدمة، إعداد عروض الأسعار، مراجعة التوظيف، تقييم الموردين، التنسيق التشغيلي، دعم تقنية المعلومات، مراقبة الأمان، الامتثال النظامي، الاستشارات المهنية، أو الإدارة التجارية المعتمدة. يقتصر الوصول على موظفي PSFM المخولين ومزودي الخدمة المعتمدين ممن لديهم حاجة تجارية لذلك.</p>
+
+    <h3>حماية البيانات والاحتفاظ بها</h3>
+    <p>تتخذ PSFM تدابير إدارية وتقنية وتشغيلية معقولة لحماية المعلومات المقدمة من الوصول غير المصرح به أو إساءة الاستخدام أو الفقدان أو الإفصاح. قد يتم الاحتفاظ بالمعلومات للمدة المطلوبة بشكل معقول لمعالجة الاستفسارات، تنسيق الخدمات، تقييم المرشحين أو الموردين، المحاسبة، الامتثال، الأمان، حل النزاعات، أو حفظ السجلات التجارية، ثم حذفها أو أرشفتها وفقا لمتطلبات PSFM.</p>
+
+    <h3>خيارات الخصوصية</h3>
+    <p>يمكنك طلب مراجعة معلوماتك أو تصحيحها أو تحديثها أو سحبها أو حذفها حيثما كان ذلك مناسبا من الناحية النظامية والتشغيلية. كما يمكن لإعدادات المتصفح السماح بحظر أو حذف ملفات تعريف الارتباط، مع ملاحظة أن بعض مزايا أمان الموقع أو النماذج أو القياس قد لا تعمل بشكل صحيح عند تعطيل ملفات تعريف الارتباط أو السكربتات.</p>
+
+    <h3>مراجعة السياسة</h3>
+    <p>تتم مراجعة هذه السياسة مقابل النماذج والسكربتات والتحليلات والخرائط وروابط التواصل والمساعد الذكي وتكاملات لوحة الإدارة الفعالة في الموقع. آخر مراجعة: 26 يونيو 2026.</p>
+
+    <h3>التواصل</h3>
+    <p>لأي استفسار متعلق بالخصوصية، يمكن التواصل مع PSFM عبر <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> أو <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>، أو الاتصال على <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
+</div>
+HTML;
+
+return [
+    'privacy' => $privacyEn,
+    'privacy_en' => $privacyEn,
+    'privacy_ar' => $privacyAr,
+
+    'terms' => <<<'HTML'
+<div class="policy-content">
+    <h2>Terms & Conditions for PSFM Website and Service Enquiries</h2>
+    <p>These Terms & Conditions apply to use of the PSFM website and to preliminary enquiries, quotation requests, and business communications. PSFM provides facility management, manpower supply, cleaning, housekeeping, maintenance, AC/HVAC, electrical, plumbing, civil works, MEP support, industrial support, logistics manpower, and contracting support services across Saudi Arabia.</p>
+    <h3>Website Information</h3>
+    <p>Website content is provided for general business information only. Service availability, scope, pricing, manpower quantities, mobilization timing, and delivery terms are confirmed only through an approved quotation, proposal, contract, work order, or written agreement from PSFM.</p>
+    <h3>Quotations and Proposals</h3>
+    <p>Quotations may require clarification of the service scope, site location, manpower quantity, access conditions, operating hours, safety requirements, materials, equipment, and site inspection where necessary. A quotation is not binding until accepted according to the stated terms.</p>
+    <h3>Service Scope Confirmation</h3>
+    <p>Facility management, manpower supply, cleaning, housekeeping, maintenance, AC/HVAC, electrical, plumbing, civil works, MEP support, industrial support, logistics manpower, and contracting services are delivered according to the confirmed scope. Any additional work, urgent response, change in manpower quantity, additional materials, or variation to agreed work may require revised pricing and approval.</p>
+    <h3>Client Responsibilities</h3>
+    <p>Clients are responsible for providing accurate requirement details, safe site access, required approvals, work permits where applicable, site contact persons, access instructions, and relevant safety or operational information before work begins.</p>
+    <h3>Safety and Access</h3>
+    <p>PSFM may delay, reschedule, or decline work where site access is unsafe, required approvals are not available, or conditions differ materially from the agreed scope. Clients must support safe access and comply with applicable site rules and legal requirements.</p>
+    <h3>Payments</h3>
+    <p>Payment terms are governed by the approved quotation, invoice, contract, or written agreement. Monthly contracts, project-based work, one-time services, and urgent requirements may have different payment conditions.</p>
+    <h3>Cancellation or Rescheduling</h3>
+    <p>Cancellations, delays, or rescheduling requests must be communicated as early as possible. Charges may apply where resources, manpower, materials, transport, permits, or scheduling have already been committed.</p>
+    <h3>Limitation of Liability</h3>
+    <p>To the extent permitted by applicable law, PSFM is not liable for indirect, incidental, consequential, or loss-of-business damages arising from website use or preliminary service discussions. Any service liability is subject to the terms of the applicable signed agreement or approved work order.</p>
+    <h3>Contact</h3>
+    <p>For service terms or quotation questions, contact <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> or <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>, or call <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
+</div>
+HTML,
+
+    'payment' => <<<'HTML'
+<div class="policy-content">
+    <h2>Payment Policy for PSFM Services</h2>
+    <p>This Payment Policy explains the general payment approach for PSFM service enquiries, quotations, contracts, and project-based work. Specific payment terms are confirmed in the approved quotation, invoice, proposal, contract, or work order.</p>
+    <h3>Accepted Payment Methods</h3>
+    <p>PSFM may accept bank transfer and other approved business payment methods agreed in writing. Payment details are provided through official quotations, invoices, or authorized PSFM communication channels.</p>
+    <h3>Advance Payment</h3>
+    <p>Advance payment may be required for new clients, urgent mobilization, project-based scopes, manpower deployment, material procurement, equipment-related work, or one-time service requirements. The required percentage or amount will be stated in the quotation or invoice.</p>
+    <h3>Monthly Service Contracts</h3>
+    <p>For monthly facility management, manpower supply, housekeeping, cleaning, maintenance, HVAC, or technical support contracts, invoices are issued according to the agreed billing cycle and payment terms.</p>
+    <h3>Project-Based Payments</h3>
+    <p>Project-based services may be billed by milestone, mobilization stage, completion stage, or agreed schedule. Variation work, additional manpower, extended hours, or extra materials may be billed separately after approval.</p>
+    <h3>Invoice Terms and Confirmation</h3>
+    <p>Clients should review invoices promptly and confirm payment within the agreed timeline. Bank transfer proof or payment confirmation may be requested to reconcile accounts and activate or continue service delivery.</p>
+    <h3>Late Payment</h3>
+    <p>Late payment may affect service continuation, manpower deployment, scheduling priority, delivery timelines, or account status. PSFM may pause or reschedule services where overdue invoices remain unresolved, subject to the applicable agreement.</p>
+    <h3>Refunds, Adjustments, and Credits</h3>
+    <p>Refunds or adjustments are reviewed case by case and depend on the approved scope, work performed, resources already mobilized, materials purchased, and written commercial agreement. Approved credits may be applied against future invoices where appropriate.</p>
+    <h3>Billing Support</h3>
+    <p>For payment confirmation, invoice questions, or billing support, contact PSFM at <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> or <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>, or call <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
+</div>
+HTML,
+];

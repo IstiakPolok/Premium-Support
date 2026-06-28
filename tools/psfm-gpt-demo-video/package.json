@@ -1,0 +1,19 @@
+{
+  "name": "psfm-gpt-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "still": "remotion still src/index.ts PSFMGPTDemo ../../outputs/psfm-gpt-demo-still.png --frame=900 --image-format=png",
+    "render": "remotion render src/index.ts PSFMGPTDemo ../../outputs/psfm-gpt-demo.mp4 --codec=h264 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.388",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "remotion": "^4.0.388"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "typescript": "^5.9.2"
+  }
+}

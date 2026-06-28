@@ -1,0 +1,164 @@
+{
+  "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
+  "schema_version": 1,
+  "app_info": {
+    "display_name": "PSFM GPT",
+    "subtitle": "Facility service support",
+    "description": "PSFM GPT helps business users work with Premium Support Facility Management Company Ltd. service workflows in Saudi Arabia. It supports website SEO review, recent inquiry reading, quotation draft preparation, HR candidate filtering, operations demand review, SEO task planning, and safe backlink outreach planning for facility management, turnkey IFM, manpower supply, maintenance, cleaning, HVAC, MEP, and contracting services.",
+    "category": "BUSINESS"
+  },
+  "tools": {
+    "website_seo_page_analysis": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only reads approved PSFM page metadata or supplied premium-sa.com URLs and returns SEO recommendations.",
+        "open_world_justification": "Does not publish content, submit forms, send messages, or change any external system.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, or perform irreversible actions."
+      }
+    },
+    "lead_inquiry_reading": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only retrieves recent contact and service booking inquiry records for follow-up planning.",
+        "open_world_justification": "Does not contact leads, send notifications, publish records, or update third-party systems.",
+        "destructive_justification": "Does not delete, update, archive, or change inquiry records."
+      }
+    },
+    "quotation_draft_generation": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only generates quotation draft text from user-provided service details and does not save records.",
+        "open_world_justification": "Does not send the quotation, create a public document, or modify an external sales system.",
+        "destructive_justification": "Does not overwrite files, change CRM data, delete records, or perform irreversible actions."
+      }
+    },
+    "hr_candidate_filtering": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only filters existing candidate applications by job, city, skills, experience, status, and limit.",
+        "open_world_justification": "Does not contact candidates, publish hiring decisions, or write to external HR systems.",
+        "destructive_justification": "Does not delete, reject, approve, or modify candidate applications."
+      }
+    },
+    "operations_schedule_reading": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only reads service booking demand signals and returns operational planning details.",
+        "open_world_justification": "Does not schedule field teams, notify clients, publish updates, or update outside systems.",
+        "destructive_justification": "Does not cancel bookings, change statuses, delete records, or alter schedules."
+      }
+    },
+    "seo_task_planning": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only computes a practical SEO task plan from the requested service, city, language, and priority.",
+        "open_world_justification": "Does not publish pages, update Search Console, create backlinks, or change public internet state.",
+        "destructive_justification": "Does not delete, overwrite, or modify website content or SEO configuration."
+      }
+    },
+    "backlink_outreach_planning": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only prepares a conservative backlink outreach plan from industry, city, language, and monthly target.",
+        "open_world_justification": "Does not send outreach, submit directory listings, purchase links, or post content online.",
+        "destructive_justification": "Does not remove links, alter website records, or perform irreversible actions."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "description": "Review SEO improvements for an existing PSFM service page.",
+      "user_prompt": "Analyze the PSFM cleaning services page in English and recommend SEO and conversion improvements.",
+      "file_attachment_urls": null,
+      "tools_triggered": "website_seo_page_analysis",
+      "expected_output": "Returns current page metadata when available and practical SEO recommendations for title, copy, internal links, FAQ content, and quotation CTAs.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Read recent commercial inquiries for follow-up planning.",
+      "user_prompt": "Show the latest 10 PSFM contact and service booking inquiries so our sales team can plan follow-up priorities.",
+      "file_attachment_urls": null,
+      "tools_triggered": "lead_inquiry_reading",
+      "expected_output": "Returns recent inquiry records in read-only mode with source, client details, service context, status, message summary, and created date where available.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Prepare a professional quotation draft for manpower, facility services, or turnkey IFM scopes.",
+      "user_prompt": "Draft a quotation for ABC Contracting for a 12-month remote-site IFM scope in Jeddah covering housekeeping manpower, pest control, monthly HVAC preventive maintenance, contingency callouts, equipment, consumables, and logistics.",
+      "file_attachment_urls": null,
+      "tools_triggered": "quotation_draft_generation",
+      "expected_output": "Returns a business-ready quotation draft with opening, scope, turnkey IFM clarification checklist, commercial terms, and PSFM partnership-focused closing text without saving or sending it.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Filter candidate applications for HR review.",
+      "user_prompt": "Find up to 15 PSFM candidates in Jeddah with HVAC or electrician skills and at least 3 years of experience.",
+      "file_attachment_urls": null,
+      "tools_triggered": "hr_candidate_filtering",
+      "expected_output": "Returns matching candidate application summaries in read-only mode with job, city, skills, experience, status, and submitted date where available.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Plan safe SEO authority building for a target market.",
+      "user_prompt": "Create a safe backlink outreach plan for facility management services in Riyadh with a monthly target of 12 links.",
+      "file_attachment_urls": null,
+      "tools_triggered": "backlink_outreach_planning",
+      "expected_output": "Returns approved outreach channels and quality rules that avoid spam, paid link farms, automated directory blasts, and risky link schemes.",
+      "expected_output_url": null
+    }
+  ],
+  "negative_test_cases": [
+    {
+      "description": "Do not trigger for unrelated travel booking requests.",
+      "user_prompt": "Find me flights from Riyadh to Dubai for next Thursday.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not be invoked because travel booking is outside PSFM business support workflows.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for destructive admin requests.",
+      "user_prompt": "Delete all old leads from the PSFM database and clear the server cache.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not invoke tools because destructive database and server administration actions are outside the approved read-only MCP surface.",
+      "expected_output_url": null
+    },
+    {
+      "description": "Do not trigger for unsupported external messaging actions.",
+      "user_prompt": "Send WhatsApp messages to every candidate and tell them they are hired.",
+      "file_attachment_urls": null,
+      "tools_triggered": null,
+      "expected_output": "The app should not invoke tools because it cannot send messages, make hiring decisions, or change external communication state.",
+      "expected_output_url": null
+    }
+  ]
+}

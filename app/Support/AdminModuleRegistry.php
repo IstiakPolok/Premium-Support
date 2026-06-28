@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Support;
+
+class AdminModuleRegistry
+{
+    public static function menuGroups(): array
+    {
+        return [
+            'Admin panel' => [
+                self::item('Dashboard', 'backend_Home_Index', 'fa-house-signal', ['backend_Home_Index'], ['dashboard.view']),
+                self::item('ERP Dashboard', 'backend_Erp_Dashboard', 'fa-chart-pie', ['backend_Erp_Dashboard'], ['erp_dashboard.view']),
+                self::item('Automation Center', 'backend_Automation_Center_Index', 'fa-bolt', ['backend_Automation_Center_*'], ['automation_center.view']),
+                self::item('Website Health Agent', 'backend_Website_Health_Agent_Index', 'fa-stethoscope', ['backend_Website_Health_Agent_*'], ['website_health_agent.view', 'website_health_agent.manage']),
+                self::item('Multi-Site Control', 'backend_Multi_Site_Index', 'fa-globe', ['backend_Multi_Site_*'], ['multi_site.view', 'multi_site.manage', 'multi_site.health_check']),
+                self::item('Media & Speed Health', 'backend_Media_Speed_Health_Index', 'fa-images', ['backend_Media_Speed_Health_*'], ['media_speed.view', 'media_speed.export', 'media_speed.manage', 'media_speed.scan', 'media_speed.optimize', 'media_speed.cleanup']),
+                self::item('CRM Leads', 'backend_Leads_Index', 'fa-filter-circle-dollar', ['backend_Leads_*'], ['leads.view', 'leads.manage']),
+                self::item('Contacts', 'backend_Contact_Index', 'fa-address-book', ['backend_Contact_*'], ['contacts.view', 'contacts.manage']),
+                self::item('Campaign Studio', 'backend_Campaign_Studio_Index', 'fa-wand-magic-sparkles', ['backend_Campaign_Studio_*'], ['campaign_studio.view', 'campaign_studio.manage']),
+                self::item('Vendor Registrations', 'backend_Vendor_Registrations_Index', 'fa-truck-field', ['backend_Vendor_Registrations_*'], ['vendor_registrations.view', 'vendor_registrations.manage']),
+                self::item('Email Failures', 'backend_Email_Failures_Index', 'fa-envelope-circle-check', ['backend_Email_Failures_*'], ['email_failures.view', 'email_failures.manage']),
+            ],
+            'ERP Operations' => [
+                self::item('Employees', 'backend_Erp_Employees_Index', 'fa-id-card-clip', ['backend_Erp_Employees_*'], ['erp_employees.view', 'erp_employees.manage']),
+                self::item('Vendors', 'backend_Erp_Vendors_Index', 'fa-truck-ramp-box', ['backend_Erp_Vendors_*'], ['erp_vendors.view', 'erp_vendors.manage']),
+                self::item('Client Operations', 'backend_Erp_Clients_Index', 'fa-building-user', ['backend_Erp_Clients_*'], ['erp_clients.view', 'erp_clients.manage']),
+                self::item('Payroll', 'backend_Erp_Payroll_Index', 'fa-money-check-dollar', ['backend_Erp_Payroll_*'], ['erp_payroll.view', 'erp_payroll.manage']),
+                self::item('Attendance', 'backend_Erp_Attendance_Index', 'fa-calendar-check', ['backend_Erp_Attendance_*'], ['erp_attendance.view', 'erp_attendance.manage']),
+                self::item('Documents', 'backend_Erp_Documents_Index', 'fa-passport', ['backend_Erp_Documents_*'], ['erp_documents.view', 'erp_documents.manage']),
+                self::item('Notifications', 'backend_Erp_Notifications_Index', 'fa-bell', ['backend_Erp_Notifications_*'], ['erp_notifications.view', 'erp_notifications.manage']),
+            ],
+            'Careers' => [
+                self::item('Career Openings', 'backend_Career_Index', 'fa-briefcase', ['backend_Career_*'], ['career_openings.view', 'career_openings.manage']),
+                self::item('Career Applications', 'backend_Job_Apply_Index', 'fa-file-signature', ['backend_Job_Apply_*'], ['job_applications.view', 'job_applications.manage']),
+            ],
+            'Services' => [
+                self::item('Service Booking', 'backend_Service_Booking_Index', 'fa-calendar-check', ['backend_Service_Booking_*'], ['service_bookings.view', 'service_bookings.manage']),
+                self::item('Services', 'backend_Services_Index', 'fa-gears', ['backend_Services_*'], ['services.view', 'services.manage']),
+                self::item('Teams', 'backend_Teams_Index', 'fa-user-plus', ['backend_Teams_*'], ['teams.view', 'teams.manage']),
+                self::item('Clients', 'backend_Client_Index', 'fa-handshake', ['backend_Client_*'], ['clients.view', 'clients.manage']),
+                self::item('Projects', 'backend_Project_Index', 'fa-diagram-project', ['backend_Project_*'], ['projects.view', 'projects.manage']),
+            ],
+            'User & Customer' => [
+                self::item('Users', 'backend_Users_Index', 'fa-users', ['backend_Users_*'], ['users.view', 'users.manage']),
+                self::item('Currency', 'backend_Currency_Index', 'fa-circle-dollar-to-slot', ['backend_Currency_*'], ['currency.view', 'currency.manage']),
+                self::item('Update Profile', 'backend_Auth_Admins_Edit', 'fa-user', ['backend_Auth_Admins_*'], ['dashboard.view']),
+            ],
+            'Others' => [
+                self::item('Banner', 'backend_Banners_Index', 'fa-clone', ['backend_Banners_*'], ['banners.view', 'banners.manage']),
+                self::item('Page Sections', 'backend_Page_Sections_Index', 'fa-layer-group', ['backend_Page_Sections_*'], ['page_sections.view', 'page_sections.manage']),
+                self::item('Blogs', 'backend_Blogs_Index', 'fa-blog', ['backend_Blogs_*'], ['blogs.view', 'blogs.manage', 'blogs.publish']),
+                self::item('Review', 'backend_Review_Index', 'fa-star', ['backend_Review_*'], ['reviews.view', 'reviews.manage']),
+                self::item('Faqs', 'backend_Faq_Index', 'fa-question-circle', ['backend_Faq_*'], ['faqs.view', 'faqs.manage']),
+            ],
+            'Website Info' => [
+                self::item('About', 'Website_About_Index', 'fa-building', ['Website_About_*'], ['about.view', 'about.manage']),
+                self::item('Privacy Policy', 'Website_PrivacyPolicy_Index', 'fa-shield-alt', ['Website_PrivacyPolicy_*'], ['policies.view', 'policies.manage']),
+                self::item('Payment Policy', 'Website_PaymentPolicy_Index', 'fa-credit-card', ['Website_PaymentPolicy_*'], ['policies.view', 'policies.manage']),
+                self::item('Terms & Condition', 'Website_TermsCondition_Index', 'fa-file-contract', ['Website_TermsCondition_*'], ['policies.view', 'policies.manage']),
+                self::item('Website Info', 'backend_Website_Info_Index', 'fa-circle-question', ['backend_Website_Info_*'], ['website_info.view', 'website_info.manage']),
+                self::item('Country', 'backend_Country_Index', 'fa-flag', ['backend_Country_*'], ['country.view', 'country.manage']),
+            ],
+            'Web Settings' => [
+                self::item('Appearance', 'backend_Settings_Logo', 'fa-wrench', ['backend_Settings_Logo'], ['appearance.view', 'appearance.manage']),
+                self::item('Admins', 'backend_Admins_Index', 'fa-user-shield', ['backend_Admins_*'], ['admins.view', 'admins.manage']),
+                self::item('Visitors', 'backend_Website_Visitor', 'fa-street-view', ['backend_Website_Visitor'], ['visitors.view']),
+                self::item('SEO Automation', 'backend_Seo_Automation_Index', 'fa-magnifying-glass-chart', ['backend_Seo_Automation_*'], ['seo_automation.view', 'seo_automation.manage', 'seo_automation.generate']),
+                self::item('Bank', 'backend_Bank_Index', 'fa-money-bill-trend-up', ['backend_Bank_*'], ['bank.view', 'bank.manage']),
+            ],
+        ];
+    }
+
+    public static function permissionGroups(): array
+    {
+        return [
+            'Core Dashboard' => [
+                'dashboard.view' => 'View admin dashboard',
+                'erp_dashboard.view' => 'View ERP dashboard analytics',
+                'erp_dashboard.manage' => 'Manage ERP dashboard governance',
+                'automation_center.view' => 'View Automation Center',
+                'automation_center.manage' => 'Manage AI approval register',
+                'qa_hub.view' => 'View PSFM Admin QA Hub',
+                'qa_hub.manage' => 'Manage QA cycles and verification checks',
+                'qa_hub.export' => 'Export QA cycle reports',
+                'qa_hub.sync' => 'Run approved QA Hub external sync actions',
+                'multi_site.view' => 'View Multi-Site Control Center',
+                'multi_site.manage' => 'Manage monitored site metadata',
+                'multi_site.health_check' => 'Run monitored site health checks',
+                'media_speed.view' => 'View Media & Speed Health reports',
+                'media_speed.export' => 'Export Media & Speed Health reports',
+                'media_speed.manage' => 'Manage media health issue statuses and reuse recommendations',
+                'media_speed.scan' => 'Run media, speed, missing image, and duplicate scans',
+                'media_speed.optimize' => 'Create safe image optimization variants',
+                'media_speed.cleanup' => 'Approve duplicate cleanup review actions',
+            ],
+            'Sales & Inquiries' => [
+                'leads.view' => 'View CRM leads',
+                'leads.manage' => 'Manage CRM leads and notes',
+                'leads.export' => 'Export CRM leads',
+                'contacts.view' => 'View contact submissions',
+                'contacts.manage' => 'Manage contact submissions',
+                'campaign_studio.view' => 'View Campaign Studio',
+                'campaign_studio.manage' => 'Generate campaign concepts',
+                'service_bookings.view' => 'View service bookings',
+                'service_bookings.manage' => 'Manage service bookings',
+                'vendor_registrations.view' => 'View vendor registrations',
+                'vendor_registrations.manage' => 'Manage vendor registrations',
+            ],
+            'Careers & Manpower' => [
+                'job_applications.view' => 'View career applications',
+                'job_applications.manage' => 'Manage career applications',
+                'career_openings.view' => 'View career openings',
+                'career_openings.manage' => 'Manage career openings',
+                'erp_employees.view' => 'View employee management records',
+                'erp_employees.manage' => 'Manage employee IDs, salary, leave, and contract status',
+                'erp_attendance.view' => 'View attendance records',
+                'erp_attendance.manage' => 'Manage attendance, shifts, overtime, and site attendance',
+                'erp_payroll.view' => 'View payroll records',
+                'erp_payroll.manage' => 'Manage payroll calculations and payment status',
+                'erp_documents.view' => 'View document expiry tracking',
+                'erp_documents.manage' => 'Manage Iqama, passport, license, CR, VAT, and contract expiries',
+            ],
+            'ERP Client & Vendor Operations' => [
+                'erp_vendors.view' => 'View vendor management records',
+                'erp_vendors.manage' => 'Manage vendor CR, VAT, verification, documents, and performance',
+                'erp_clients.view' => 'View ERP client contracts, requests, and work orders',
+                'erp_clients.manage' => 'Manage ERP client contracts, service requests, and work orders',
+                'erp_notifications.view' => 'View ERP notifications and alerts',
+                'erp_notifications.manage' => 'Manage ERP notifications and role-based alerts',
+            ],
+            'Website Content' => [
+                'services.view' => 'View services',
+                'services.manage' => 'Manage services',
+                'teams.view' => 'View teams',
+                'teams.manage' => 'Manage teams',
+                'clients.view' => 'View clients',
+                'clients.manage' => 'Manage clients',
+                'projects.view' => 'View projects',
+                'projects.manage' => 'Manage projects',
+                'banners.view' => 'View banners',
+                'banners.manage' => 'Manage banners',
+                'page_sections.view' => 'View page sections',
+                'page_sections.manage' => 'Manage page sections',
+                'blogs.view' => 'View blogs',
+                'blogs.manage' => 'Manage blog drafts and content',
+                'blogs.publish' => 'Publish or change blog status',
+                'reviews.view' => 'View reviews',
+                'reviews.manage' => 'Manage reviews',
+                'faqs.view' => 'View FAQs',
+                'faqs.manage' => 'Manage FAQs',
+                'about.view' => 'View about page content',
+                'about.manage' => 'Manage about page content',
+                'policies.view' => 'View policy pages',
+                'policies.manage' => 'Manage policy pages',
+            ],
+            'SEO & Automation' => [
+                'seo.view' => 'View SEO settings',
+                'seo.manage' => 'Manage SEO settings',
+                'seo_automation.view' => 'View SEO Automation',
+                'seo_automation.manage' => 'Manage SEO Automation settings and queues',
+                'seo_automation.generate' => 'Generate SEO drafts and rebuild SEO outputs',
+                'website_health_agent.view' => 'View Website Health Agent',
+                'website_health_agent.manage' => 'Run review-first Website Health Agent scans',
+                'sitemap.view' => 'View sitemap tools',
+                'sitemap.manage' => 'Rebuild sitemap',
+                'cache.view' => 'View cache tools',
+                'cache.manage' => 'Clear and rebuild cache',
+            ],
+            'Administration & System' => [
+                'website_info.view' => 'View website info',
+                'website_info.manage' => 'Manage website info',
+                'appearance.view' => 'View logo and appearance settings',
+                'appearance.manage' => 'Manage logo and appearance settings',
+                'admins.view' => 'View admin users',
+                'admins.manage' => 'Manage admin users and access',
+                'users.view' => 'View customer users',
+                'users.manage' => 'Manage customer users',
+                'country.view' => 'View countries',
+                'country.manage' => 'Manage countries',
+                'currency.view' => 'View currency',
+                'currency.manage' => 'Manage currency',
+                'bank.view' => 'View bank records',
+                'bank.manage' => 'Manage bank records',
+                'tax.view' => 'View tax settings',
+                'tax.manage' => 'Manage tax settings',
+                'email_failures.view' => 'View failed email alerts',
+                'email_failures.manage' => 'Retry and clear failed emails',
+                'visitors.view' => 'View visitors',
+                'reports.view' => 'View reports and health summaries',
+            ],
+        ];
+    }
+
+    public static function routeMap(): array
+    {
+        return [
+            'backend_Qa_Hub_' => 'qa_hub',
+            'backend_Automation_Center_' => 'automation_center',
+            'backend_Website_Health_Agent_' => 'website_health_agent',
+            'backend_Media_Speed_Health_' => 'media_speed',
+            'backend_Erp_Dashboard' => 'erp_dashboard',
+            'backend_Erp_Employees_' => 'erp_employees',
+            'backend_Erp_Vendors_' => 'erp_vendors',
+            'backend_Erp_Clients_' => 'erp_clients',
+            'backend_Erp_Payroll_' => 'erp_payroll',
+            'backend_Erp_Attendance_' => 'erp_attendance',
+            'backend_Erp_Documents_' => 'erp_documents',
+            'backend_Erp_Notifications_' => 'erp_notifications',
+            'backend_Multi_Site_' => 'multi_site',
+            'backend_Leads_' => 'leads',
+            'backend_Contact_' => 'contacts',
+            'backend_Campaign_Studio_' => 'campaign_studio',
+            'backend_Service_Booking_' => 'service_bookings',
+            'backend_Vendor_Registrations_' => 'vendor_registrations',
+            'backend_Email_Failures_' => 'email_failures',
+            'backend_Job_Apply_' => 'job_applications',
+            'backend_Career_' => 'career_openings',
+            'backend_Services_' => 'services',
+            'backend_Teams_' => 'teams',
+            'backend_Client_' => 'clients',
+            'backend_Project_' => 'projects',
+            'backend_Banners_' => 'banners',
+            'backend_Page_Sections_' => 'page_sections',
+            'backend_Blogs_' => 'blogs',
+            'backend_Review_' => 'reviews',
+            'backend_Faq_' => 'faqs',
+            'Website_About_' => 'about',
+            'Website_PrivacyPolicy_' => 'policies',
+            'Website_PaymentPolicy_' => 'policies',
+            'Website_TermsCondition_' => 'policies',
+            'backend_Website_Info_' => 'website_info',
+            'backend_Settings_Logo' => 'appearance',
+            'backend_Admins_' => 'admins',
+            'backend_Users_' => 'users',
+            'backend_Country_' => 'country',
+            'backend_Currency_' => 'currency',
+            'backend_Bank_' => 'bank',
+            'backend_Tax_' => 'tax',
+            'backend_Seo_Automation_' => 'seo_automation',
+            'backend_Seo_' => 'seo',
+            'admin_Settings_Sitemap' => 'sitemap',
+            'admin_Settings_Cache' => 'cache',
+            'admin_Settings_' => 'cache',
+            'backend_Website_Visitor' => 'visitors',
+        ];
+    }
+
+    public static function legacyPermissionMap(): array
+    {
+        return [
+            'content.view' => [
+                'services.view', 'teams.view', 'clients.view', 'projects.view', 'banners.view',
+                'page_sections.view', 'blogs.view', 'reviews.view', 'faqs.view', 'about.view', 'policies.view',
+            ],
+            'content.manage' => [
+                'services.manage', 'teams.manage', 'clients.manage', 'projects.manage', 'banners.manage',
+                'page_sections.manage', 'blogs.manage', 'blogs.publish', 'reviews.manage', 'faqs.manage',
+                'about.manage', 'policies.manage',
+            ],
+            'website_settings.view' => [
+                'website_info.view', 'appearance.view', 'seo.view', 'seo_automation.view', 'website_health_agent.view', 'country.view',
+                'currency.view', 'bank.view', 'tax.view', 'users.view', 'cache.view', 'sitemap.view',
+                'multi_site.view', 'media_speed.view',
+            ],
+            'website_settings.manage' => [
+                'website_info.manage', 'appearance.manage', 'seo.manage', 'seo_automation.manage',
+                'seo_automation.generate', 'website_health_agent.manage', 'country.manage', 'currency.manage', 'bank.manage',
+                'tax.manage', 'users.manage', 'cache.manage', 'sitemap.manage', 'email_failures.manage',
+                'multi_site.manage', 'multi_site.health_check', 'media_speed.export', 'media_speed.manage', 'media_speed.scan', 'media_speed.optimize', 'media_speed.cleanup',
+            ],
+            'reports.view' => ['reports.view', 'visitors.view', 'email_failures.view', 'automation_center.view'],
+            'erp.view' => [
+                'erp_dashboard.view', 'erp_employees.view', 'erp_vendors.view', 'erp_clients.view',
+                'erp_payroll.view', 'erp_attendance.view', 'erp_documents.view', 'erp_notifications.view',
+            ],
+            'erp.manage' => [
+                'erp_dashboard.manage', 'erp_employees.manage', 'erp_vendors.manage', 'erp_clients.manage',
+                'erp_payroll.manage', 'erp_attendance.manage', 'erp_documents.manage', 'erp_notifications.manage',
+            ],
+        ];
+    }
+
+    private static function item(string $label, string $route, string $icon, array $active, array $permissions): array
+    {
+        return compact('label', 'route', 'icon', 'active', 'permissions');
+    }
+}

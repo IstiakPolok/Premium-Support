@@ -1,0 +1,77 @@
+/vendor/
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Laravel 4 specific
+bootstrap/compiled.php
+app/storage/
+
+# Laravel 5 & Lumen specific
+public/storage
+public/hot
+
+# Laravel 5 & Lumen specific with changed public path
+public_html/storage
+public_html/hot
+
+storage/*.key
+.env
+Homestead.yaml
+Homestead.json
+/.vagrant
+.phpunit.result.cache
+
+/public/build
+/storage/pail
+.env.backup
+.env.production
+.phpactor.json
+auth.json
+
+# Local automation, browser, and QA artifacts
+.preview-logs/
+outputs/
+_cleanup_review/
+*.log
+*.err.log
+*.out.log
+*.tmp
+*.cache
+*.bak
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.mp4
+*.mov
+outputs-*.png
+
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local IDE/runtime files
+.vscode/
+.codex/
+.phpunit.result.cache
+
+# Deployment packages and recovered/external workspaces
+build/
+deployment-packages/
+deploy/
+psfm-bangladesh-source-recovered/
+psfm-sa-on-demand-site/
+
+# Local database/runtime dumps
+*.sqlite
+*.sqlite-*
+storage/logs/*
+!storage/logs/.gitignore
+
+# User-uploaded/private documents
+media/contact/
+media/job-applie/
+media/passport/
+media/vendor-registration/

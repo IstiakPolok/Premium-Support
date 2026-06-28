@@ -1,0 +1,10 @@
+.homepage-hero .hero-layout::before,
+.site-breadcrumb-wrapper .container::before {
+    content: none !important;
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    background: none !important;
+    background-image: none !important;
+    filter: none !important;
+}

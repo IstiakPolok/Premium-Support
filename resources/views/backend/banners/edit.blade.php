@@ -1,0 +1,135 @@
+@extends('backend.layouts.master')
+@section('content')
+    <!-- Container fluid -->
+    <section class="p-2 p-lg-4 container-fluid">
+        <div class="row">
+            <!-- Page header -->
+            <div class="col-lg-12 col-md-12 col-12">
+                <div class="pb-3 mb-3 border-bottom d-md-flex align-items-center justify-content-between">
+                    <div class="mb-3 mb-md-0">
+                        <h1 class="mb-1 h2 fw-bold">Update Banner</h1>
+                        <!-- Breadcrumb -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="{{ route('backend_Home_Index') }}">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item"><a href="{{ route('backend_Banners_Index') }}">Banners</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">
+                                    Update Post
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <div>
+                        <a href="{{ route('backend_Banners_Index') }}" class="btn btn-outline-secondary">
+                            Back to All Banners
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form action="{{ route('backend_Banners_Update', $banner->id) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+
+            <div class="row">
+                <div class="col-xl-9 col-lg-8 col-md-12 col-12">
+                    <!-- Card -->
+                    <div class="mb-4 card">
+                        <!-- Card header -->
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-circle-info me-2"></i>
+                                Update Banner
+                            </h4>
+                        </div>
+                        <!-- card body -->
+                        <div class="card-body">
+                            <!-- row -->
+                            <div class="row gx-3">
+
+                                <!-- input -->
+                                <div class="mb-3 col-md-12">
+                                    <label class="form-label" for="title">
+                                        Title
+                                    </label>
+                                    <input type="text" name="title" value="{{ old('title') ?? $banner->title }}"
+                                        class="form-control" placeholder="Enter Banner Title" id="title">
+                                </div>
+
+                                <!-- input -->
+                                <div class="mb-3 col-md-12">
+                                    <label class="form-label" for="sort_description">
+                                        Sort Description
+                                    </label>
+                                    <textarea name="sort_description" class="form-control" id="sort_description" rows="3">{{ old('sort_description') ?? $banner->sort_description }}</textarea>
+                                </div>
+
+                                <!-- input -->
+                                <div class="mb-3 col-md-12">
+                                    <label class="form-label" for="image">
+                                        Banner Image <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="file" name="image" class="form-control" id="image">
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-lg-4 col-md-12 col-12">
+                    <!-- Card  -->
+                    <div class="mb-4 card">
+                        <!-- Card header -->
+                        <div class="card-header">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-circle-info me-2"></i>
+                                Others Info
+                            </h4>
+                        </div>
+                        <!-- Card Header -->
+                        <div class="card-body">
+                            <!-- input -->
+                            <img src="{{ asset('/media/banner') . '/' . $banner->image }}" alt="1"
+                                class="rounded img-fluid">
+                        </div>
+                    </div>
+                    <!-- Card  -->
+                    <div class="mb-4 card">
+                        <!-- Card Header -->
+                        <div class="card-header">
+                            <!-- Input -->
+                            <div class="mb-3 col-md-12">
+                                <label class="form-label" for="status_class">
+                                    Banner Status <span class="text-danger">*</span>
+                                </label>
+                                <select name="status" class="form-select text-dark" id="status_class">
+                                    <option value="1" {{ old("status", $banner["status"]) == 1 ? 'selected' : '' }}>
+                                        Active
+                                    </option>
+                                    <option value="2" {{ old("status", $banner["status"]) == 2 ? 'selected' : '' }}>
+                                        Pending
+                                    </option>
+                                    <option value="3" {{ old("status", $banner["status"]) == 0 ? 'selected' : '' }}>
+                                        Draft
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="">
+                        <!-- List group -->
+                        <div class="d-flex justify-content-end">
+                            <!-- buttons -->
+                            <a href="{{ route('backend_Banners_Index') }}" class="btn btn-outline-primary me-2">Cancel</a>
+                            <button class="btn btn-outline-danger me-2" type="reset">Reset</button>
+                            <button class="btn btn-primary" type="submit">Publish</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+@endsection

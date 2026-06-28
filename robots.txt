@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /user/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Allow: /
+
+Sitemap: https://www.premium-sa.com/sitemap.xml

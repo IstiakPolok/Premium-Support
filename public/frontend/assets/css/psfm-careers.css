@@ -1,0 +1,709 @@
+.career-shell {
+    padding: 110px 0;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.career-hero-panel,
+.career-openings-panel,
+.career-benefits-panel,
+.career-form-panel,
+.career-cta-panel {
+    background: #fff;
+    border: 1px solid var(--psfm-line);
+    border-radius: var(--psfm-radius-xl);
+    box-shadow: var(--psfm-shadow-soft);
+}
+
+.career-hero-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.74fr);
+    gap: 30px;
+    padding: 34px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.career-hero-panel--text-only {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.career-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(217, 31, 41, 0.08);
+    color: var(--psfm-red);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.career-hero-panel h1 {
+    margin-bottom: 16px;
+    line-height: 1.08;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.career-hero-panel p {
+    color: var(--psfm-muted);
+    line-height: 1.8;
+    margin-bottom: 0;
+}
+
+.career-hero-media {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    min-height: clamp(300px, 27vw, 430px);
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(120deg, rgba(9, 21, 38, 0.22), rgba(9, 21, 38, 0.06));
+}
+
+.career-hero-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.career-hero-overlay {
+    position: absolute;
+    inset: auto 20px 20px 20px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: rgba(9, 21, 38, 0.82);
+    color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+}
+
+.career-hero-overlay strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #fff;
+}
+
+.career-benefits-grid,
+.career-openings-grid {
+    display: grid;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.career-benefits-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.career-benefit-card,
+.career-opening-card {
+    height: 100%;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--psfm-line);
+    border-radius: var(--psfm-corp-card-radius, 8px);
+    background: #fff;
+    box-shadow: var(--psfm-corp-card-shadow, 0 10px 24px rgba(9, 21, 38, 0.06));
+}
+
+.career-opening-card {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.34fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: stretch;
+    min-width: 0;
+    padding: 18px;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(247, 250, 253, 0.98)),
+        radial-gradient(circle at 92% 8%, rgba(217, 31, 41, 0.08), transparent 32%);
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.career-opening-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(237, 28, 36, 0.2);
+    box-shadow: var(--psfm-corp-card-shadow-hover, 0 16px 34px rgba(9, 21, 38, 0.1));
+}
+
+.career-benefit-card i,
+.career-opening-meta i {
+    color: var(--psfm-red);
+}
+
+.career-opening-card.is-selected {
+    border-color: rgba(217, 31, 41, 0.3);
+    box-shadow: 0 20px 50px rgba(217, 31, 41, 0.12);
+}
+
+.career-opening-card h3 {
+    margin-bottom: 10px;
+    font-size: 1.24rem;
+    overflow-wrap: anywhere;
+}
+
+.career-opening-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 4px 4px 4px 0;
+}
+
+.career-opening-image {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 230px;
+    aspect-ratio: auto;
+    margin-bottom: 0;
+    border-radius: var(--psfm-corp-card-radius, 8px);
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(245, 248, 252, 0.98), rgba(238, 243, 249, 0.98));
+    border: 1px solid rgba(9, 21, 38, 0.08);
+}
+
+.career-opening-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center;
+}
+
+.career-opening-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(9, 21, 38, 0.06);
+    color: var(--psfm-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.career-opening-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin: 14px 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.career-opening-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--psfm-muted);
+    font-size: 0.95rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.career-opening-block {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid rgba(9, 21, 38, 0.08);
+    border-radius: var(--psfm-corp-card-radius, 8px);
+    background: #f8fafc;
+}
+
+.career-opening-block h4 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    color: var(--psfm-ink);
+}
+
+.career-opening-block p {
+    color: var(--psfm-muted);
+    line-height: 1.75;
+    margin-bottom: 0;
+    white-space: pre-line;
+}
+
+.career-opening-card .hero-actions,
+.career-opening-card .career-opening-actions {
+    margin-top: auto;
+}
+
+.career-opening-primary-actions {
+    align-items: center;
+}
+
+.career-opening-card .career-opening-primary-actions {
+    margin-top: auto !important;
+}
+
+.career-details-toggle {
+    border-color: rgba(9, 21, 38, 0.12);
+    background: #fff;
+}
+
+.career-details-toggle i {
+    transition: transform 0.2s ease;
+}
+
+.career-details-toggle[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+.career-details-toggle .career-details-label-close,
+.career-details-toggle[aria-expanded="true"] .career-details-label-open {
+    display: none;
+}
+
+.career-details-toggle[aria-expanded="true"] .career-details-label-close {
+    display: inline;
+}
+
+.career-opening-details {
+    margin-top: 14px;
+    padding-top: 2px;
+}
+
+.career-opening-details.collapsing {
+    transition: height 0.24s ease;
+}
+
+.career-openings-panel,
+.career-benefits-panel,
+.career-form-panel,
+.career-cta-panel {
+    padding: 34px;
+}
+
+.career-empty {
+    padding: 36px;
+    border-radius: 24px;
+    background: rgba(9, 21, 38, 0.04);
+    text-align: center;
+}
+
+.career-form-panel .form-control,
+.career-form-panel .form-select {
+    min-height: 54px;
+    border-radius: 16px;
+}
+
+.career-form-panel textarea.form-control {
+    min-height: 140px;
+}
+
+.career-file-note {
+    display: block;
+    margin-top: 8px;
+    color: var(--psfm-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.career-cta-panel {
+    background: linear-gradient(135deg, #081426 0%, #10284a 100%);
+    color: rgba(255, 255, 255, 0.84);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.career-cta-panel h3,
+.career-cta-panel p {
+    color: inherit;
+}
+
+.career-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.career-opening-actions,
+.career-opening-card .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-width: 0;
+}
+
+.career-opening-actions .theme-btn,
+.career-opening-card .hero-actions .theme-btn,
+.career-opening-card .hero-actions .theme-btn-white,
+.career-opening-card .hero-actions button.theme-btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    border: 0;
+}
+
+html[dir="rtl"] .career-eyebrow,
+html[dir="rtl"] .career-opening-meta li,
+html[dir="rtl"] .career-cta-actions {
+    flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .career-opening-primary-actions,
+html[dir="rtl"] .career-details-toggle {
+    flex-direction: row-reverse;
+}
+
+@media (max-width: 1199px) {
+    .career-hero-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .career-hero-media {
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+    }
+
+    .career-benefits-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .career-hero-media {
+        aspect-ratio: 16 / 10;
+        border-radius: 22px;
+    }
+
+    .career-hero-overlay {
+        inset: auto 16px 16px 16px;
+        padding: 16px 18px;
+        border-radius: 18px;
+    }
+
+    .career-opening-card {
+        grid-template-columns: minmax(190px, 0.38fr) minmax(0, 1fr);
+    }
+
+    .career-opening-image {
+        min-height: 210px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .career-shell {
+        padding: 80px 0;
+    }
+
+    .career-hero-panel,
+    .career-openings-panel,
+    .career-benefits-panel,
+    .career-form-panel,
+    .career-cta-panel {
+        padding: 24px;
+    }
+
+    .career-eyebrow {
+        letter-spacing: 0.08em;
+    }
+
+    .career-hero-panel h1 {
+        font-size: clamp(1.74rem, 6.8vw, 2.18rem);
+        line-height: 1.08;
+    }
+
+    .career-benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .career-hero-media {
+        aspect-ratio: 4 / 3;
+        min-height: 0;
+        border-radius: 20px;
+    }
+
+    .career-opening-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .career-opening-content {
+        padding: 0;
+    }
+
+    .career-opening-image {
+        aspect-ratio: 16 / 8.8;
+        min-height: 0;
+        border-radius: 18px;
+    }
+
+    .career-opening-meta,
+    .career-cta-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .career-cta-actions .theme-btn,
+    .career-cta-actions .theme-btn-white {
+        width: 100%;
+    }
+
+    .career-opening-primary-actions .theme-btn,
+    .career-opening-primary-actions .theme-btn-white {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .career-hero-panel,
+    .career-openings-panel,
+    .career-benefits-panel,
+    .career-form-panel,
+    .career-cta-panel {
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .career-hero-media {
+        aspect-ratio: 1 / 1;
+    }
+
+    .career-hero-panel h1 {
+        max-width: calc(100vw - 72px);
+        font-size: clamp(1.38rem, 5.8vw, 1.72rem);
+    }
+
+    .career-hero-panel p {
+        max-width: calc(100vw - 72px);
+        overflow-wrap: anywhere;
+    }
+
+    .career-hero-overlay {
+        inset: auto 12px 12px 12px;
+        padding: 14px 15px;
+        border-radius: 16px;
+    }
+
+    .career-opening-card {
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .career-opening-image {
+        aspect-ratio: 16 / 11;
+        margin-bottom: 16px;
+    }
+}
+
+/* PSFM career asset sizing: keep job-post visuals medium and proportionate. */
+.career-opening-card {
+    gap: 22px;
+}
+
+.career-opening-image {
+    aspect-ratio: 16 / 8.4 !important;
+    max-height: 190px;
+    min-height: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+}
+
+.career-opening-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: #f4f7fb;
+}
+
+@media (min-width: 1200px) {
+    .career-openings-grid {
+        gap: 20px;
+    }
+
+    .career-opening-card {
+        padding: 22px;
+    }
+
+    .career-opening-image {
+        aspect-ratio: 16 / 7.4 !important;
+        max-height: 180px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .career-opening-image {
+        aspect-ratio: 16 / 8 !important;
+        max-height: 180px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .career-opening-card {
+        gap: 16px;
+    }
+
+    .career-opening-image {
+        aspect-ratio: 16 / 8.6 !important;
+        max-height: 172px;
+    }
+}
+
+@media (max-width: 480px) {
+    .career-opening-image {
+        aspect-ratio: 16 / 9 !important;
+        max-height: 158px;
+    }
+}
+
+.career-opening-card .career-opening-code {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 0;
+    margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(9, 21, 38, 0.08);
+    box-shadow: 0 10px 22px rgba(9, 21, 38, 0.08);
+}
+
+.career-opening-card h3 {
+    margin-bottom: 8px;
+}
+
+.career-opening-card p {
+    margin-bottom: 12px;
+}
+
+.career-opening-summary {
+    color: var(--psfm-muted);
+    line-height: 1.65;
+}
+
+/* PSFM mobile career guard: keep headings, cards, and images inside the phone viewport. */
+@media (max-width: 575.98px) {
+    .career-shell {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    .career-shell > .container {
+        width: 100%;
+        max-width: 100%;
+        padding-inline: 14px;
+        overflow-x: hidden;
+    }
+
+    .career-hero-panel,
+    .career-openings-panel,
+    .career-benefits-panel,
+    .career-form-panel,
+    .career-cta-panel,
+    .career-opening-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+
+    .career-hero-panel,
+    .career-openings-panel,
+    .career-benefits-panel,
+    .career-form-panel,
+    .career-cta-panel {
+        padding-inline: 20px;
+    }
+
+    .career-hero-panel h1,
+    .career-openings-panel .site-title,
+    .career-benefits-panel .site-title,
+    .career-form-panel .site-title {
+        display: block !important;
+        width: min(300px, 100%) !important;
+        max-width: 100% !important;
+        font-size: clamp(1.48rem, 6.9vw, 1.82rem) !important;
+        line-height: 1.16 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+        text-wrap: wrap !important;
+    }
+
+    .career-hero-panel p,
+    .career-opening-card p,
+    .career-opening-meta,
+    .career-opening-block p {
+        width: min(310px, 100%) !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+        font-size: 0.94rem !important;
+        line-height: 1.7 !important;
+    }
+}
+
+/* PSFM career opening final visual guard: equalize job image cards across live openings. */
+.career-openings-grid {
+    align-items: stretch;
+}
+
+.career-opening-card {
+    grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+}
+
+.career-opening-image {
+    align-self: start;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    max-height: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: #f4f7fb;
+}
+
+.career-opening-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+@media (min-width: 1200px) {
+    .career-opening-image {
+        min-height: 224px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .career-opening-card {
+        grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
+    }
+
+    .career-opening-image {
+        min-height: 210px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .career-opening-card {
+        grid-template-columns: 1fr;
+    }
+
+    .career-opening-image {
+        width: min(100%, 360px);
+        min-height: 0;
+        margin-inline: auto;
+    }
+}

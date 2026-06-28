@@ -1,0 +1,71 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Canonical production host
+    RewriteCond %{HTTP_HOST} ^premium-sa\.com$ [NC]
+    RewriteRule ^ https://www.premium-sa.com%{REQUEST_URI} [L,R=301]
+
+    # Consolidate legacy PSFM Saudi domain authority into the main Saudi brand.
+    RewriteCond %{HTTP_HOST} ^(www\.)?psfm-sa\.com$ [NC]
+    RewriteRule ^ https://www.premium-sa.com%{REQUEST_URI} [L,R=301]
+
+    # Block non-public application, source, dependency, and backup files.
+    RewriteRule (^|/)\.git(/|$) - [F,L]
+    RewriteRule ^(?:app|bootstrap|config|database|docs|node_modules|outputs|resources|routes|scripts|storage|tests|vendor)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:\.env(?:\..*)?|\.editorconfig|\.gitattributes|\.gitignore|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit\.xml|postcss\.config\.js|tailwind\.config\.js|vite\.config\.js|artisan|clear\.php|server-router\.php|README\.md|.*\.(?:sql|zip|log|bak|backup|old|orig|save|swp))$ - [F,L,NC]
+
+    # Canonical legacy contact URL
+    RewriteRule ^contact-us/?$ /contact [L,R=301]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    AddCharset UTF-8 .txt
+    <FilesMatch "\.(?:html|htm|php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+    <FilesMatch "\.(?:jpg|jpeg|png|gif|webp|svg|woff2)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+    <FilesMatch "\.(?:css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    <FilesMatch "\.(?:webp|woff2)$">
+        Header append Vary Accept
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/xml image/svg+xml
+</IfModule>

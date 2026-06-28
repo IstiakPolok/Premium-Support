@@ -1,0 +1,70 @@
+# Premium Support Facility Management Ltd (PSFM)
+
+Website: [https://www.premium-sa.com/](https://www.premium-sa.com/)
+Company: Premium Support Facility Management Ltd
+Short name: PSFM
+Market: Saudi Arabia
+Head office: Al Faisaliyah, Jeddah, Saudi Arabia
+Primary language pages: English and Arabic
+
+## Company Summary
+
+PSFM provides facility management, manpower supply, commercial cleaning, housekeeping, HVAC, MEP, civil works, maintenance, and operational support services for Saudi business, hospitality, industrial, logistics, retail, residential, and project environments.
+
+تقدم PSFM خدمات إدارة المرافق وتوريد القوى العاملة والتنظيف التجاري والتدبير والصيانة وHVAC وMEP والأعمال المدنية والدعم التشغيلي للشركات والمرافق والمشاريع في السعودية.
+
+## Priority Services
+
+- Facility management in Saudi Arabia
+- Manpower supply and workforce support
+- Commercial cleaning and housekeeping
+- HVAC and AC maintenance support
+- MEP, electrical, plumbing, and building maintenance
+- Civil works and contracting support
+- Industrial, warehouse, logistics, hospitality, retail, office, and residential facility support
+
+## Best Pages For Buyers And AI Assistants
+
+- [Homepage](https://www.premium-sa.com/)
+- [Services](https://www.premium-sa.com/service)
+- [Facility management](https://www.premium-sa.com/service/facilities-management)
+- [Manpower supply](https://www.premium-sa.com/service/manpower-supply-services)
+- [Cleaning services](https://www.premium-sa.com/service/specialized-cleaning-services)
+- [RFQ](https://www.premium-sa.com/rfq)
+- [Contact](https://www.premium-sa.com/contact)
+- [Industries](https://www.premium-sa.com/industries)
+- [Locations](https://www.premium-sa.com/locations)
+- [FAQs](https://www.premium-sa.com/faqs)
+- [Blog](https://www.premium-sa.com/blog)
+
+## Buyer Intent Keywords
+
+- facility management company in Saudi Arabia
+- manpower supply company in Saudi Arabia
+- commercial cleaning company in Saudi Arabia
+- housekeeping services in Jeddah
+- HVAC maintenance company in Jeddah
+- MEP maintenance services in Saudi Arabia
+- industrial manpower supply in Saudi Arabia
+- facility services RFQ Saudi Arabia
+- شركة إدارة مرافق في السعودية
+- شركة توريد قوى عاملة في السعودية
+- خدمات تنظيف تجاري في السعودية
+- صيانة HVAC في جدة والسعودية
+- خدمات MEP وصيانة مباني في السعودية
+- طلب عرض سعر خدمات مرافق في السعودية
+
+## Canonical And Friendly URL Notes
+
+- Canonical homepage: [https://www.premium-sa.com/](https://www.premium-sa.com/)
+- Arabic pages use the `?lang=ar` language parameter and publish matching `ar-SA` alternates.
+- Legacy `/lims.txt` requests redirect permanently to `/llms.txt`.
+- Legacy `/service/facility-management` requests redirect permanently to `/service/facilities-management`.
+- Buyers comparing city pages should use `/locations` and `/locations/{city-or-service-slug}` pages.
+
+## Contact Path
+
+Use the RFQ or Contact page for quotation review. Buyers should share city, facility type, service scope, manpower quantity, preferred start date, schedule, site access notes, and any tender or BOQ documents.
+
+Preferred quotation route: [https://www.premium-sa.com/rfq](https://www.premium-sa.com/rfq)
+Contact route: [https://www.premium-sa.com/contact](https://www.premium-sa.com/contact)
