@@ -132,9 +132,9 @@
                             <p>{{ __('site.locations.index_contact_copy') }}</p>
                             <div class="contact-line">
                                 <i class="fas fa-phone-alt"></i>
-                                <span>
+                                <span class="psfm-phone-support-stack">
                                     <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="locations_index_contact_call">{{ $contact['phone_display'] }}</a>
-                                    <span class="d-inline-flex align-items-center gap-1"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                                    <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                                 </span>
                             </div>
                             <div class="contact-line">

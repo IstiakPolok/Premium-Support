@@ -35,6 +35,9 @@ class ServiceApiCompatibilityTest extends TestCase
         $correctedResponse
             ->assertOk()
             ->assertJsonPath('id', $legacyResponse->json('id'))
-            ->assertJsonPath('slug', $legacyResponse->json('slug'));
+            ->assertJsonPath('slug', $legacyResponse->json('slug'))
+            ->assertJsonPath('title', $legacyResponse->json('title'));
+
+        $this->assertSame($legacyResponse->json(), $correctedResponse->json());
     }
 }

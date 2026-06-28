@@ -419,8 +419,8 @@ return [
         'process_title' => 'How PSFM Reviews Industry Requirements',
         'process_intro' => 'A clear operational review helps PSFM prepare the right quotation, workforce plan, and service coordination path.',
         'process_steps' => ['Facility type and service scope', 'City, site location, and access requirements', 'Manpower count, skill level, and shift pattern', 'Operating hours, urgency, and safety expectations', 'Monthly, one-time, or project-based contract model'],
-        'sector_links_title' => 'Related Sector Landing Pages',
-        'sector_links_intro' => 'Continue into focused sector pages for deeper Saudi SEO and client-facing service detail.',
+        'sector_links_title' => 'Sector-Focused Solutions',
+        'sector_links_intro' => 'Explore tailored facility management, manpower, and maintenance solutions for key sectors across Saudi Arabia.',
         'cards' => [
             'commercial_buildings' => ['title' => 'Commercial Buildings', 'description' => 'Facility management, cleaning, manpower, maintenance, and technical support for offices, towers, and mixed-use commercial properties.'],
             'hospitality' => ['title' => 'Hotels & Hospitality', 'description' => 'Housekeeping, cleaning, maintenance, manpower, and service-readiness support for guest-facing and accommodation environments.'],

@@ -542,7 +542,7 @@
                 <div class="psfm-project-support-actions">
                     <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" class="theme-btn">{{ $projectCopy['request_quote'] }} <i class="far fa-arrow-right"></i></a>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white">{{ $projectCopy['whatsapp'] }} <i class="fab fa-whatsapp"></i></a>
-                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white">{{ $projectCopy['call'] }} {{ $contact['phone_display'] }} <i class="far fa-phone"></i></a>
+                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white" data-psfm-event="call_click" data-psfm-cta="project_index_call">{{ $projectCopy['call'] }} {{ $contact['phone_display'] }} <i class="far fa-phone"></i></a>
                 </div>
             </section>
         </div>

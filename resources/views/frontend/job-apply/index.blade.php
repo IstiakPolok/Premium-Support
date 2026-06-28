@@ -356,7 +356,7 @@
                     <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
                         {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                     </a>
-                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white">
+                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white" data-psfm-event="call_click" data-psfm-cta="careers_call">
                         {{ __('site.buttons.call_now') }} <i class="fas fa-phone-alt"></i>
                     </a>
                 </div>

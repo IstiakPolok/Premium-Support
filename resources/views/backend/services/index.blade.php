@@ -217,9 +217,7 @@
                                                         <br>
                                                         <a class="btn btn-sm btn-outline-danger me-1 mt-1"
                                                             href="{{ route('backend_Services_Destory', $item->id) }}"
-                                                            onclick="return confirm('Are You Sure ( {{ $item->title }} ) delete ?')"
-                                                            onclick="event.preventDefault();
-                                                                document.getElementById('delete-form'{{ $item->id }}).submit();">
+                                                            onclick="return confirm({{ Js::from('Are you sure you want to delete ' . $item->title . '?') }})">
                                                             <i class="fe fe-trash"></i>
                                                             Delete
                                                         </a>

@@ -490,6 +490,67 @@
             color: #fff !important;
         }
 
+        .psfm-phone-support-stack,
+        .client-trust-contact .psfm-phone-support-stack,
+        .seo-panel .contact-line .psfm-phone-support-stack,
+        .local-contact-row .psfm-phone-support-stack,
+        .contact-info-content .psfm-phone-support-stack {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            justify-content: center !important;
+            gap: 5px !important;
+            min-width: 0 !important;
+            width: auto !important;
+            max-width: 100% !important;
+            line-height: 1.35 !important;
+            white-space: normal !important;
+        }
+
+        .psfm-contact-support-line,
+        .client-trust-contact .psfm-contact-support-line,
+        .seo-panel .contact-line .psfm-contact-support-line,
+        .local-contact-row .psfm-contact-support-line,
+        .contact-info-content .psfm-contact-support-line {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 7px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-top: 1px !important;
+            color: inherit !important;
+            font-size: 0.94em !important;
+            font-weight: 800 !important;
+            line-height: 1.35 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            text-align: start !important;
+        }
+
+        .psfm-contact-support-line i {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 0 0 auto !important;
+            width: 18px !important;
+            min-width: 18px !important;
+            height: 18px !important;
+            margin: 0 !important;
+            line-height: 1 !important;
+        }
+
+        html[dir="rtl"] .psfm-phone-support-stack {
+            align-items: flex-end !important;
+            text-align: right !important;
+        }
+
+        html[dir="rtl"] .psfm-contact-support-line {
+            flex-direction: row-reverse !important;
+            justify-content: flex-start !important;
+            text-align: right !important;
+        }
+
         @media (max-width: 991.98px) {
             body > header.header #main_nav.navbar-collapse.show,
             html[dir="rtl"] body > header.header #main_nav.navbar-collapse.show {

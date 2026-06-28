@@ -16,11 +16,13 @@
             <div class="col-md-6 col-xl-3">
                 <div class="card h-100 border-0 rounded-3 shadow-sm">
                     <div class="card-body">
-                        <a href="tel:{{ $contact['phone_href'] }}" class="text-dark" data-psfm-event="call_click">
-                            <i class="far fa-phone me-2"></i>
-                            <span class="d-block">{{ $contact['phone_display'] }}</span>
-                        </a>
-                        <span class="d-inline-flex align-items-center gap-1 text-dark"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                        <div class="psfm-phone-support-stack text-dark">
+                            <a href="tel:{{ $contact['phone_href'] }}" class="text-dark" data-psfm-event="call_click" data-psfm-cta="shared_contact_card_call">
+                                <i class="far fa-phone me-2"></i>
+                                <span class="d-block">{{ $contact['phone_display'] }}</span>
+                            </a>
+                            <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -29,7 +31,7 @@
                 <div class="card h-100 border-0 rounded-3 shadow-sm">
                     <div class="card-body">
                         <h3 class="h6">Business WhatsApp</h3>
-                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="text-dark" data-psfm-event="whatsapp_click">
+                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="text-dark" data-psfm-event="whatsapp_click" data-psfm-cta="shared_contact_card_whatsapp">
                             {{ $contact['whatsapp_display'] }}
                         </a>
                     </div>
@@ -40,10 +42,10 @@
                 <div class="card h-100 border-0 rounded-3 shadow-sm">
                     <div class="card-body">
                         <h3 class="h6">Email Address</h3>
-                        <a href="mailto:{{ $contact['email'] }}" class="text-dark" data-psfm-event="email_click">{{ $contact['email'] }}</a>
+                        <a href="mailto:{{ $contact['email'] }}" class="text-dark" data-psfm-event="email_click" data-psfm-cta="shared_contact_card_primary_email">{{ $contact['email'] }}</a>
                         @if (!empty($contact['secondary_email']))
                             <br>
-                            <a href="mailto:{{ $contact['secondary_email'] }}" class="text-dark" data-psfm-event="email_click">{{ $contact['secondary_email'] }}</a>
+                            <a href="mailto:{{ $contact['secondary_email'] }}" class="text-dark" data-psfm-event="email_click" data-psfm-cta="shared_contact_card_secondary_email">{{ $contact['secondary_email'] }}</a>
                         @endif
                     </div>
                 </div>

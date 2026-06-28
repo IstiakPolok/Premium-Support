@@ -198,6 +198,183 @@ $sectorLandingPage = static function (
     ];
 };
 
+$focusedSectorDetail = static function (string $sector): array {
+    $details = [
+        'commercial' => [
+            'local_challenges' => [
+                'Commercial towers, offices, and mixed-use properties need cleaning, manpower, and maintenance planned around tenants, visitors, and business hours.',
+                'Procurement teams need one clear scope for soft services, technical support, reporting, and response expectations before comparing quotations.',
+                'Occupied buildings often require service timing, access, supervision, and escalation paths that reduce disruption to daily operations.',
+            ],
+            'service_scope' => [
+                'Facility management, commercial cleaning, housekeeping, MEP coordination, HVAC, electrical, plumbing, and civil works review.',
+                'Support for offices, business towers, retail-linked properties, mixed-use assets, and handover or fit-out environments.',
+                'Monthly facility contracts, selected technical support, project readiness, and short-term manpower where operationally practical.',
+            ],
+            'procurement_checklist' => [
+                'Share building type, city, occupied zones, operating hours, service frequency, and preferred start date.',
+                'Confirm required manpower, supervision level, cleaning scope, technical maintenance needs, and reporting format.',
+                'Attach floor areas, current service schedules, asset notes, photos, BOQ, or tender documents when available.',
+            ],
+        ],
+        'hospitality' => [
+            'local_challenges' => [
+                'Hotels and serviced accommodation need housekeeping, cleaning, and technical support coordinated around guest experience and operating schedules.',
+                'Back-of-house, public areas, rooms, staff housing, and common spaces may need different service routines under one operating plan.',
+                'Procurement teams often need flexible manpower, service readiness, and maintenance support without disrupting guest-facing activity.',
+            ],
+            'service_scope' => [
+                'Housekeeping, public area cleaning, hospitality manpower, maintenance, HVAC, MEP, and readiness support review.',
+                'Support for hotels, serviced apartments, accommodation sites, staff housing, public areas, and project readiness environments.',
+                'Monthly support, seasonal workload coverage, project mobilization, and selected technical coordination where scope is confirmed.',
+            ],
+            'procurement_checklist' => [
+                'Share property type, city, room or area count, guest-facing zones, service windows, and operating sensitivity.',
+                'Confirm housekeeping, cleaning, manpower, laundry coordination, maintenance, HVAC, or MEP support requirements.',
+                'Provide current staffing levels, service standards, photos, tender scope, or mobilization timeline when available.',
+            ],
+        ],
+        'office' => [
+            'local_challenges' => [
+                'Office environments need consistent presentation, pantry or support staff coordination, and maintenance response that fits business hours.',
+                'Procurement teams need to separate daily soft services from technical maintenance, consumables, supervision, and response requirements.',
+                'Corporate workplaces often need discreet execution, clear reporting, and a reliable route for recurring facility issues.',
+            ],
+            'service_scope' => [
+                'Office cleaning, housekeeping, office support manpower, pantry support where applicable, HVAC, MEP, electrical, plumbing, and building maintenance review.',
+                'Support for head offices, administrative buildings, business towers, project offices, and mixed-use corporate spaces.',
+                'Monthly workplace support, one-time readiness cleaning, technical response review, and project office mobilization.',
+            ],
+            'procurement_checklist' => [
+                'Share office size, staff count, working hours, access rules, required service days, and preferred start date.',
+                'Confirm cleaning frequency, support roles, consumables expectations, maintenance concerns, and reporting needs.',
+                'Attach floor plans, zone lists, current schedules, photos, or RFQ documents when available.',
+            ],
+        ],
+        'warehouse' => [
+            'local_challenges' => [
+                'Warehouses and logistics facilities need manpower, loading support, cleaning, and maintenance planned around active movement and safety access.',
+                'High-activity sites require clear role descriptions, shift planning, supervision, and separation between operational labour and facility services.',
+                'Eastern Province, Riyadh, and Jeddah logistics enquiries often combine manpower, cleaning, loading, and technical maintenance under one scope.',
+            ],
+            'service_scope' => [
+                'Warehouse manpower, loading and unloading labour, logistics support, warehouse cleaning, MEP coordination, and maintenance review.',
+                'Support for warehouses, distribution centers, storage yards, logistics sites, industrial-support facilities, and project logistics areas.',
+                'Monthly manpower, project-based loading support, recurring cleaning, and maintenance coordination where site access allows.',
+            ],
+            'procurement_checklist' => [
+                'Share site location, operating schedule, worker roles, quantity, shift pattern, and safety or access requirements.',
+                'Confirm whether the scope covers manpower, loading, cleaning, maintenance, supervision, equipment, or reporting.',
+                'Attach role descriptions, site movement notes, photos, logistics schedule, BOQ, or tender documents when available.',
+            ],
+        ],
+        'retail' => [
+            'local_challenges' => [
+                'Retail stores, malls, and showrooms need cleaning and maintenance planned around customer traffic, presentation standards, and operating hours.',
+                'Public areas, entrances, glass, washrooms, back-of-house, and display zones often require separate service routines.',
+                'Retail operations teams need quick issue routing for cleaning, minor maintenance, HVAC comfort, electrical, plumbing, and manpower coverage.',
+            ],
+            'service_scope' => [
+                'Retail cleaning, public-area housekeeping, manpower support, HVAC, electrical, plumbing, building maintenance, and handover readiness review.',
+                'Support for stores, showrooms, shopping centers, mixed-use retail assets, service outlets where appropriate, and project handover sites.',
+                'Monthly cleaning and maintenance, after-hours support review, project readiness, and selected technical coordination.',
+            ],
+            'procurement_checklist' => [
+                'Share store or mall type, customer-facing areas, operating hours, service window, and priority zones.',
+                'Confirm cleaning frequency, public area needs, glass care, manpower, maintenance issues, and response expectations.',
+                'Attach photos, floor areas, current schedules, asset notes, or RFQ requirements when available.',
+            ],
+        ],
+        'residential' => [
+            'local_challenges' => [
+                'Residential compounds and managed housing need cleaning and maintenance that protect resident comfort, access control, and service continuity.',
+                'Common areas, staff accommodation, serviced apartments, parking, corridors, and amenity zones require clear routine planning.',
+                'Facility teams often need one coordinated path for housekeeping, maintenance, HVAC, plumbing, electrical, and support manpower.',
+            ],
+            'service_scope' => [
+                'Compound cleaning, housekeeping, maintenance response, HVAC, electrical, plumbing, handyman, and facility support manpower review.',
+                'Support for residential compounds, staff accommodation, managed housing, serviced apartments, and project accommodation sites.',
+                'Monthly facility support, recurring cleaning, technical maintenance, and project-based site readiness where suitable.',
+            ],
+            'procurement_checklist' => [
+                'Share compound type, unit or block count, common areas, resident sensitivity, access rules, and service frequency.',
+                'Confirm cleaning routines, housekeeping needs, maintenance scope, technical issues, supervision, and reporting expectations.',
+                'Attach zone lists, photos, asset notes, current schedules, or tender documents where available.',
+            ],
+        ],
+        'factory' => [
+            'local_challenges' => [
+                'Factories and industrial-support sites need workforce, cleaning, and maintenance planned around safety controls, access windows, and shift continuity.',
+                'Production-adjacent areas, warehouses, yards, welfare areas, and contractor zones may require different manpower and cleaning routines.',
+                'Procurement teams need clear role quantities, supervision, site rules, and technical scope before mobilization can be reviewed.',
+            ],
+            'service_scope' => [
+                'Industrial manpower, factory cleaning, welfare-area cleaning, logistics labour, loading support, MEP, HVAC, and maintenance coordination review.',
+                'Support for factories, manufacturing support sites, warehouses, yards, maintenance environments, and contractor-led project sites.',
+                'Monthly industrial support, project workforce, short-term labour, recurring cleaning, and technical maintenance review.',
+            ],
+            'procurement_checklist' => [
+                'Share site type, location, work zones, safety requirements, access rules, shifts, and expected duration.',
+                'Confirm roles, quantities, supervision, cleaning areas, technical maintenance needs, and response priorities.',
+                'Attach BOQ, drawings, photos, asset lists, safety notes, or manpower schedules when available.',
+            ],
+        ],
+        'construction' => [
+            'local_challenges' => [
+                'Construction and contractor-led sites need support manpower, loading labour, cleaning, and civil works aligned with project milestones.',
+                'Temporary sites require practical planning for access, safety, shift timing, supervision, and daily coordination.',
+                'Procurement teams often need fast clarity on whether the requirement is manpower-only, civil support, cleaning, logistics, or integrated site support.',
+            ],
+            'service_scope' => [
+                'Project support manpower, loading and unloading labour, site helpers, cleaning, civil works assistance, logistics support, and handover readiness review.',
+                'Support for fit-out projects, contractor-led sites, commercial projects, industrial-support projects, and temporary workforce environments.',
+                'Short-term manpower, project mobilization, monthly support, civil works coordination, and site readiness services where scope is confirmed.',
+            ],
+            'procurement_checklist' => [
+                'Share project location, site type, required roles, quantities, timeline, shift pattern, and safety requirements.',
+                'Confirm whether support is for manpower, loading, civil works, cleaning, logistics, handover, or combined service scope.',
+                'Attach BOQ, drawings, manpower schedule, site rules, photos, or tender package when available.',
+            ],
+        ],
+        'healthcare' => [
+            'local_challenges' => [
+                'Healthcare-adjacent facilities need careful service planning around safety, access control, hygiene expectations, and sensitive operating areas.',
+                'Clinics, administrative health buildings, support areas, and staff accommodation can require different cleaning, manpower, and maintenance routines.',
+                'Public wording must remain accurate and avoid unsupported medical certification claims while still helping buyers define facility support needs.',
+            ],
+            'service_scope' => [
+                'Cleaning, housekeeping, facility support manpower, public-area routines, maintenance, MEP coordination, and project readiness review.',
+                'Support for clinics, healthcare support buildings, administrative health facilities, staff accommodation, and controlled support areas.',
+                'Monthly soft services, selected maintenance support, readiness cleaning, and manpower review where site requirements are suitable.',
+            ],
+            'procurement_checklist' => [
+                'Share facility type, service zones, access controls, operating hours, hygiene expectations, and site sensitivity.',
+                'Confirm required cleaning, housekeeping, manpower, maintenance, MEP, supervision, and reporting scope.',
+                'Attach site notes, area lists, photos, RFQ documents, or safety requirements when available.',
+            ],
+        ],
+        'education' => [
+            'local_challenges' => [
+                'Schools, training centers, and campus support buildings need cleaning and maintenance planned around class schedules, safety, and seasonal activity.',
+                'Education sites may need different routines for classrooms, administration, washrooms, outdoor areas, accommodation, and activity spaces.',
+                'Procurement teams need clear recurring support, seasonal readiness, and technical maintenance scope before awarding a contract.',
+            ],
+            'service_scope' => [
+                'Education facility management, cleaning, housekeeping, support manpower, HVAC, MEP, plumbing, electrical, and building maintenance review.',
+                'Support for schools, training centers, administrative buildings, campus support facilities, accommodation, and activity areas.',
+                'Monthly service contracts, seasonal readiness, project handover cleaning, and selected technical maintenance coordination.',
+            ],
+            'procurement_checklist' => [
+                'Share education facility type, operating calendar, service zones, access rules, and preferred service timing.',
+                'Confirm cleaning routines, maintenance issues, manpower needs, seasonal requirements, supervision, and reporting expectations.',
+                'Attach zone lists, photos, floor areas, current schedules, or RFQ documents where available.',
+            ],
+        ],
+    ];
+
+    return $details[$sector] ?? [];
+};
+
 $jeddahTrustSignals = [
     'Real head office in Al Faisaliyyah, Jeddah for local procurement and operations enquiries',
     'Jeddah-first review path for commercial, hospitality, retail, warehouse, compound, and project sites',
@@ -2580,7 +2757,7 @@ return [
             ['mep-contracting', 'maintenance-operation-services', 'civil-construction', 'facilities-management'],
             ['building-maintenance-services-jeddah', 'compound-facility-management-services-jeddah', 'hotel-facility-management-services-jeddah', 'facility-management-company-jeddah']
         ),
-        'facility-management-commercial-buildings-saudi-arabia' => $sectorLandingPage(
+        'facility-management-commercial-buildings-saudi-arabia' => array_merge($sectorLandingPage(
             'Facility Management for Commercial Buildings in Saudi Arabia',
             'Facility Management for Commercial Buildings in Saudi Arabia | PSFM',
             'PSFM supports commercial buildings in Saudi Arabia with facility management, cleaning, housekeeping, maintenance, manpower, MEP, and project support.',
@@ -2592,8 +2769,8 @@ return [
             ['Office buildings', 'Mixed-use properties', 'Retail and commercial centers', 'Corporate facilities', 'Managed commercial sites', 'Project handover environments'],
             ['Integrated soft and hard service enquiry path', 'Support options for monthly and project needs', 'Service planning around operating hours and tenant activity', 'Saudi Arabia coverage with Jeddah head office coordination'],
             ['facilities-management', 'specialized-cleaning-services', 'maintenance-operation-services', 'mep-contracting']
-        ),
-        'facility-management-hotels-hospitality-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('commercial')),
+        'facility-management-hotels-hospitality-saudi-arabia' => array_merge($sectorLandingPage(
             'Facility Management for Hotels & Hospitality in Saudi Arabia',
             'Hotel Facility Management Saudi Arabia | PSFM',
             'PSFM reviews hotel FM needs across Saudi Arabia, including housekeeping, cleaning, maintenance, manpower, HVAC, and support services.',
@@ -2605,8 +2782,8 @@ return [
             ['Hotels', 'Serviced apartments', 'Accommodation facilities', 'Hospitality support sites', 'Staff housing environments', 'Project readiness sites'],
             ['Hospitality-aware soft service coordination', 'Ability to combine housekeeping with maintenance and manpower', 'Flexible support around operating schedules', 'Professional requirement review for Saudi hospitality clients'],
             ['soft-services-housekeeping', 'specialized-cleaning-services', 'manpower-supply-services', 'maintenance-operation-services']
-        ),
-        'office-facility-management-services-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('hospitality')),
+        'office-facility-management-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Office Facility Management Services in Saudi Arabia',
             'Office Facility Management Services in Saudi Arabia | PSFM',
             'PSFM reviews Saudi office FM needs covering cleaning, housekeeping, support manpower, maintenance, HVAC, MEP, and building support.',
@@ -2618,8 +2795,8 @@ return [
             ['Corporate offices', 'Head offices', 'Business towers', 'Mixed-use commercial properties', 'Administrative facilities', 'Project offices'],
             ['Workplace service planning around operating hours', 'Ability to combine cleaning, manpower, and technical maintenance', 'Clear quotation path for procurement and office managers', 'Saudi Arabia coverage with Jeddah head office coordination'],
             ['facilities-management', 'specialized-cleaning-services', 'soft-services-housekeeping', 'maintenance-operation-services']
-        ),
-        'warehouse-facility-management-services-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('office')),
+        'warehouse-facility-management-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Warehouse Facility Management Services in Saudi Arabia',
             'Warehouse Facility Management Services in Saudi Arabia | PSFM',
             'PSFM reviews Saudi warehouse FM needs covering manpower, cleaning, loading labour, logistics support, maintenance, and site coordination.',
@@ -2631,8 +2808,8 @@ return [
             ['Warehouses', 'Distribution centers', 'Logistics facilities', 'Storage yards', 'Industrial support sites', 'Project logistics areas'],
             ['Operational support planned around site movement and safety access', 'Can combine workforce, cleaning, and maintenance scopes', 'Relevant for Dammam, Khobar, Jubail, Riyadh, Jeddah, and wider KSA logistics demand', 'Flexible monthly and project-based support options'],
             ['warehouse-logistics-manpower', 'loading-unloading-labour-ksa', 'industrial-services', 'specialized-cleaning-services']
-        ),
-        'shopping-mall-facility-management-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('warehouse')),
+        'shopping-mall-facility-management-saudi-arabia' => array_merge($sectorLandingPage(
             'Shopping Mall Facility Management in Saudi Arabia',
             'Shopping Mall Facility Management in Saudi Arabia | PSFM',
             'PSFM reviews Saudi mall and retail FM needs covering cleaning, housekeeping, manpower, maintenance, HVAC, and public-area support.',
@@ -2644,8 +2821,8 @@ return [
             ['Shopping malls', 'Retail centers', 'Showrooms', 'Food and service outlets where appropriate', 'Mixed-use commercial assets', 'Project handover locations'],
             ['Customer-facing service planning around operating hours', 'Integrated cleaning, manpower, and technical support review', 'Monthly and project support options', 'Clear communication for retail operations and procurement teams'],
             ['specialized-cleaning-services', 'soft-services-housekeeping', 'maintenance-operation-services', 'facilities-management']
-        ),
-        'residential-compound-facility-management-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('retail')),
+        'residential-compound-facility-management-saudi-arabia' => array_merge($sectorLandingPage(
             'Residential Compound Facility Management in Saudi Arabia',
             'Residential Compound Facility Management in Saudi Arabia | PSFM',
             'PSFM reviews Saudi compound FM needs covering cleaning, housekeeping, maintenance, HVAC, manpower, plumbing, electrical, and site support.',
@@ -2657,8 +2834,8 @@ return [
             ['Residential compounds', 'Staff accommodation', 'Serviced apartments', 'Managed housing', 'Hospitality accommodation', 'Project accommodation facilities'],
             ['Service planning around resident comfort and access controls', 'Can combine soft services with technical maintenance', 'Suitable for monthly and recurring contracts', 'Responsive communication for facility and accommodation managers'],
             ['facilities-management', 'soft-services-housekeeping', 'maintenance-operation-services', 'mep-contracting']
-        ),
-        'factory-facility-management-services-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('residential')),
+        'factory-facility-management-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Factory Facility Management Services in Saudi Arabia',
             'Factory Facility Management Services in Saudi Arabia | PSFM',
             'PSFM reviews Saudi factory FM needs covering industrial manpower, cleaning, maintenance, MEP, HVAC, logistics, and project workforce.',
@@ -2671,8 +2848,8 @@ return [
             ['Industrial scope review based on role, quantity, shift, safety, and access needs', 'Can combine manpower, cleaning, and technical maintenance', 'Relevant for Eastern Province and wider KSA industrial demand', 'Flexible monthly and project-based support models'],
             ['industrial-services', 'manpower-supply-services', 'maintenance-operation-services', 'mep-contracting'],
             ['facility-management-company-dammam', 'facility-management-company-jubail', 'facility-management-company-khobar', 'facility-management-services-saudi-arabia']
-        ),
-        'industrial-manpower-supply-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('factory')),
+        'industrial-manpower-supply-saudi-arabia' => array_merge($sectorLandingPage(
             'Industrial Workforce Support for Saudi Facilities',
             'Industrial Workforce Support for Saudi Facilities | PSFM',
             'PSFM reviews Saudi industrial manpower needs for warehouses, logistics, plants, contractor sites, maintenance support, and projects.',
@@ -2685,8 +2862,8 @@ return [
             ['Manpower review based on role, quantity, shift, and site requirements', 'Relevant support for industrial and logistics environments', 'Can combine workforce with FM and technical scopes', 'Flexible Saudi-wide service coverage'],
             ['industrial-services', 'manpower-supply-services', 'warehouse-logistics-manpower', 'loading-unloading-labour-ksa'],
             ['facility-management-company-dammam', 'facility-management-company-jubail', 'facility-management-company-khobar', 'facility-management-company-jeddah']
-        ),
-        'retail-cleaning-maintenance-services-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('factory')),
+        'retail-cleaning-maintenance-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Retail Cleaning & Maintenance Services in Saudi Arabia',
             'Retail Cleaning and Maintenance Services in Saudi Arabia | PSFM',
             'PSFM reviews retail cleaning, housekeeping, maintenance, manpower, HVAC, electrical, plumbing, and facility support requirements across Saudi Arabia.',
@@ -2698,8 +2875,8 @@ return [
             ['Retail stores', 'Showrooms', 'Shopping centers', 'Commercial facilities', 'Food and service outlets where appropriate', 'Project handover locations'],
             ['Service planning around customer-facing operating hours', 'Integrated cleaning, manpower, and technical support review', 'Monthly and project-based service models', 'Clear communication for procurement and operations teams'],
             ['specialized-cleaning-services', 'soft-services-housekeeping', 'maintenance-operation-services', 'facilities-management']
-        ),
-        'construction-support-manpower-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('retail')),
+        'construction-support-manpower-saudi-arabia' => array_merge($sectorLandingPage(
             'Construction Support Manpower in Saudi Arabia',
             'Construction Support Manpower in Saudi Arabia | PSFM',
             'PSFM reviews Saudi construction manpower needs covering site helpers, civil support, loading labour, logistics teams, and project support.',
@@ -2711,7 +2888,7 @@ return [
             ['Contractor-led sites', 'Fit-out and handover projects', 'Logistics support areas', 'Commercial project sites', 'Industrial-support projects', 'Temporary workforce environments'],
             ['Workforce planning aligned with project scope and timeline', 'Support for temporary, monthly, and project-based needs', 'Can connect manpower with civil, cleaning, and facility requirements', 'Saudi Arabia coordination with Jeddah head office'],
             ['manpower-supply-services', 'loading-unloading-labour-ksa', 'civil-construction', 'warehouse-logistics-manpower']
-        ),
+        ), $focusedSectorDetail('construction')),
         'soft-fm-services-saudi-arabia' => $sectorLandingPage(
             'Soft FM Services in Saudi Arabia',
             'Soft FM Services in Saudi Arabia | PSFM',
@@ -2752,7 +2929,7 @@ return [
             ['civil-construction', 'mep-contracting', 'maintenance-operation-services', 'facilities-management'],
             ['renovation-services-jeddah', 'contracting-services-jeddah', 'building-maintenance-services-jeddah', 'construction-site-facility-management-services-jeddah']
         ),
-        'healthcare-facility-support-services-saudi-arabia' => $sectorLandingPage(
+        'healthcare-facility-support-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Healthcare Facility Support Services in Saudi Arabia',
             'Healthcare Facility Support Services in Saudi Arabia | PSFM',
             'PSFM reviews Saudi healthcare facility support needs for cleaning, housekeeping, manpower, maintenance, MEP, and site coordination.',
@@ -2764,8 +2941,8 @@ return [
             ['Clinics and healthcare support buildings', 'Administrative health facilities', 'Staff accommodation', 'Commercial healthcare environments', 'Support service areas', 'Project readiness sites'],
             ['Safety-focused wording without unsupported certification claims', 'Service routines reviewed around access and operating sensitivity', 'Ability to combine soft services with maintenance and manpower', 'Clear proposal process for controlled environments'],
             ['specialized-cleaning-services', 'soft-services-housekeeping', 'manpower-supply-services', 'maintenance-operation-services']
-        ),
-        'education-facility-management-services-saudi-arabia' => $sectorLandingPage(
+        ), $focusedSectorDetail('healthcare')),
+        'education-facility-management-services-saudi-arabia' => array_merge($sectorLandingPage(
             'Education Facility Management Services in Saudi Arabia',
             'Education Facility Management Services in Saudi Arabia | PSFM',
             'PSFM reviews Saudi education facility support needs covering cleaning, housekeeping, manpower, maintenance, HVAC, and building support.',
@@ -2777,6 +2954,6 @@ return [
             ['Schools and training centers', 'Administrative education buildings', 'Campus support facilities', 'Accommodation and staff areas', 'Sports and activity support areas', 'Project and handover environments'],
             ['Service planning around operating hours and student-facing environments', 'Flexible support for monthly and seasonal requirements', 'Ability to combine soft services with technical maintenance', 'Clear coordination for procurement and facility teams'],
             ['facilities-management', 'specialized-cleaning-services', 'soft-services-housekeeping', 'maintenance-operation-services']
-        ),
+        ), $focusedSectorDetail('education')),
     ],
 ];

@@ -141,7 +141,7 @@
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white">
                                     {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                                 </a>
-                                <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn theme-btn-white">
+                                <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn theme-btn-white" data-psfm-event="call_click" data-psfm-cta="industries_top_call">
                                     {{ __('site.buttons.call_now') }} <i class="fas fa-phone-alt"></i>
                                 </a>
                             </div>
@@ -216,7 +216,7 @@
                 <div class="container">
                     <div class="seo-card">
                         <div class="seo-section-heading">
-                            <span class="seo-kicker">{{ $pageContent['sector_links_title'] ?? 'Related Sector Landing Pages' }}</span>
+                            <span class="seo-kicker">{{ $pageContent['sector_links_title'] ?? 'Sector-Focused Solutions' }}</span>
                             <h2 class="seo-section-title">{{ $pageContent['sector_links_intro'] ?? '' }}</h2>
                         </div>
                         <div class="seo-link-grid">
@@ -285,7 +285,7 @@
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white">
                                     {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                                 </a>
-                                <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn theme-btn-white">
+                                <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn theme-btn-white" data-psfm-event="call_click" data-psfm-cta="industries_bottom_call">
                                     {{ __('site.buttons.call_now') }} <i class="fas fa-phone-alt"></i>
                                 </a>
                             </div>

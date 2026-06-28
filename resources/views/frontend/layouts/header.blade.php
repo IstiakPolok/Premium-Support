@@ -798,7 +798,7 @@
                         <a href="{{ \App\Support\LocalizedSeoUrl::currentForSwitchLocale('en') }}" class="{{ $currentLocale === 'en' ? 'is-active' : '' }}" @if($currentLocale === 'en') aria-current="true" @endif>EN</a>
                         <a href="{{ \App\Support\LocalizedSeoUrl::currentForSwitchLocale('ar') }}" class="{{ $currentLocale === 'ar' ? 'is-active' : '' }}" @if($currentLocale === 'ar') aria-current="true" @endif>AR</a>
                     </div>
-                    <a href="tel:{{ $contact['phone_href'] }}" class="mobile-search-btn" data-psfm-event="call_click" aria-label="{{ __('site.buttons.call_now') }}">
+                    <a href="tel:{{ $contact['phone_href'] }}" class="mobile-search-btn" data-psfm-event="call_click" data-psfm-cta="mobile_header_call" aria-label="{{ __('site.buttons.call_now') }}">
                         <i class="fas fa-phone-alt"></i>
                         <span class="psfm-mobile-control-fallback">{{ app()->getLocale() === 'ar' ? 'اتصل' : 'Call' }}</span>
                     </a>
@@ -810,7 +810,7 @@
                 </div>
 
                 <div class="psfm-mobile-fixed-controls" aria-label="{{ app()->getLocale() === 'ar' ? 'أزرار التواصل والقائمة للجوال' : 'Mobile contact and menu controls' }}">
-                    <a href="tel:{{ $contact['phone_href'] }}" class="psfm-mobile-fixed-call" data-psfm-event="call_click" aria-label="{{ __('site.buttons.call_now') ?? 'Call PSFM' }}">
+                    <a href="tel:{{ $contact['phone_href'] }}" class="psfm-mobile-fixed-call" data-psfm-event="call_click" data-psfm-cta="mobile_fixed_call" aria-label="{{ __('site.buttons.call_now') ?? 'Call PSFM' }}">
                         <i class="fas fa-phone-alt"></i>
                         <span class="psfm-mobile-control-fallback">{{ app()->getLocale() === 'ar' ? 'اتصل' : 'Call' }}</span>
                     </a>
@@ -914,7 +914,7 @@
                                 <a href="{{ \App\Support\LocalizedSeoUrl::currentForSwitchLocale('ar') }}" class="lang-switch-link {{ $currentLocale === 'ar' ? 'is-active' : '' }}" @if($currentLocale === 'ar') aria-current="true" @endif>{{ __('site.locale.arabic') }}</a>
                             </div>
 
-                            <a href="tel:{{ $contact['phone_href'] }}" class="header-contact-chip" aria-label="{{ __('site.buttons.call_now') }}" data-psfm-event="call_click">
+                            <a href="tel:{{ $contact['phone_href'] }}" class="header-contact-chip" aria-label="{{ __('site.buttons.call_now') }}" data-psfm-event="call_click" data-psfm-cta="header_call">
                                 <i class="fas fa-phone-alt"></i>
                                 <span class="header-contact-text">
                                     <span class="header-contact-copy">{{ __('site.buttons.call_short') }}</span>

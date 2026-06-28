@@ -1369,8 +1369,8 @@
                             <span class="pillar-benefit"><i class="fa-solid fa-circle-check"></i>{{ $pillarBenefit }}</span>
                         </div>
                         <div class="pillar-actions">
-                            <a href="{{ $targetUrl }}" data-psfm-event="service_card_cta_click" data-psfm-service="{{ $pillar['service']->slug }}" aria-label="{{ __('site.buttons.learn_more') }} - {{ $pillar['title'] }}">{{ __('site.buttons.learn_more') }}: {{ $pillar['title'] }}</a>
-                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-service="{{ $pillar['service']->slug }}" aria-label="{{ __('site.buttons.request_quote') }} - {{ $pillar['title'] }}">{{ __('site.buttons.request_quote') }}</a>
+                            <a href="{{ $targetUrl }}" data-psfm-event="service_card_cta_click" data-psfm-cta="home_pillar_learn_{{ $pillarSlug }}" data-psfm-service="{{ $pillarSlug }}" aria-label="{{ __('site.buttons.learn_more') }} - {{ $pillar['title'] }}">{{ __('site.buttons.learn_more') }}: {{ $pillar['title'] }}</a>
+                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="home_pillar_quote_{{ $pillarSlug }}" data-psfm-service="{{ $pillarSlug }}" aria-label="{{ __('site.buttons.request_quote') }} - {{ $pillar['title'] }}">{{ __('site.buttons.request_quote') }}</a>
                         </div>
                     </article>
                 @endforeach
@@ -1483,18 +1483,18 @@
                 <div class="operational-snapshot-links">
                     <div class="operational-snapshot-link">
                         <i class="fas fa-phone-alt"></i>
-                        <span>
-                            <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click">
+                        <span class="psfm-phone-support-stack">
+                            <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_operational_snapshot_call">
                                 <span class="d-block">{{ $contact['phone_display'] }}</span>
                             </a>
-                            <small class="d-inline-flex align-items-center gap-1"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</small>
+                            <small class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</small>
                         </span>
                     </div>
-                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click">
+                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_operational_snapshot_whatsapp">
                         <i class="fab fa-whatsapp"></i>
                         <span>{{ $contact['whatsapp_display'] }}</span>
                     </a>
-                    <a href="mailto:{{ $contact['email'] }}" data-psfm-event="email_click">
+                    <a href="mailto:{{ $contact['email'] }}" data-psfm-event="email_click" data-psfm-cta="home_operational_snapshot_email">
                         <i class="far fa-envelope"></i>
                         <span>{{ $contact['email'] }}</span>
                     </a>
@@ -1588,13 +1588,13 @@
                 @endif
 
                 <div class="mid-cta-actions">
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click">
+                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_mid_cta_quote">
                         {{ app()->getLocale() === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote' }} <i class="far fa-arrow-right"></i>
                     </a>
-                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click">
+                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_mid_cta_whatsapp">
                         {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                     </a>
-                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click">
+                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click" data-psfm-cta="home_mid_cta_call">
                         {{ __('site.buttons.call_now') }} <i class="fas fa-phone-alt"></i>
                     </a>
                     <a href="mailto:{{ $publicEmail }}" class="theme-btn psfm-cta-pill" data-psfm-event="email_click" data-psfm-cta="mid_cta_public_email">
@@ -1638,10 +1638,10 @@
                     <p class="client-trust-disclaimer">{{ app()->getLocale() === 'ar' ? 'تتم مراجعة إشارات السمعة العامة عبر ملف PSFM التجاري على Google، ولا يتم استخدام ترميز التقييم إلا عند توفر ملاحظات موثقة ومعتمدة.' : 'Public reputation signals should be reviewed through PSFM\'s Google Business Profile. Review or rating markup is applied only when feedback is verified and approved.' }}</p>
 
                     <div class="client-google-actions">
-                        <a href="{{ $googleBusinessProfileUrl }}" target="_blank" rel="noopener noreferrer" class="theme-btn" data-psfm-event="google_business_profile_click">
+                        <a href="{{ $googleBusinessProfileUrl }}" target="_blank" rel="noopener noreferrer" class="theme-btn" data-psfm-event="google_business_profile_click" data-psfm-cta="home_google_business_profile">
                             {{ app()->getLocale() === 'ar' ? 'عرض ملف Google التجاري' : 'View Google Business Profile' }} <i class="fas fa-arrow-up-right-from-square"></i>
                         </a>
-                        <a href="{{ $googleReviewRequestUrl }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="google_review_request_click">
+                        <a href="{{ $googleReviewRequestUrl }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="google_review_request_click" data-psfm-cta="home_google_review_request">
                             {{ app()->getLocale() === 'ar' ? 'شارك ملاحظتك على Google' : 'Share Your Feedback on Google' }} <i class="far fa-comment-dots"></i>
                         </a>
                     </div>
@@ -1762,9 +1762,9 @@
                             <span><i class="fa-solid fa-location-dot"></i> {{ app()->getLocale() === 'ar' ? 'تغطية مدن السعودية' : 'KSA city coverage' }}</span>
                         </div>
                         <div class="review-confidence-actions">
-                            <a href="https://wa.me/966510502530" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click">{{ app()->getLocale() === 'ar' ? 'واتساب PSFM' : 'WhatsApp PSFM' }} <i class="fab fa-whatsapp"></i></a>
-                            <a href="tel:+966126969308" data-psfm-event="call_click">{{ app()->getLocale() === 'ar' ? 'اتصل الآن' : 'Call Now' }} <i class="fas fa-phone-alt"></i></a>
-                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click">{{ app()->getLocale() === 'ar' ? 'طلب عرض' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
+                            <a href="https://wa.me/966510502530" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_review_confidence_whatsapp">{{ app()->getLocale() === 'ar' ? 'واتساب PSFM' : 'WhatsApp PSFM' }} <i class="fab fa-whatsapp"></i></a>
+                            <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_review_confidence_call">{{ app()->getLocale() === 'ar' ? 'اتصل الآن' : 'Call Now' }} <i class="fas fa-phone-alt"></i></a>
+                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="home_review_confidence_quote">{{ app()->getLocale() === 'ar' ? 'طلب عرض' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -1805,8 +1805,10 @@
                     <div class="client-trust-contact">
                         <span>Premium Support Facility Management Ltd</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'المكتب الرئيسي - حي الفيصلية، جدة، المملكة العربية السعودية' : 'Head Office - Al Faisaliyyah, Jeddah, Saudi Arabia' }}</span>
-                        <span>{{ $contact['phone_display'] }}</span>
-                        <span><i class="fas fa-headset" aria-hidden="true"></i> {{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                        <span class="psfm-phone-support-stack">
+                            <span>{{ $contact['phone_display'] }}</span>
+                            <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i> {{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                        </span>
                         <span>{{ app()->getLocale() === 'ar' ? 'واتساب الأعمال - ' : 'Business WhatsApp - ' }}{{ $contact['whatsapp_display'] }}</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني: ' : 'Email Address: ' }}{{ $contact['email'] ?? config('psfm.contact.email', 'info@premium-sa.com') }}</span>
                         @if (!empty($contact['secondary_email']))
@@ -1817,13 +1819,13 @@
                     </div>
                 </div>
                 <div class="client-trust-cta-actions">
-                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click">
+                    <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click" data-psfm-cta="home_client_trust_call">
                         <span class="d-block">{{ app()->getLocale() === 'ar' ? 'اتصل الآن' : 'Call' }}</span>
                         <span class="d-block">{{ $contact['phone_display'] }}</span>
                         <i class="fas fa-phone-alt"></i>
                     </a>
-                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click">{{ app()->getLocale() === 'ar' ? 'واتساب ' : 'WhatsApp ' }}{{ $contact['whatsapp_display'] }} <i class="fab fa-whatsapp"></i></a>
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click">{{ app()->getLocale() === 'ar' ? 'اطلب عرضاً' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
+                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_client_trust_whatsapp">{{ app()->getLocale() === 'ar' ? 'واتساب ' : 'WhatsApp ' }}{{ $contact['whatsapp_display'] }} <i class="fab fa-whatsapp"></i></a>
+                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_client_trust_quote">{{ app()->getLocale() === 'ar' ? 'اطلب عرضاً' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
                 </div>
             </div>
         </div>
@@ -1972,13 +1974,13 @@
                     </div>
                     <div class="col-lg-5">
                         <div class="hero-actions">
-                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click">
+                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_final_cta_quote">
                                 {{ app()->getLocale() === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote' }} <i class="far fa-arrow-right"></i>
                             </a>
-                            <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click">
+                            <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_final_cta_whatsapp">
                                 {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                             </a>
-                            <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click">
+                            <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn psfm-cta-pill" data-psfm-event="call_click" data-psfm-cta="home_final_cta_call">
                                 {{ __('site.buttons.call_now') }} <i class="fas fa-phone-alt"></i>
                             </a>
                             <a href="mailto:{{ $publicEmail }}" class="theme-btn psfm-cta-pill" data-psfm-event="email_click" data-psfm-cta="final_cta_public_email">

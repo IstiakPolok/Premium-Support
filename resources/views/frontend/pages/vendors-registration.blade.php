@@ -971,13 +971,15 @@
                             @endif
                             <li>
                                 <i class="far fa-phone"></i>
-                                <span><a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="vendor_info_panel_call">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a></span>
+                                <span class="psfm-phone-support-stack">
+                                    <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="vendor_info_panel_call">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
+                                    <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                                </span>
                             </li>
                             <li>
                                 <i class="fab fa-whatsapp"></i>
                                 <span><a href="https://wa.me/{{ config('psfm.contact.whatsapp_href', '966510502530') }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="vendor_info_panel_whatsapp">{{ config('psfm.contact.whatsapp_display', '+966 51 050 2530') }}</a></span>
                             </li>
-                            <li><i class="fas fa-headset"></i><span>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span></li>
                         </ul>
                     </aside>
 

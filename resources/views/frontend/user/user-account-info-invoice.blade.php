@@ -175,7 +175,7 @@
             <br>
             Client Support -
             <span style="color: #ED1C24">{{ $websiteInFo->email }}</span>
-            | <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}"
+            | <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="invoice_support_call"
                 style="text-decoration: none;color: #ED1C24">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
             <br>24/7 Customer Service
             <br>

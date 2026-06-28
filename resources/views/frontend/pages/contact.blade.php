@@ -139,11 +139,11 @@
                                     <i class="fal fa-phone"></i>
                                 </div>
                                 <div class="contact-info-content">
-                                    <p>
+                                    <p class="psfm-phone-support-stack">
                                         <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="contact_details_call">
                                             <span class="d-block">{{ $contact['phone_display'] }}</span>
                                         </a>
-                                        <span class="d-inline-flex align-items-center gap-1"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
+                                        <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                                     </p>
                                 </div>
                             </div>

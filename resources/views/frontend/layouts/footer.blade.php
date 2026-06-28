@@ -175,14 +175,14 @@
                                 </li>
                                 <li class="footer-phone-item">
                                     <i class="far fa-phone footer-contact-icon" aria-hidden="true"></i>
-                                    <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" class="footer-phone-link">
+                                    <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="footer_call" class="footer-phone-link">
                                         <span class="footer-contact-copy">
                                             <bdi dir="ltr" class="footer-contact-number-localized">{{ $footerPhoneDisplay }}</bdi>
                                         </span>
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="mailto:{{ $contact['email'] }}" data-psfm-event="email_click">
+                                    <a href="mailto:{{ $contact['email'] }}" data-psfm-event="email_click" data-psfm-cta="footer_primary_email">
                                         <i class="far fa-envelope"></i>
                                         <span class="footer-contact-copy">
                                             <bdi dir="ltr">{{ $contact['email'] }}</bdi>
@@ -191,7 +191,7 @@
                                 </li>
                                 @if (!empty($contact['secondary_email']))
                                     <li>
-                                        <a href="mailto:{{ $contact['secondary_email'] }}" data-psfm-event="email_click">
+                                        <a href="mailto:{{ $contact['secondary_email'] }}" data-psfm-event="email_click" data-psfm-cta="footer_secondary_email">
                                             <i class="far fa-envelope"></i>
                                             <span class="footer-contact-copy">
                                                 <bdi dir="ltr">{{ $contact['secondary_email'] }}</bdi>
@@ -200,7 +200,7 @@
                                     </li>
                                 @endif
                                 <li>
-                                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click">
+                                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="footer_contact_whatsapp">
                                         <i class="fab fa-whatsapp"></i><bdi dir="ltr" class="footer-contact-number-localized">{{ $footerWhatsAppDisplay }}</bdi>
                                     </a>
                                 </li>
@@ -222,10 +222,10 @@
                         </div>
                         <p class="mt-3 mb-3">{{ __('site.footer.team_copy') }}</p>
                         <div class="d-grid gap-2">
-                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click">
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="footer_request_quote">
                                 {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                             </a>
-                            <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click">
+                            <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="footer_whatsapp_cta">
                                 {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                             </a>
                         </div>
@@ -251,7 +251,7 @@
 </footer>
 
 <div class="footer-floating-contact is-email">
-    <a href="mailto:{{ $contact['email'] }}" target="_blank" data-psfm-event="email_click"
+    <a href="mailto:{{ $contact['email'] }}" data-psfm-event="email_click" data-psfm-cta="floating_email"
         class="btn btn-icon btn-primary btn-sm rounded-circle shadow-lg border border-3"
         aria-label="{{ app()->getLocale() === 'ar' ? 'راسل PSFM عبر البريد الإلكتروني' : 'Email PSFM' }}">
         <i class="far fa-envelope" aria-hidden="true"></i>
@@ -260,7 +260,7 @@
 </div>
 
 <div class="footer-floating-contact is-whatsapp">
-    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click"
+    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="floating_whatsapp"
         class="btn btn-icon btn-primary btn-sm rounded-circle shadow-lg border border-3"
         aria-label="{{ app()->getLocale() === 'ar' ? 'تواصل مع PSFM عبر واتساب' : 'WhatsApp PSFM' }}">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>

@@ -22,7 +22,7 @@ It lets an authorized admin enter a campaign brief, audience, product details, t
 
 - The browser sends only campaign form fields to Laravel.
 - `OPENAI_API_KEY` is read only on the server from environment configuration.
-- OpenAI calls are centralized in `app/Services/CampaignStudioService.php`.
+- Campaign prompt orchestration lives in `app/Services/CampaignStudioService.php`; shared OpenAI Responses HTTP calls are centralized in `app/Services/OpenAiResponsesClient.php`.
 - The UI is rendered by `resources/views/backend/campaign-studio/index.blade.php`.
 - Routes are protected under the existing admin dashboard middleware and campaign studio permissions.
 
