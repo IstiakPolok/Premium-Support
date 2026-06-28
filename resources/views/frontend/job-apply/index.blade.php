@@ -342,7 +342,7 @@
                         <button type="submit" class="theme-btn" @disabled($careerOpenings->isEmpty())>
                             {{ __('site.buttons.apply_now') }} <i class="far fa-arrow-right"></i>
                         </button>
-                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" class="theme-btn-white">
+                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="careers_form_whatsapp">
                             {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                         </a>
                     </div>

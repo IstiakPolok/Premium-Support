@@ -424,7 +424,6 @@
                                     <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="service_detail_panel_call" data-psfm-service="{{ $service->slug }}">
                                         <span class="d-block">{{ $contact['phone_display'] }}</span>
                                     </a>
-                                    <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                                 </span>
                             </div>
                             <div class="contact-line">

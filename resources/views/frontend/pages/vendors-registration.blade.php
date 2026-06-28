@@ -973,7 +973,6 @@
                                 <i class="far fa-phone"></i>
                                 <span class="psfm-phone-support-stack">
                                     <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="vendor_info_panel_call">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
-                                    <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                                 </span>
                             </li>
                             <li>

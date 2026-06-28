@@ -2,12 +2,10 @@
     $aiLocale = app()->getLocale() === 'ar' ? 'ar' : 'en';
     $isAiRtl = $aiLocale === 'ar';
     $aiContact = config('psfm.contact');
-    $aiWhatsAppUrl = \App\Support\WhatsAppLink::url(
-        $aiContact['assistant_whatsapp_href'] ?? ($aiContact['whatsapp_href'] ?? null),
-        $isAiRtl
-            ? 'مرحباً PSFM، أود طلب عرض سعر.'
-            : 'Hello PSFM, I would like to request a quotation.'
+    $aiWhatsAppNumber = \App\Support\WhatsAppLink::cleanNumber(
+        $aiContact['assistant_whatsapp_href'] ?? ($aiContact['whatsapp_href'] ?? null)
     );
+    $aiWhatsAppUrl = $aiWhatsAppNumber ? 'https://wa.me/' . $aiWhatsAppNumber : null;
     $aiLabels = $isAiRtl ? [
         'launcher' => 'مساعد PSFM',
         'title' => 'مكتب دعم PSFM',
@@ -258,7 +256,7 @@
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale) }}" data-psfm-event="quote_click" data-psfm-cta="ai_footer_quote" data-psfm-service="ai-assistant">{{ $aiLabels['quote'] }}</a>
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Service_Index'), $aiLocale) }}" data-psfm-event="services_click" data-psfm-cta="ai_footer_services" data-psfm-service="ai-assistant">{{ $aiLabels['services'] }}</a>
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale) }}" data-psfm-event="contact_click" data-psfm-cta="ai_footer_contact" data-psfm-service="ai-assistant">{{ $aiLabels['contact'] }}</a>
-                <a href="{{ $aiWhatsAppUrl }}" target="_blank" rel="noopener" data-psfm-event="whatsapp_click" data-psfm-cta="ai_footer_whatsapp" data-psfm-service="ai-assistant">{{ $aiLabels['whatsapp'] }}</a>
+                <a href="{{ $aiWhatsAppUrl }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="ai_footer_whatsapp" data-psfm-service="ai-assistant">{{ $aiLabels['whatsapp'] }}</a>
             </footer>
         </div>
     </section>

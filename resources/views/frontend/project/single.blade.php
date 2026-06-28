@@ -208,6 +208,8 @@
                                 ->reddit()
                                 ->telegram()
                                 ->whatsapp();
+                            $shareButtonsHtml = preg_replace('/\s(?:target|rel)="[^"]*"/i', '', (string) $shareButtons);
+                            $shareButtonsHtml = preg_replace('/<a\s+/i', '<a target="_blank" rel="noopener noreferrer" ', $shareButtonsHtml);
                         @endphp
 
                         <b class="">
@@ -216,7 +218,7 @@
 
                         <div class="mt-2" id="social-links">
                             <ul>
-                                {!! str_replace('<a ', '<a target="_blank" ', $shareButtons) !!}
+                                {!! $shareButtonsHtml !!}
                             </ul>
                         </div>
 

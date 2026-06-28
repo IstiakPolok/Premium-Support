@@ -206,7 +206,7 @@
                                         <th class="text-dark">Photo</th>
                                         <td>
                                             @if (!empty($application->photo))
-                                                <a href="{{ asset('media/job-applie/' . $application->photo) }}"
+                                                <a href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $application->photo]) }}"
                                                     target="_blank" rel="noopener noreferrer">View Photo</a>
                                             @else
                                                 N/A
@@ -215,7 +215,7 @@
                                         <th class="text-dark">Resume / CV</th>
                                         <td>
                                             @if (!empty($application->resume_file))
-                                                <a href="{{ asset('media/job-applie/' . $application->resume_file) }}"
+                                                <a href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $application->resume_file]) }}"
                                                     target="_blank" rel="noopener noreferrer">View Resume</a>
                                             @else
                                                 N/A
@@ -226,7 +226,7 @@
                                         <th class="text-dark">Additional File</th>
                                         <td colspan="3">
                                             @if (!empty($application->additional_file))
-                                                <a href="{{ asset('media/job-applie/' . $application->additional_file) }}"
+                                                <a href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $application->additional_file]) }}"
                                                     target="_blank" rel="noopener noreferrer">View File</a>
                                             @else
                                                 N/A

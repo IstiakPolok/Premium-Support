@@ -120,7 +120,7 @@
                     @if ($contact->attachment)
                         <dt class="col-sm-4">Attachment</dt>
                         <dd class="col-sm-8">
-                            <a href="{{ asset('/media/contact/' . $contact->attachment) }}" target="_blank" rel="noopener noreferrer">View Attachment</a>
+                            <a href="{{ route('backend_Protected_Media_View', ['category' => 'contact', 'filename' => $contact->attachment]) }}" target="_blank" rel="noopener noreferrer">View Attachment</a>
                         </dd>
                     @endif
                 </dl>

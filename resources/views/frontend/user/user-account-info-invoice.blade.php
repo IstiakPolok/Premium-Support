@@ -86,7 +86,7 @@
 <body>
     <div class="invoice-container">
         <div class="center">
-            <a style="" target="_blank" href="/">
+            <a style="" href="/">
                 <img src="{{ asset('/media/invoice') . '/' . $invoiceSetting->logo }}" class="logo">
             </a>
         </div>
@@ -177,7 +177,6 @@
             <span style="color: #ED1C24">{{ $websiteInFo->email }}</span>
             | <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="invoice_support_call"
                 style="text-decoration: none;color: #ED1C24">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
-            <br>24/7 Customer Service
             <br>
             Thank you for choosing {{ $websiteInFo->website_name }}!
         </p>

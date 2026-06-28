@@ -143,7 +143,6 @@
                                         <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="contact_details_call">
                                             <span class="d-block">{{ $contact['phone_display'] }}</span>
                                         </a>
-                                        <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                                     </p>
                                 </div>
                             </div>
@@ -175,6 +174,7 @@
                                 </div>
                             </div>
                             @include('frontend.component.head-office-hours', ['variant' => 'contact', 'hoursRows' => $headOfficeHoursRows])
+                            <p class="psfm-contact-support-final">{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</p>
                         </div>
                     </div>
                     <div class="col-md-8 align-self-center">

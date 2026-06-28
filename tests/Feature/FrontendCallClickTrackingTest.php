@@ -168,6 +168,68 @@ class FrontendCallClickTrackingTest extends TestCase
         $this->assertStringNotContainsString('psfm-desktop-call-toast', $html);
     }
 
+    public function test_public_whatsapp_links_use_approved_number_and_safe_new_tab_attributes(): void
+    {
+        foreach ([
+            '/',
+            '/about',
+            '/careers',
+            '/contact',
+            '/vendors-registration',
+            '/service/facilities-management',
+            '/locations',
+            '/?lang=ar',
+        ] as $uri) {
+            $response = $this->followingRedirects()->get($uri);
+            $response->assertOk();
+
+            $html = $response->getContent();
+
+            $this->assertStringContainsString('https://wa.me/966510502530', $html, $uri . ' should keep the approved WhatsApp number.');
+            $this->assertStringNotContainsString('https://wa.me/966510502530?text=', $html, $uri . ' should not render public WhatsApp links with prefilled query text.');
+            $this->assertDoesNotMatchRegularExpression('/<a\b(?=[^>]*href="https:\/\/wa\.me\/966510502530")(?=[^>]*target="_blank")(?![^>]*rel="[^"]*noopener[^"]*noreferrer)(?![^>]*rel="[^"]*noreferrer[^"]*noopener)[^>]*>/i', $html, $uri . ' WhatsApp links opening a new tab must include noopener noreferrer.');
+        }
+    }
+
+    public function test_frontend_blank_target_links_use_safe_rel_attributes(): void
+    {
+        $viewRoot = resource_path('views/frontend');
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($viewRoot));
+        $unsafe = [];
+
+        foreach ($files as $file) {
+            if (!$file->isFile() || !str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+
+            $relativePath = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $file->getPathname());
+            $relativePathForMatch = str_replace(['\\', '/'], '/', $relativePath);
+
+            if (str_contains($relativePathForMatch, 'resources/views/frontend/layouts copy/')) {
+                continue;
+            }
+
+            $content = (string) file_get_contents($file->getPathname());
+
+            preg_match_all('/<a\b[^>]*target="([^"]*)"[^>]*>/i', $content, $matches);
+
+            foreach ($matches[0] ?? [] as $anchor) {
+                if (!str_contains($anchor, 'target="_blank"')) {
+                    continue;
+                }
+
+                preg_match('/\brel="([^"]*)"/i', $anchor, $relMatch);
+                $rel = $relMatch[1] ?? '';
+
+                if (!str_contains($rel, 'noopener') || (!str_contains($rel, 'noreferrer') && !str_contains($rel, 'nofollow'))) {
+                    $unsafe[] = $relativePath . ' => ' . $anchor;
+                }
+            }
+        }
+
+        $this->assertSame([], $unsafe, 'Frontend links opening a new tab must include safe rel attributes.');
+    }
+
     public function test_public_support_copy_uses_stacked_contact_layout(): void
     {
         foreach ([

@@ -409,7 +409,7 @@
                                 </div>
                                 @if ($vendorRegistration->{$field})
                                     <a class="btn btn-sm btn-outline-primary"
-                                        href="{{ asset('/media/vendor-registration/' . $vendorRegistration->{$field}) }}"
+                                        href="{{ route('backend_Protected_Media_View', ['category' => 'vendor-registration', 'filename' => $vendorRegistration->{$field}]) }}"
                                         target="_blank" rel="noopener noreferrer">
                                         Open
                                     </a>

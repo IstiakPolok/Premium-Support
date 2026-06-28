@@ -1487,7 +1487,6 @@
                             <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_operational_snapshot_call">
                                 <span class="d-block">{{ $contact['phone_display'] }}</span>
                             </a>
-                            <small class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</small>
                         </span>
                     </div>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_operational_snapshot_whatsapp">
@@ -1807,7 +1806,6 @@
                         <span>{{ app()->getLocale() === 'ar' ? 'المكتب الرئيسي - حي الفيصلية، جدة، المملكة العربية السعودية' : 'Head Office - Al Faisaliyyah, Jeddah, Saudi Arabia' }}</span>
                         <span class="psfm-phone-support-stack">
                             <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_client_trust_contact_call">{{ $contact['phone_display'] }}</a>
-                            <span class="psfm-contact-support-line"><i class="fas fa-headset" aria-hidden="true"></i> {{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
                         </span>
                         <span>{{ app()->getLocale() === 'ar' ? 'واتساب الأعمال - ' : 'Business WhatsApp - ' }}{{ $contact['whatsapp_display'] }}</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني: ' : 'Email Address: ' }}{{ $contact['email'] ?? config('psfm.contact.email', 'info@premium-sa.com') }}</span>

@@ -29,11 +29,13 @@ use App\Http\Controllers\Backend\BackendClientController;
 use App\Http\Controllers\Backend\AutomationCenterController;
 use App\Http\Controllers\Backend\CampaignStudioController;
 use App\Http\Controllers\Backend\CareerOpeningController;
+use App\Http\Controllers\Backend\CopyrightMonitorController;
 use App\Http\Controllers\Backend\DashboardController;
 use App\Http\Controllers\Backend\EmailNotificationFailureController;
 use App\Http\Controllers\Backend\JobApplyController;
 use App\Http\Controllers\Backend\ManagedSiteController;
 use App\Http\Controllers\Backend\MediaSpeedHealthController;
+use App\Http\Controllers\Backend\ProtectedMediaController;
 use App\Http\Controllers\Backend\PsfmQaHubController;
 use App\Http\Controllers\Backend\PsfmErpController;
 use App\Http\Controllers\Backend\PsfmWebsiteHealthAgentController;
@@ -355,6 +357,9 @@ Route::group(['prefix' => 'admin'], function () {
         #=====>[ISHA]===>=>{ARI}===>( DashboardController)==> # [{( START )}] <== BACKEND ==>
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         Route::get('', [DashboardController::class, 'backend_Home_Index'])->name('backend_Home_Index');
+        Route::get('/protected-media/{category}/{filename}', [ProtectedMediaController::class, 'show'])
+            ->where('filename', '[^/]+')
+            ->name('backend_Protected_Media_View');
 
         Route::group(['prefix' => 'erp'], function () {
             Route::get('/', [PsfmErpController::class, 'dashboard'])->name('backend_Erp_Dashboard');
@@ -489,6 +494,20 @@ Route::group(['prefix' => 'admin'], function () {
         Route::group(['prefix' => 'website-health-agent'], function () {
             Route::get('/', [PsfmWebsiteHealthAgentController::class, 'index'])->name('backend_Website_Health_Agent_Index');
             Route::post('/run', [PsfmWebsiteHealthAgentController::class, 'run'])->name('backend_Website_Health_Agent_Run')->middleware('adminVisitor');
+        });
+
+        Route::group(['prefix' => 'copyright-monitor'], function () {
+            Route::get('/', [CopyrightMonitorController::class, 'index'])->name('backend_Copyright_Monitor_Index');
+            Route::post('/api/run', [CopyrightMonitorController::class, 'run'])
+                ->name('backend_Copyright_Monitor_Run')
+                ->middleware('adminVisitor');
+            Route::post('/api/results', [CopyrightMonitorController::class, 'store'])
+                ->name('backend_Copyright_Monitor_Store')
+                ->middleware('adminVisitor');
+            Route::get('/api/results', [CopyrightMonitorController::class, 'index'])->name('backend_Copyright_Monitor_List');
+            Route::post('/api/results/{result}/status', [CopyrightMonitorController::class, 'updateStatus'])
+                ->name('backend_Copyright_Monitor_Status')
+                ->middleware('adminVisitor');
         });
 
         Route::group(['prefix' => 'leads'], function () {

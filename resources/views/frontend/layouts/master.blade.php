@@ -507,37 +507,18 @@
             white-space: normal !important;
         }
 
-        .psfm-contact-support-line,
-        .client-trust-contact .psfm-contact-support-line,
-        .seo-panel .contact-line .psfm-contact-support-line,
-        .local-contact-row .psfm-contact-support-line,
-        .contact-info-content .psfm-contact-support-line {
+        .psfm-phone-support-stack > a {
             display: inline-flex !important;
             align-items: center !important;
-            justify-content: flex-start !important;
-            gap: 7px !important;
-            width: 100% !important;
+            width: fit-content !important;
             max-width: 100% !important;
-            margin-top: 1px !important;
-            color: inherit !important;
-            font-size: 0.94em !important;
-            font-weight: 800 !important;
-            line-height: 1.35 !important;
-            white-space: normal !important;
-            overflow-wrap: anywhere !important;
-            text-align: start !important;
+            min-width: 0 !important;
         }
 
-        .psfm-contact-support-line i {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            flex: 0 0 auto !important;
-            width: 18px !important;
-            min-width: 18px !important;
-            height: 18px !important;
-            margin: 0 !important;
-            line-height: 1 !important;
+        .client-trust-contact .psfm-phone-support-stack {
+            padding: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
         }
 
         html[dir="rtl"] .psfm-phone-support-stack {
@@ -545,9 +526,21 @@
             text-align: right !important;
         }
 
-        html[dir="rtl"] .psfm-contact-support-line {
-            flex-direction: row-reverse !important;
-            justify-content: flex-start !important;
+        .psfm-contact-support-final {
+            margin: 12px 0 0 !important;
+            margin-inline-start: 60px !important;
+            max-width: calc(100% - 60px) !important;
+            color: #5b6575 !important;
+            font-size: 0.98rem !important;
+            font-weight: 700 !important;
+            line-height: 1.45 !important;
+            overflow-wrap: anywhere !important;
+            text-align: start !important;
+        }
+
+        html[dir="rtl"] .psfm-contact-support-final {
+            margin-inline-start: 0 !important;
+            margin-inline-end: 60px !important;
             text-align: right !important;
         }
 

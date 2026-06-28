@@ -109,7 +109,7 @@
                         <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
                             {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                         </a>
-                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" class="theme-btn-white">
+                        <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="about_hero_whatsapp">
                             {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                         </a>
                     </div>

@@ -32,14 +32,18 @@ $privacyEn = <<<'HTML'
     <h3>Data Sharing</h3>
     <p>PSFM does not sell personal information. PSFM may share limited information only where necessary for service delivery, quotation preparation, recruitment review, supplier evaluation, operational coordination, IT support, security monitoring, legal compliance, professional advice, or approved business administration. Access is limited to authorized PSFM personnel and approved service providers with a business need.</p>
 
+    <h3>International Processing and Data Transfers</h3>
+    <p>Where a website, communication, hosting, analytics, AI, email, cloud, or support provider processes information outside Saudi Arabia, PSFM reviews the business need and applies reasonable administrative and contractual controls. Cross-border processing is managed in line with applicable Saudi data protection requirements and the operational purpose of the submitted enquiry.</p>
+
     <h3>Data Protection and Retention</h3>
     <p>PSFM takes reasonable administrative, technical, and operational measures to protect submitted information from unauthorized access, misuse, loss, or disclosure. Information may be retained for as long as reasonably required for enquiry handling, service coordination, recruitment or supplier evaluation, accounting, legal, compliance, security, dispute resolution, or business record purposes, and then deleted or archived according to PSFM requirements.</p>
 
-    <h3>Your Privacy Choices</h3>
-    <p>You may request review, correction, update, withdrawal, or deletion of your information where legally and operationally appropriate. Browser settings may also allow users to block or delete cookies, although some website security, forms, or measurement features may not work correctly if cookies or scripts are disabled.</p>
+    <h3>Your Privacy Rights and Choices</h3>
+    <p>You may request information about how your personal data is handled, ask for review or correction, withdraw consent where applicable, or request deletion where legally and operationally appropriate. Some requests may be limited by active contracts, recruitment review, accounting records, legal obligations, security logs, dispute handling, or other legitimate business requirements.</p>
+    <p>Browser settings may also allow users to block or delete cookies, although some website security, forms, or measurement features may not work correctly if cookies or scripts are disabled.</p>
 
     <h3>Policy Review</h3>
-    <p>This policy is reviewed against the website's active forms, scripts, analytics, maps, communication links, AI assistant, and admin integrations. Last reviewed: 26 June 2026.</p>
+    <p>This policy is reviewed against the website's active forms, scripts, analytics, maps, communication links, AI assistant, and admin integrations. Last reviewed: 28 June 2026.</p>
 
     <h3>Contact</h3>
     <p>For privacy questions, contact PSFM at <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> or <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>, or call <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
@@ -78,14 +82,18 @@ $privacyAr = <<<'HTML'
     <h3>مشاركة البيانات</h3>
     <p>لا تبيع PSFM البيانات الشخصية. قد تشارك PSFM معلومات محدودة فقط عند الحاجة لتقديم الخدمة، إعداد عروض الأسعار، مراجعة التوظيف، تقييم الموردين، التنسيق التشغيلي، دعم تقنية المعلومات، مراقبة الأمان، الامتثال النظامي، الاستشارات المهنية، أو الإدارة التجارية المعتمدة. يقتصر الوصول على موظفي PSFM المخولين ومزودي الخدمة المعتمدين ممن لديهم حاجة تجارية لذلك.</p>
 
+    <h3>المعالجة الدولية ونقل البيانات</h3>
+    <p>عندما تتم معالجة معلومات من خلال مزود استضافة أو تحليلات أو ذكاء اصطناعي أو بريد إلكتروني أو خدمة سحابية أو دعم فني خارج المملكة العربية السعودية، تراجع PSFM الحاجة التجارية وتطبق ضوابط إدارية وتعاقدية معقولة. تتم إدارة المعالجة أو النقل الدولي بما يتوافق مع متطلبات حماية البيانات السعودية ذات الصلة والغرض التشغيلي من الاستفسار المقدم.</p>
+
     <h3>حماية البيانات والاحتفاظ بها</h3>
     <p>تتخذ PSFM تدابير إدارية وتقنية وتشغيلية معقولة لحماية المعلومات المقدمة من الوصول غير المصرح به أو إساءة الاستخدام أو الفقدان أو الإفصاح. قد يتم الاحتفاظ بالمعلومات للمدة المطلوبة بشكل معقول لمعالجة الاستفسارات، تنسيق الخدمات، تقييم المرشحين أو الموردين، المحاسبة، الامتثال، الأمان، حل النزاعات، أو حفظ السجلات التجارية، ثم حذفها أو أرشفتها وفقا لمتطلبات PSFM.</p>
 
-    <h3>خيارات الخصوصية</h3>
-    <p>يمكنك طلب مراجعة معلوماتك أو تصحيحها أو تحديثها أو سحبها أو حذفها حيثما كان ذلك مناسبا من الناحية النظامية والتشغيلية. كما يمكن لإعدادات المتصفح السماح بحظر أو حذف ملفات تعريف الارتباط، مع ملاحظة أن بعض مزايا أمان الموقع أو النماذج أو القياس قد لا تعمل بشكل صحيح عند تعطيل ملفات تعريف الارتباط أو السكربتات.</p>
+    <h3>حقوقك وخيارات الخصوصية</h3>
+    <p>يمكنك طلب معلومات حول كيفية التعامل مع بياناتك الشخصية، أو طلب مراجعتها أو تصحيحها، أو سحب الموافقة حيثما ينطبق ذلك، أو طلب حذفها حيثما كان ذلك مناسبا نظاميا وتشغيليا. قد تكون بعض الطلبات مقيدة بسبب عقود قائمة، مراجعات توظيف، سجلات محاسبية، التزامات نظامية، سجلات أمنية، معالجة نزاعات، أو متطلبات تجارية مشروعة.</p>
+    <p>كما يمكن لإعدادات المتصفح السماح بحظر أو حذف ملفات تعريف الارتباط، مع ملاحظة أن بعض مزايا أمان الموقع أو النماذج أو القياس قد لا تعمل بشكل صحيح عند تعطيل ملفات تعريف الارتباط أو السكربتات.</p>
 
     <h3>مراجعة السياسة</h3>
-    <p>تتم مراجعة هذه السياسة مقابل النماذج والسكربتات والتحليلات والخرائط وروابط التواصل والمساعد الذكي وتكاملات لوحة الإدارة الفعالة في الموقع. آخر مراجعة: 26 يونيو 2026.</p>
+    <p>تتم مراجعة هذه السياسة مقابل النماذج والسكربتات والتحليلات والخرائط وروابط التواصل والمساعد الذكي وتكاملات لوحة الإدارة الفعالة في الموقع. آخر مراجعة: 28 يونيو 2026.</p>
 
     <h3>التواصل</h3>
     <p>لأي استفسار متعلق بالخصوصية، يمكن التواصل مع PSFM عبر <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> أو <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>، أو الاتصال على <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
@@ -103,6 +111,8 @@ return [
     <p>These Terms & Conditions apply to use of the PSFM website and to preliminary enquiries, quotation requests, and business communications. PSFM provides facility management, manpower supply, cleaning, housekeeping, maintenance, AC/HVAC, electrical, plumbing, civil works, MEP support, industrial support, logistics manpower, and contracting support services across Saudi Arabia.</p>
     <h3>Website Information</h3>
     <p>Website content is provided for general business information only. Service availability, scope, pricing, manpower quantities, mobilization timing, and delivery terms are confirmed only through an approved quotation, proposal, contract, work order, or written agreement from PSFM.</p>
+    <h3>Website Use and Enquiry Accuracy</h3>
+    <p>Users must provide accurate, lawful, and complete information when submitting forms, requests, documents, or messages. PSFM may decline, delay, or request clarification for incomplete, misleading, unsafe, spam, duplicate, or unauthorized submissions.</p>
     <h3>Quotations and Proposals</h3>
     <p>Quotations may require clarification of the service scope, site location, manpower quantity, access conditions, operating hours, safety requirements, materials, equipment, and site inspection where necessary. A quotation is not binding until accepted according to the stated terms.</p>
     <h3>Service Scope Confirmation</h3>
@@ -111,14 +121,57 @@ return [
     <p>Clients are responsible for providing accurate requirement details, safe site access, required approvals, work permits where applicable, site contact persons, access instructions, and relevant safety or operational information before work begins.</p>
     <h3>Safety and Access</h3>
     <p>PSFM may delay, reschedule, or decline work where site access is unsafe, required approvals are not available, or conditions differ materially from the agreed scope. Clients must support safe access and comply with applicable site rules and legal requirements.</p>
+    <h3>No Emergency or Life-Safety Reliance</h3>
+    <p>Website forms, WhatsApp messages, AI assistant replies, and general enquiries are not emergency channels. Urgent site, security, safety, medical, civil defense, or life-safety matters must be escalated through the client's approved emergency procedures and competent authorities.</p>
     <h3>Payments</h3>
     <p>Payment terms are governed by the approved quotation, invoice, contract, or written agreement. Monthly contracts, project-based work, one-time services, and urgent requirements may have different payment conditions.</p>
     <h3>Cancellation or Rescheduling</h3>
     <p>Cancellations, delays, or rescheduling requests must be communicated as early as possible. Charges may apply where resources, manpower, materials, transport, permits, or scheduling have already been committed.</p>
     <h3>Limitation of Liability</h3>
     <p>To the extent permitted by applicable law, PSFM is not liable for indirect, incidental, consequential, or loss-of-business damages arising from website use or preliminary service discussions. Any service liability is subject to the terms of the applicable signed agreement or approved work order.</p>
+    <h3>Website Content and Intellectual Property</h3>
+    <p>Website text, images, layouts, service descriptions, brand assets, and related materials are provided for PSFM business communication. They may not be copied, reused, scraped, republished, or misrepresented without written authorization, except where permitted by applicable law.</p>
+    <h3>Privacy and Data Handling</h3>
+    <p>Personal data submitted through this website is handled according to the PSFM Privacy Policy and applicable business requirements. Users should avoid uploading confidential, sensitive, or third-party information unless it is necessary for the relevant enquiry or service request.</p>
+    <h3>Applicable Law and Updates</h3>
+    <p>These Terms & Conditions are prepared for PSFM website and business communication in Saudi Arabia. PSFM may update this page to reflect operational, legal, website, service, or commercial changes. Last reviewed: 28 June 2026.</p>
     <h3>Contact</h3>
     <p>For service terms or quotation questions, contact <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> or <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>, or call <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
+</div>
+HTML,
+
+    'terms_ar' => <<<'HTML'
+<div class="policy-content" dir="rtl" lang="ar">
+    <h2>الشروط والأحكام لموقع PSFM واستفسارات الخدمات</h2>
+    <p>تنطبق هذه الشروط والأحكام على استخدام موقع PSFM وعلى الاستفسارات الأولية وطلبات عروض الأسعار والتواصل التجاري. تقدم PSFM خدمات إدارة المرافق وتوريد القوى العاملة والتنظيف والضيافة والصيانة والتكييف والكهرباء والسباكة والأعمال المدنية ودعم MEP والدعم الصناعي واللوجستي والمقاولات داخل المملكة العربية السعودية.</p>
+    <h3>معلومات الموقع</h3>
+    <p>تقدم معلومات الموقع لأغراض التعريف التجاري العام فقط. لا يتم تأكيد توفر الخدمة أو نطاق العمل أو الأسعار أو عدد العمالة أو توقيت التعبئة أو شروط التنفيذ إلا من خلال عرض سعر أو مقترح أو عقد أو أمر عمل أو اتفاق مكتوب معتمد من PSFM.</p>
+    <h3>استخدام الموقع ودقة الاستفسارات</h3>
+    <p>يجب على المستخدمين تقديم معلومات دقيقة ومشروعة وكاملة عند إرسال النماذج أو الطلبات أو المستندات أو الرسائل. يحق لـ PSFM رفض أو تأجيل أو طلب توضيح لأي طلب غير مكتمل أو مضلل أو غير آمن أو مزعج أو مكرر أو غير مصرح به.</p>
+    <h3>عروض الأسعار والمقترحات</h3>
+    <p>قد تتطلب عروض الأسعار توضيح نطاق الخدمة وموقع العمل وعدد العمالة وشروط الدخول وساعات التشغيل ومتطلبات السلامة والمواد والمعدات وزيارة الموقع عند الحاجة. لا يكون عرض السعر ملزما إلا بعد قبوله وفقا للشروط المذكورة فيه.</p>
+    <h3>تأكيد نطاق الخدمة</h3>
+    <p>تنفذ خدمات إدارة المرافق وتوريد القوى العاملة والتنظيف والضيافة والصيانة والتكييف والكهرباء والسباكة والأعمال المدنية ودعم MEP والدعم الصناعي واللوجستي والمقاولات وفقا للنطاق المؤكد. أي أعمال إضافية أو استجابة عاجلة أو تغيير في عدد العمالة أو مواد إضافية أو تعديل في العمل المتفق عليه قد يتطلب تسعيرا وموافقة جديدة.</p>
+    <h3>مسؤوليات العميل</h3>
+    <p>يتحمل العميل مسؤولية تقديم تفاصيل دقيقة عن المتطلبات، وتوفير دخول آمن للموقع، والحصول على الموافقات والتصاريح اللازمة حيثما ينطبق ذلك، وتحديد مسؤول تواصل في الموقع، وتقديم تعليمات الدخول ومعلومات السلامة والتشغيل ذات الصلة قبل بدء العمل.</p>
+    <h3>السلامة والدخول إلى الموقع</h3>
+    <p>يجوز لـ PSFM تأجيل أو إعادة جدولة أو رفض العمل عندما يكون الدخول إلى الموقع غير آمن، أو عندما لا تتوفر الموافقات المطلوبة، أو عندما تختلف الظروف فعليا عن النطاق المتفق عليه. يجب على العميل دعم الدخول الآمن والالتزام بقواعد الموقع والمتطلبات النظامية ذات الصلة.</p>
+    <h3>عدم الاعتماد كقناة طوارئ</h3>
+    <p>نماذج الموقع ورسائل واتساب وردود المساعد الذكي والاستفسارات العامة ليست قنوات طوارئ. يجب تصعيد أي حالة عاجلة مرتبطة بالموقع أو الأمن أو السلامة أو الحالات الطبية أو الدفاع المدني أو سلامة الأرواح عبر إجراءات الطوارئ المعتمدة لدى العميل والجهات المختصة.</p>
+    <h3>المدفوعات</h3>
+    <p>تخضع شروط الدفع لعرض السعر أو الفاتورة أو العقد أو الاتفاق المكتوب المعتمد. قد تختلف شروط الدفع بين العقود الشهرية والأعمال القائمة على المشاريع والخدمات لمرة واحدة والمتطلبات العاجلة.</p>
+    <h3>الإلغاء أو إعادة الجدولة</h3>
+    <p>يجب إبلاغ PSFM بطلبات الإلغاء أو التأخير أو إعادة الجدولة في أقرب وقت ممكن. قد تطبق رسوم عندما تكون الموارد أو العمالة أو المواد أو النقل أو التصاريح أو الجدولة قد تم الالتزام بها مسبقا.</p>
+    <h3>حدود المسؤولية</h3>
+    <p>إلى الحد المسموح به نظاما، لا تتحمل PSFM المسؤولية عن أي أضرار غير مباشرة أو عرضية أو تبعية أو خسائر تجارية ناتجة عن استخدام الموقع أو المناقشات الأولية للخدمة. تخضع أي مسؤولية متعلقة بالخدمة لشروط الاتفاق الموقع أو أمر العمل المعتمد.</p>
+    <h3>محتوى الموقع والملكية الفكرية</h3>
+    <p>تقدم نصوص الموقع وصوره وتخطيطاته ووصف الخدمات وأصول العلامة التجارية والمواد ذات الصلة لأغراض التواصل التجاري الخاص بـ PSFM. لا يجوز نسخها أو إعادة استخدامها أو جمعها آليا أو إعادة نشرها أو تمثيلها بشكل مضلل دون موافقة مكتوبة، إلا حيث يسمح النظام بذلك.</p>
+    <h3>الخصوصية والتعامل مع البيانات</h3>
+    <p>تتم معالجة البيانات الشخصية المقدمة عبر هذا الموقع وفقا لسياسة الخصوصية الخاصة بـ PSFM ومتطلبات العمل ذات الصلة. يجب على المستخدمين تجنب رفع معلومات سرية أو حساسة أو تخص أطرافا أخرى ما لم تكن ضرورية للاستفسار أو طلب الخدمة المعني.</p>
+    <h3>النظام المعمول به والتحديثات</h3>
+    <p>تم إعداد هذه الشروط والأحكام لاستخدام موقع PSFM والتواصل التجاري في المملكة العربية السعودية. يجوز لـ PSFM تحديث هذه الصفحة لتعكس أي تغييرات تشغيلية أو نظامية أو متعلقة بالموقع أو الخدمات أو الشروط التجارية. آخر مراجعة: 28 يونيو 2026.</p>
+    <h3>التواصل</h3>
+    <p>للاستفسارات المتعلقة بشروط الخدمة أو عروض الأسعار، يمكن التواصل عبر <a href="mailto:info@premium-sa.com">info@premium-sa.com</a> أو <a href="mailto:info@psfm-sa.com">info@psfm-sa.com</a>، أو الاتصال على <a href="tel:+966126969308">+966 12 696 9308</a>.</p>
 </div>
 HTML,
 

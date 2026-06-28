@@ -226,7 +226,7 @@
                             @if ($contact->attachment)
                                 <div class="col-12">
                                     <p class="mb-2"><strong><i class="fa-solid fa-paperclip me-2"></i>Attachment:</strong>
-                                        <a href="{{ asset('/media/contact') . '/' . $contact->attachment }}"
+                                        <a href="{{ route('backend_Protected_Media_View', ['category' => 'contact', 'filename' => $contact->attachment]) }}"
                                             target="_blank" rel="noopener noreferrer">
                                             View Attachment
                                         </a>

@@ -208,6 +208,7 @@ class AdminPermissions
                     'seo.manage',
                     'automation_center.manage',
                     'website_health_agent.manage',
+                    'copyright_monitor.manage',
                     'qa_hub.view',
                     'qa_hub.manage',
                     'qa_hub.export',
@@ -389,6 +390,7 @@ class AdminPermissions
             'admin_Settings_Cache',
             'backend_Website_Visitor',
             'backend_Erp_Dashboard',
+            'backend_Copyright_Monitor_List',
         ], true)) {
             return true;
         }

@@ -205,7 +205,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="https://{{ $contact['website'] }}" target="_blank" rel="noopener">
+                                    <a href="https://{{ $contact['website'] }}" target="_blank" rel="noopener noreferrer">
                                         <i class="far fa-globe"></i><bdi dir="ltr">{{ $contact['website'] }}</bdi>
                                     </a>
                                 </li>
@@ -215,10 +215,6 @@
                                     </li>
                                 @endif
                             </ul>
-                            <div class="footer-support-line footer-support-line-contact-list" aria-label="{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}">
-                                <i class="fas fa-headset" aria-hidden="true"></i>
-                                <span>{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</span>
-                            </div>
                         </div>
                         <p class="mt-3 mb-3">{{ __('site.footer.team_copy') }}</p>
                         <div class="d-grid gap-2">
