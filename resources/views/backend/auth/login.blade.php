@@ -15,6 +15,22 @@
                 radial-gradient(circle at 84% 82%, rgba(255, 255, 255, 0.20), transparent 32%),
                 linear-gradient(135deg, #07172c 0%, #102847 54%, #f8fafc 54%, #ffffff 100%);
             color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .psfm-admin-login-grid {
+            margin-left: 0;
+            margin-right: 0;
+            width: 100%;
+        }
+
+        .psfm-admin-login-form-col {
+            max-width: 440px;
+            min-width: 0;
+        }
+
+        .psfm-admin-login .card-body {
+            padding: clamp(1.35rem, 5vw, 2.5rem);
         }
 
         .psfm-admin-login-card {
@@ -32,7 +48,7 @@
         }
 
         .psfm-admin-login-logo {
-            max-width: 190px;
+            max-width: min(190px, 72vw);
             max-height: 58px;
             object-fit: contain;
         }
@@ -59,7 +75,8 @@
         }
 
         .psfm-admin-login-panel {
-            background: rgba(255, 255, 255, .08);
+            background:
+                linear-gradient(145deg, #07172c, #102847);
             border: 1px solid rgba(255, 255, 255, .14);
             border-radius: 18px;
             box-shadow: 0 24px 55px rgba(7, 23, 44, .20);
@@ -102,7 +119,7 @@
 
         .psfm-admin-login-list li {
             align-items: flex-start;
-            background: rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, .10);
             border: 1px solid rgba(255, 255, 255, .12);
             border-radius: 12px;
             display: flex;
@@ -161,15 +178,33 @@
                 background: linear-gradient(180deg, #07172c 0%, #102847 42%, #ffffff 42%, #ffffff 100%);
             }
 
+            .psfm-admin-login-grid {
+                min-height: 100vh;
+                padding-left: 16px !important;
+                padding-right: 16px !important;
+            }
+
+            .psfm-admin-login-form-col {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                width: 100%;
+            }
+
             .psfm-admin-login-panel {
                 border-radius: 14px;
                 margin-top: 1rem;
             }
         }
+
+        @media (max-width: 991.98px) {
+            .psfm-admin-login-panel-col {
+                display: none !important;
+            }
+        }
     </style>
     <section class="psfm-admin-login container-fluid d-flex flex-column">
-        <div class="row align-items-center justify-content-center g-4 min-vh-100 px-3 py-5">
-            <div class="col-xl-5 col-lg-6 d-none d-lg-block">
+        <div class="row align-items-center justify-content-center g-4 min-vh-100 px-3 py-5 psfm-admin-login-grid">
+            <div class="col-xl-5 col-lg-6 d-none d-lg-block psfm-admin-login-panel-col">
                 <div class="psfm-admin-login-panel">
                     <span class="psfm-admin-login-pill">
                         <i class="bi bi-shield-lock"></i>
@@ -205,7 +240,7 @@
                     </ul>
                 </div>
             </div>
-            <div class="py-4 col-xl-4 col-lg-5 col-md-7 py-xl-0">
+            <div class="py-4 col-xl-4 col-lg-5 col-md-7 py-xl-0 psfm-admin-login-form-col">
                 <div class="card psfm-admin-login-card">
                     <!-- Card body -->
                     <div class="p-6 card-body">

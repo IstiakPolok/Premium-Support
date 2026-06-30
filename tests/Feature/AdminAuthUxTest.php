@@ -31,7 +31,7 @@ class AdminAuthUxTest extends TestCase
             ->view('backend.auth.register', ['countries' => collect()])
             ->assertSee('Admin self-registration is disabled for PSFM security')
             ->assertSee('Create Free Account')
-            ->assertSee('action="#"', false)
+            ->assertDontSee('action="#"', false)
             ->assertSee('disabled', false)
             ->assertDontSee('admin_Register_DB');
     }

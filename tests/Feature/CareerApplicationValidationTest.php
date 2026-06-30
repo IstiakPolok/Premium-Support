@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\Lead;
 use App\Support\LeadSecurityService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -22,6 +23,14 @@ class CareerApplicationValidationTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->emails !== []) {
+            ApplyJob::whereIn('email', $this->emails)
+                ->get(['photo', 'resume_file', 'additional_file'])
+                ->each(function (ApplyJob $application): void {
+                    foreach ([$application->photo, $application->resume_file, $application->additional_file] as $filename) {
+                        $this->deleteUploadedApplicationFile($filename);
+                    }
+                });
+
             ApplyJob::whereIn('email', $this->emails)->delete();
             Lead::whereIn('email', $this->emails)->delete();
         }
@@ -99,6 +108,30 @@ class CareerApplicationValidationTest extends TestCase
             'current_position' => 'HVAC Technician',
             'notice_period' => 'Immediate',
         ]);
+    }
+
+    public function test_career_application_uploads_use_protected_career_folder_not_legacy_folder(): void
+    {
+        Mail::fake();
+        $this->fakeCareerSecurity();
+
+        $payload = $this->validPayload([
+            'additional_file' => UploadedFile::fake()->create('qa-supporting-document.pdf', 80, 'application/pdf'),
+        ]);
+
+        $this
+            ->from(route('frontend_Careers_Index'))
+            ->post(route('frontend_Job_Apply_Index'), $payload)
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $application = ApplyJob::where('email', $payload['email'])->firstOrFail();
+
+        foreach ([$application->photo, $application->resume_file, $application->additional_file] as $filename) {
+            $this->assertNotEmpty($filename);
+            $this->assertFileExists(base_path('media/career-applications/' . $filename));
+            $this->assertFileDoesNotExist(base_path('media/job-applie/' . $filename));
+        }
     }
 
     private function fakeCareerSecurity(): void
@@ -193,5 +226,16 @@ class CareerApplicationValidationTest extends TestCase
         }
 
         return (string) $country->country_name;
+    }
+
+    private function deleteUploadedApplicationFile(?string $filename): void
+    {
+        if (!$filename || $filename !== basename($filename)) {
+            return;
+        }
+
+        foreach (['media/career-applications', 'media/job-applie'] as $directory) {
+            File::delete(base_path($directory . '/' . $filename));
+        }
     }
 }

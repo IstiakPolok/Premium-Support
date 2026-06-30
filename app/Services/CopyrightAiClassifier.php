@@ -50,10 +50,11 @@ class CopyrightAiClassifier
         $targetBrief = $this->brief($targetSnapshot);
 
         $payload = $this->openAi->create([
+            'model' => config('psfm_ai.models.copyright', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
             'input' => [
                 [
                     'role' => 'system',
-                    'content' => 'You classify website similarity for PSFM. Return JSON only. Do not make legal claims. Use "potentially copied" or "similar"; never use "stolen" or definitive infringement language.',
+                    'content' => 'You classify website similarity for PSFM. Return JSON only. Do not make formal claims. Use "potentially copied" or "similar"; avoid accusatory or definitive violation language.',
                 ],
                 [
                     'role' => 'user',
@@ -67,7 +68,11 @@ class CopyrightAiClassifier
             ],
             'text' => $this->openAi->jsonSchemaTextFormat('psfm_copyright_similarity_classification', $schema),
             'max_output_tokens' => 700,
-        ], (string) config('psfm_ai.reasoning_effort', 'low'));
+        ], (string) config('psfm_ai.reasoning_effort', 'low'), [
+            'workflow' => 'copyright_similarity_classification',
+            'timeout' => config('psfm_ai.structured.timeout', config('psfm_ai.timeout', 12)),
+            'prompt_cache_key' => 'psfm-copyright-classifier-v1',
+        ]);
 
         $structured = is_array($payload) ? $this->openAi->structuredOutput($payload) : null;
 

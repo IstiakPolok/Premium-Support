@@ -80,7 +80,7 @@
                         <!-- Card Header -->
                         <div class="mb-3 col-md-12">
                             <!-- input -->
-                            <img src="{{ asset('/media/about') . '/' . $seo->image }}" alt="1"
+                            <img src="{{ asset('/media/about') . '/' . $seo->image }}" alt="{{ $seo->title ?? 'PSFM SEO image preview' }}"
                                 class="rounded img-fluid" style="height: 100px">
                         </div>
 

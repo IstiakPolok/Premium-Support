@@ -507,7 +507,7 @@
                 <div class="psfm-project-grid">
                     @foreach ($fallbackProjects as $item)
                         <article class="psfm-project-card">
-                            <a class="psfm-project-media" href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" aria-label="{{ $projectCopy['request_similar'] }} {{ $item['title'] }}">
+                            <a class="psfm-project-media" href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" aria-label="{{ $projectCopy['request_similar'] }} {{ $item['title'] }}" data-psfm-event="quote_click" data-psfm-cta="project_index_fallback_media_{{ $loop->iteration }}">
                                 @include('frontend.component.optimized-image', [
                                     'directory' => 'project',
                                     'filename' => $item['image'] ?? 'psfm-project-manpower-supply-deployment-riyadh.jpg',
@@ -525,9 +525,9 @@
                                 </span>
                             </a>
                             <div class="psfm-project-card-body">
-                                <h2><a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}">{{ $item['title'] }}</a></h2>
+                                <h2><a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" data-psfm-event="quote_click" data-psfm-cta="project_index_fallback_title_{{ $loop->iteration }}">{{ $item['title'] }}</a></h2>
                                 <p>{{ $item['scope'] }}</p>
-                                <a class="theme-btn" href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}">
+                                <a class="theme-btn" href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" data-psfm-event="quote_click" data-psfm-cta="project_index_fallback_quote_{{ $loop->iteration }}">
                                     {{ $projectCopy['request_similar'] }} <i class="far fa-arrow-right"></i>
                                 </a>
                             </div>
@@ -540,8 +540,8 @@
                 <h2 id="project-support-title">{{ $projectCopy['support_heading'] }}</h2>
                 <p>{{ $projectCopy['support_copy'] }}</p>
                 <div class="psfm-project-support-actions">
-                    <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" class="theme-btn">{{ $projectCopy['request_quote'] }} <i class="far fa-arrow-right"></i></a>
-                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white">{{ $projectCopy['whatsapp'] }} <i class="fab fa-whatsapp"></i></a>
+                    <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale()) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="project_index_support_quote">{{ $projectCopy['request_quote'] }} <i class="far fa-arrow-right"></i></a>
+                    <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="project_index_support_whatsapp">{{ $projectCopy['whatsapp'] }} <i class="fab fa-whatsapp"></i></a>
                     <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white" data-psfm-event="call_click" data-psfm-cta="project_index_call">{{ $projectCopy['call'] }} {{ $contact['phone_display'] }} <i class="far fa-phone"></i></a>
                 </div>
             </section>

@@ -153,7 +153,7 @@
                         <!-- Card Header -->
                         <div class="card-body">
                             <!-- input -->
-                            <img src="{{ asset('/media/review') . '/' . $review->image }}" alt="1"
+                            <img src="{{ asset('/media/review') . '/' . $review->image }}" alt="{{ $review->title ?? 'PSFM review image preview' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

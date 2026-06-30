@@ -183,7 +183,7 @@
                         <!-- Card Header -->
                         <div class="card-body">
                             <!-- input -->
-                            <img src="{{ asset('/media/team') . '/' . $team->image }}" alt="1"
+                            <img src="{{ asset('/media/team') . '/' . $team->image }}" alt="{{ ($team->name ?? 'PSFM team member') . ' profile image' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

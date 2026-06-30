@@ -26,6 +26,7 @@ use App\Http\Controllers\Backend\AdminUserController;
 use App\Http\Controllers\Backend\AdminVendorRegistrationController;
 use App\Http\Controllers\Backend\AdminWebsiteInfoController;
 use App\Http\Controllers\Backend\BackendClientController;
+use App\Http\Controllers\Backend\PortalRequestController;
 use App\Http\Controllers\Backend\AutomationCenterController;
 use App\Http\Controllers\Backend\CampaignStudioController;
 use App\Http\Controllers\Backend\CareerOpeningController;
@@ -36,7 +37,9 @@ use App\Http\Controllers\Backend\JobApplyController;
 use App\Http\Controllers\Backend\ManagedSiteController;
 use App\Http\Controllers\Backend\MediaSpeedHealthController;
 use App\Http\Controllers\Backend\ProtectedMediaController;
+use App\Http\Controllers\Backend\PsfmAiAgentsHubController;
 use App\Http\Controllers\Backend\PsfmQaHubController;
+use App\Http\Controllers\Backend\PsfmDigitalGrowthIntelligenceController;
 use App\Http\Controllers\Backend\PsfmErpController;
 use App\Http\Controllers\Backend\PsfmWebsiteHealthAgentController;
 use App\Http\Controllers\Backend\SeoAutomationController;
@@ -52,6 +55,7 @@ use App\Http\Controllers\Mcp\PsfmMcpController;
 use App\Http\Controllers\Frontend\ServiceController;
 use App\Http\Controllers\Frontend\VendorRegistrationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PortalRequestDocumentController;
 use App\Http\Controllers\User\MyDashboardController;
 use App\Http\Controllers\User\MyProfileController;
 use App\Http\Controllers\User\PortalSecurityController;
@@ -59,8 +63,10 @@ use App\Http\Controllers\WebsiteInfo\WebsiteAboutController;
 use App\Http\Controllers\WebsiteInfo\WebsitePaymentPolicyController;
 use App\Http\Controllers\WebsiteInfo\WebsitePrivacyPolicyController;
 use App\Http\Controllers\WebsiteInfo\WebsiteTermsConditionController;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 if (config('psfm_mcp.enabled')) {
     Route::get('/.well-known/oauth-protected-resource', [PsfmMcpController::class, 'protectedResource'])
@@ -75,6 +81,77 @@ if (config('psfm_mcp.enabled')) {
     Route::match(['GET', 'HEAD', 'POST'], '/sse', [PsfmMcpController::class, 'sse'])->name('psfm_mcp_sse');
     Route::post('/sse/message', [PsfmMcpController::class, 'message'])->name('psfm_mcp_message');
 }
+
+Route::get('/backend/assets/{path}', function (string $path) {
+    $assetRoot = realpath(base_path('backend/assets'));
+
+    if ($assetRoot === false) {
+        return response('', 404);
+    }
+
+    $assetPath = realpath($assetRoot . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path));
+
+    if (
+        $assetPath === false
+        || ! Str::startsWith($assetPath, $assetRoot . DIRECTORY_SEPARATOR)
+        || ! File::isFile($assetPath)
+    ) {
+        return response('', 404);
+    }
+
+    $contentTypes = [
+        'css' => 'text/css; charset=UTF-8',
+        'js' => 'application/javascript; charset=UTF-8',
+        'json' => 'application/json; charset=UTF-8',
+        'svg' => 'image/svg+xml',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'ico' => 'image/x-icon',
+        'woff' => 'font/woff',
+        'woff2' => 'font/woff2',
+        'ttf' => 'font/ttf',
+        'eot' => 'application/vnd.ms-fontobject',
+        'map' => 'application/json; charset=UTF-8',
+    ];
+    $extension = Str::lower(pathinfo($assetPath, PATHINFO_EXTENSION));
+
+    return response()->file($assetPath, [
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+        'Content-Type' => $contentTypes[$extension] ?? 'application/octet-stream',
+    ]);
+})->where('path', '.*')->name('backend_assets_fallback');
+
+Route::get('/media/{category}/{filename}', function (string $category, string $filename) {
+    $publicCategories = [
+        'about',
+        'banner',
+        'blog',
+        'client',
+        'page-section-items',
+        'page-sections',
+        'project',
+        'review',
+        'service',
+        'team',
+    ];
+    $filename = \App\Support\PublicMedia::safeFilename(basename($filename));
+    $extension = Str::lower(pathinfo((string) $filename, PATHINFO_EXTENSION));
+
+    abort_unless(in_array($category, $publicCategories, true), 404);
+    abort_unless($filename && in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'], true), 404);
+
+    $path = base_path('media/' . $category . DIRECTORY_SEPARATOR . $filename);
+
+    abort_unless(File::exists($path), 404);
+
+    return response()->file($path, [
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('filename', '[^/]+')->name('public_Media_Show');
+
 Route::post('/lead-capture', [LeadCaptureController::class, 'store'])->name('frontend_Lead_Capture');
 Route::get('/sitemap.xml', function () {
     $path = base_path('sitemap.xml');
@@ -215,6 +292,12 @@ Route::get('/payment-policy', [FrontendPageController::class, 'frontend_PaymentP
 Route::get('/terms-and-conditions', [FrontendPageController::class, 'frontend_Terms_Conditions_Index'])->name('frontend_Terms_Conditions_Index');
 Route::redirect('/terms-conditions', '/terms-and-conditions', 301);
 Route::redirect('/terms-condition', '/terms-and-conditions', 301);
+Route::redirect('/refund_returns', '/payment-policy', 301);
+Route::redirect('/refund_returns/', '/payment-policy', 301);
+Route::redirect('/category/furniture', '/service', 301);
+Route::redirect('/category/furniture/', '/service', 301);
+Route::redirect('/my-account', '/contact', 301);
+Route::redirect('/my-account/', '/contact', 301);
 
 Route::get('/teams', [FrontendPageController::class, 'frontend_Teams_Index'])->name('frontend_Teams_Index');
 Route::get('/clients', [FrontendPageController::class, 'frontend_clients_Index'])->name('frontend_clients_Index');
@@ -297,6 +380,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/portal/password-reset-required', [PortalSecurityController::class, 'passwordResetForm'])->name('portal_Password_Reset_Required');
     Route::post('/portal/password-reset-required', [PortalSecurityController::class, 'passwordResetUpdate'])->name('portal_Password_Reset_Update');
     Route::post('/portal/request', [PortalSecurityController::class, 'storePortalRequest'])->name('portal_Request_Store');
+    Route::get('/portal/request/{portalRequest}/document', [PortalRequestDocumentController::class, 'portal'])->name('portal_Request_Document_Download');
     Route::get('/profile', [MyProfileController::class, 'user_My_profile'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -372,6 +456,7 @@ Route::group(['prefix' => 'admin'], function () {
                 'attendance' => 'backend_Erp_Attendance',
                 'documents' => 'backend_Erp_Documents',
                 'notifications' => 'backend_Erp_Notifications',
+                'projects' => 'backend_Erp_Projects',
             ] as $erpModule => $routePrefix) {
                 Route::get('/' . $erpModule, [PsfmErpController::class, 'index'])
                     ->defaults('module', $erpModule)
@@ -477,6 +562,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/enable-daily-drafts', [SeoAutomationController::class, 'enableDailyDrafts'])->name('backend_Seo_Automation_Enable_Daily_Drafts')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/daily-draft-cron-proof-check', [SeoAutomationController::class, 'recordDailyDraftCronProofCheck'])->name('backend_Seo_Automation_Daily_Draft_Cron_Proof_Check')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/topics', [SeoAutomationController::class, 'storeTopic'])->name('backend_Seo_Automation_Topics_Store')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/topics/ai-prefill', [SeoAutomationController::class, 'prefillTopicWithAi'])->name('backend_Seo_Automation_Topics_Ai_Prefill')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/topics/reload-seed', [SeoAutomationController::class, 'reloadTopicQueue'])->name('backend_Seo_Automation_Topics_Reload')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/programmatic-pages', [SeoAutomationController::class, 'storeProgrammaticPage'])->name('backend_Seo_Automation_Programmatic_Store')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/programmatic-pages/generate-safe-drafts', [SeoAutomationController::class, 'generateProgrammaticDrafts'])->name('backend_Seo_Automation_Programmatic_Drafts')->middleware('adminVisitor', 'adminSuperadmin');
@@ -487,6 +573,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/optimize-english-fields', [SeoAutomationController::class, 'optimizeEnglishFields'])->name('backend_Seo_Automation_English_Optimize')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/arabic-seo-check', [SeoAutomationController::class, 'runArabicSeoCheck'])->name('backend_Seo_Automation_Arabic_Check')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/auto-optimize-safe-issues', [SeoAutomationController::class, 'autoOptimizeSafeIssues'])->name('backend_Seo_Automation_Auto_Optimize')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/fix-duplicate-seo-names', [SeoAutomationController::class, 'fixDuplicateSeoNames'])->name('backend_Seo_Automation_Fix_Duplicate_Seo_Names')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/rebuild-sitemap', [SeoAutomationController::class, 'rebuildSitemap'])->name('backend_Seo_Automation_Rebuild_Sitemap')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/clear-cache', [SeoAutomationController::class, 'clearCache'])->name('backend_Seo_Automation_Clear_Cache')->middleware('adminVisitor', 'adminSuperadmin');
         });
@@ -495,6 +582,23 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('/', [PsfmWebsiteHealthAgentController::class, 'index'])->name('backend_Website_Health_Agent_Index');
             Route::post('/run', [PsfmWebsiteHealthAgentController::class, 'run'])->name('backend_Website_Health_Agent_Run')->middleware('adminVisitor');
         });
+
+        Route::group(['prefix' => 'digital-growth-intelligence'], function () {
+            Route::get('/', [PsfmDigitalGrowthIntelligenceController::class, 'index'])->name('backend_Digital_Growth_Intelligence_Index');
+            Route::post('/run', [PsfmDigitalGrowthIntelligenceController::class, 'run'])->name('backend_Digital_Growth_Intelligence_Run')->middleware('adminVisitor');
+        });
+
+        Route::group(['prefix' => 'ai-agents-hub'], function () {
+            Route::get('/', [PsfmAiAgentsHubController::class, 'index'])->name('backend_Ai_Agents_Hub_Index');
+            Route::post('/connections/{channel}', [PsfmAiAgentsHubController::class, 'updateConnection'])
+                ->name('backend_Ai_Agents_Hub_Connection_Update')
+                ->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/draft', [PsfmAiAgentsHubController::class, 'draft'])
+                ->name('backend_Ai_Agents_Hub_Draft')
+                ->middleware('adminVisitor');
+        });
+
+        Route::get('/whatsapp-agent', [PsfmAiAgentsHubController::class, 'index'])->name('backend_WhatsApp_Agent_Index');
 
         Route::group(['prefix' => 'copyright-monitor'], function () {
             Route::get('/', [CopyrightMonitorController::class, 'index'])->name('backend_Copyright_Monitor_Index');
@@ -541,6 +645,14 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/workflow/{vendorRegistration}', [AdminVendorRegistrationController::class, 'workflow'])->name('backend_Vendor_Registrations_Workflow')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminVendorRegistrationController::class, 'bulkAction'])->name('backend_Vendor_Registrations_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/destory/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::get('/destroy/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
+        });
+
+        Route::group(['prefix' => 'portal-requests'], function () {
+            Route::get('/', [PortalRequestController::class, 'index'])->name('backend_Portal_Requests_Index');
+            Route::get('/queue/{approvalRole}', [PortalRequestController::class, 'queue'])->name('backend_Portal_Requests_Queue');
+            Route::get('/download/{portalRequest}', [PortalRequestDocumentController::class, 'admin'])->name('backend_Portal_Requests_Download');
+            Route::post('/review/{portalRequest}', [PortalRequestController::class, 'update'])->name('backend_Portal_Requests_Update')->middleware('adminVisitor');
         });
 
 
@@ -569,7 +681,7 @@ Route::group(['prefix' => 'admin'], function () {
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( JobApplyController)==> # [{( START )}] <== BACKEND ==>
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
-        Route::group(['prefix' => 'job_apply'], function () {
+        Route::group(['prefix' => 'job-apply'], function () {
             Route::get('/', [JobApplyController::class, 'backend_Job_Apply_Index'])->name('backend_Job_Apply_Index');
             Route::get('/active', [JobApplyController::class, 'backend_Job_Apply_Active'])->name('backend_Job_Apply_Active');
             Route::get('/pending', [JobApplyController::class, 'backend_Job_Apply_Pending'])->name('backend_Job_Apply_Pending');
@@ -580,6 +692,16 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/bulk-action', [JobApplyController::class, 'backend_Job_Apply_Bulk_Action'])->name('backend_Job_Apply_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/destory/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_Destory'])->name('backend_Job_Apply_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
+        Route::get('/job_apply/{path?}', function (Request $request, ?string $path = null) {
+            $target = '/admin/dashboard/job-apply' . ($path ? '/' . trim($path, '/') : '');
+
+            if ($request->getQueryString()) {
+                $target .= '?' . $request->getQueryString();
+            }
+
+            return redirect($target, 301);
+        })->where('path', '.*');
+        Route::post('/job_apply/bulk-action', [JobApplyController::class, 'backend_Job_Apply_Bulk_Action'])->middleware('adminVisitor', 'adminSuperadmin');
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( JobApplyController )==> # [{( END )}] <== BACKEND ==>
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
@@ -626,6 +748,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/workflow/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Workflow'])->name('backend_Service_Booking_Workflow')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminServicesController::class, 'backend_Service_Booking_Bulk_Action'])->name('backend_Service_Booking_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/destory/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::get('/destroy/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
           });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminServicesController )==> # [{( END )}] <== BACKEND ==>
@@ -676,6 +799,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminBlogsController::class, 'backend_Blogs_Store'])->name('backend_Blogs_Store')->middleware('adminVisitor');
             Route::get('/edit/{blog}', [AdminBlogsController::class, 'backend_Blogs_Edit'])->name('backend_Blogs_Edit');
             Route::post('/update/{blog}', [AdminBlogsController::class, 'backend_Blogs_Update'])->name('backend_Blogs_Update')->middleware('adminVisitor');
+            Route::post('/publish-now/{blog}', [AdminBlogsController::class, 'backend_Blogs_Publish_Now'])->name('backend_Blogs_Publish_Now')->middleware('adminVisitor');
             Route::get('/status/{blog}', [AdminBlogsController::class, 'backend_Blogs_Status'])->name('backend_Blogs_Status')->middleware('adminVisitor');
             Route::get('/destory/{blog}', [AdminBlogsController::class, 'backend_Blogs_Destory'])->name('backend_Blogs_Destory')->middleware('adminVisitor');
         });
@@ -799,6 +923,7 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/update', [AdminContactController::class, 'backend_Contact_Update'])->name('backend_Contact_Update')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminContactController::class, 'backend_Contact_Bulk_Action'])->name('backend_Contact_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/destory/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::get('/destroy/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminContactController )==> # [{( END )}] <== BACKEND ==>

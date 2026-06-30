@@ -69,6 +69,9 @@ class VendorRegistration extends Model
         return [
             'company_profile_file' => 'Company Profile',
             'cr_certificate_file' => 'CR Certificate',
+            'bank_account_file' => 'Bank Account / IBAN Letter',
+            'saudization_certificate_file' => 'Saudization Certificate',
+            'owner_id_file' => 'Owner ID',
             'vat_certificate_file' => 'VAT Certificate',
         ];
     }
@@ -81,6 +84,9 @@ class VendorRegistration extends Model
             'saudi_coverage' => 'Saudi coverage/cities are clear',
             'company_profile' => 'Company profile reviewed',
             'cr_certificate' => 'CR certificate reviewed',
+            'bank_account' => 'Bank account / IBAN letter reviewed',
+            'saudization_certificate' => 'Saudization certificate reviewed',
+            'owner_id' => 'Owner ID reviewed',
             'vat_certificate' => 'VAT certificate reviewed',
             'duplicate_risk_checked' => 'Duplicate risk checked',
         ];

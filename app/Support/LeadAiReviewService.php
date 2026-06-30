@@ -117,6 +117,7 @@ class LeadAiReviewService
 
         try {
             $payload = $this->openAi->create([
+                'model' => config('psfm_ai.models.crm', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
                 'max_output_tokens' => (int) config('psfm_ai.max_output_tokens', 420),
                 'instructions' => 'You are an internal PSFM Saudi CRM assistant. Return only safe JSON. Never promise service availability, pricing, dispatch, or send a client message. Replies are drafts requiring human approval.',
                 'input' => [[
@@ -140,7 +141,11 @@ class LeadAiReviewService
                     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 ]],
                 'text' => $this->openAi->jsonSchemaTextFormat('psfm_crm_ai_review', $this->schema()),
-            ], (string) config('psfm_ai.sales_crm.reasoning_effort', 'medium'));
+            ], (string) config('psfm_ai.sales_crm.reasoning_effort', 'medium'), [
+                'workflow' => 'crm_ai_review',
+                'timeout' => config('psfm_ai.sales_crm.timeout', config('psfm_ai.structured.timeout', 10)),
+                'max_retries' => 0,
+            ]);
 
             $review = $payload ? $this->openAi->structuredOutput($payload) : null;
 

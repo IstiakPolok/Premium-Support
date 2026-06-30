@@ -6,6 +6,7 @@
 @section('canonical', route('frontend_Faqs_Index'))
 @php
     $isArabic = app()->getLocale() === 'ar';
+    $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
     $fallbackFaqs = collect(config('psfm.faq_page.' . ($isArabic ? 'fallback_ar' : 'fallback_en'), []))
         ->map(function (array $faq, int $index) {
             return (object) [
@@ -89,7 +90,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ $isArabic ? 'الأسئلة الشائعة' : 'FAQs' }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ $isArabic ? 'الرئيسية' : 'Home' }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ $isArabic ? 'الرئيسية' : 'Home' }}</a></li>
                     <li class="active">{{ $isArabic ? 'الأسئلة الشائعة' : 'FAQs' }}</li>
                 </ul>
             </div>

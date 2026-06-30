@@ -543,7 +543,7 @@
                         <div class="card-body">
                             <!-- input -->
                             @if ($websiteinfo)
-                                <img src="{{ asset('/media/about') . '/' . $websiteinfo->image ?? null }}" alt="1"
+                                <img src="{{ asset('/media/about') . '/' . $websiteinfo->image ?? null }}" alt="{{ ($websiteinfo->website_name ?? 'PSFM website') . ' information image' }}"
                                     class="rounded img-fluid w-100">
                             @endif
                         </div>

@@ -120,11 +120,12 @@
     }
 
     .psfm-policy-action-list a {
-        display: inline-flex;
+        display: inline-flex !important;
         align-items: center;
         justify-content: center;
         gap: 9px;
-        min-height: 44px;
+        min-width: 0;
+        min-height: 44px !important;
         padding: 11px 14px;
         border-radius: 999px;
         background: #192e3f;
@@ -133,6 +134,14 @@
         font-weight: 900;
         line-height: 1.2;
         text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .psfm-policy-action-list a bdi {
+        min-width: 0;
+        direction: ltr;
+        unicode-bidi: isolate;
+        overflow-wrap: anywhere;
     }
 
     .psfm-policy-action-list a:first-child {

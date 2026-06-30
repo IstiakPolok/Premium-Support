@@ -5,6 +5,7 @@
         $topBarCan = fn (?string $permission): bool => \App\Support\AdminPermissions::can($topBarAdmin, $permission);
         $topBarLinks = [
             ['label' => 'Leads', 'route' => 'backend_Leads_Index', 'permission' => 'leads.view', 'icon' => 'fa-filter-circle-dollar'],
+            ['label' => 'Agents', 'route' => 'backend_Ai_Agents_Hub_Index', 'permission' => 'ai_agents_hub.view', 'icon' => 'fa-brain'],
             ['label' => 'AI Center', 'route' => 'backend_Automation_Center_Index', 'permission' => 'automation_center.view', 'icon' => 'fa-bolt'],
             ['label' => 'SEO', 'route' => 'backend_Seo_Automation_Index', 'permission' => 'seo_automation.view', 'icon' => 'fa-magnifying-glass-chart'],
         ];
@@ -12,6 +13,7 @@
             [
                 'label' => 'Revenue & Lead Review',
                 'items' => [
+                    ['label' => 'AI Agents Hub', 'description' => 'Connect published PSFM agents and manage manual Email or WhatsApp drafting.', 'route' => 'backend_Ai_Agents_Hub_Index', 'permission' => 'ai_agents_hub.view', 'icon' => 'fa-brain'],
                     ['label' => 'AI Automation Center', 'description' => 'Review assistant roadmap, automation status, and safe next actions.', 'route' => 'backend_Automation_Center_Index', 'permission' => 'automation_center.view', 'icon' => 'fa-bolt'],
                     ['label' => 'CRM Lead Intelligence', 'description' => 'Prioritize genuine client leads, follow-ups, and conversion actions.', 'route' => 'backend_Leads_Index', 'permission' => 'leads.view', 'icon' => 'fa-filter-circle-dollar'],
                     ['label' => 'Campaign Studio', 'description' => 'Prepare review-first campaign drafts for sales and local SEO.', 'route' => 'backend_Campaign_Studio_Index', 'permission' => 'campaign_studio.view', 'icon' => 'fa-wand-magic-sparkles'],
@@ -23,8 +25,10 @@
                 'items' => [
                     ['label' => 'SEO Automation', 'description' => 'Generate safe drafts, optimize English fields, and review AI SEO assets.', 'route' => 'backend_Seo_Automation_Index', 'permission' => 'seo_automation.view', 'icon' => 'fa-magnifying-glass-chart'],
                     ['label' => 'Website Health Agent', 'description' => 'Run review-first route, SEO, English, Arabic, and market-positioning checks.', 'route' => 'backend_Website_Health_Agent_Index', 'permission' => 'website_health_agent.view', 'icon' => 'fa-stethoscope'],
+                    ['label' => 'PSFM QA Hub', 'description' => 'Track audit cycles, verification checks, exports, and approval-ready QA evidence.', 'route' => 'backend_Qa_Hub_Index', 'permission' => 'qa_hub.view', 'icon' => 'fa-clipboard-check'],
                     ['label' => 'Multi-Site Control', 'description' => 'Monitor Premium, PSFM-SA, and PSFMBD health, sitemap, and analytics status.', 'route' => 'backend_Multi_Site_Index', 'permission' => 'multi_site.view', 'icon' => 'fa-globe'],
                     ['label' => 'Page Sections', 'description' => 'Check CMS section readiness before public content changes.', 'route' => 'backend_Page_Sections_Index', 'permission' => 'page_sections.view', 'icon' => 'fa-layer-group'],
+                    ['label' => 'Policy Pages', 'description' => 'Review privacy, payment, and terms pages before public approval or deployment.', 'route' => 'Website_PrivacyPolicy_Index', 'permission' => 'policies.view', 'icon' => 'fa-shield-halved'],
                     ['label' => 'Email Failures', 'description' => 'Review delivery risk before missed client follow-up affects sales.', 'route' => 'backend_Email_Failures_Index', 'permission' => 'email_failures.view', 'icon' => 'fa-envelope-circle-check'],
                 ],
             ],
@@ -54,9 +58,9 @@
             ->values();
     @endphp
     <nav class="navbar-default navbar navbar-expand-lg">
-        <a id="nav-toggle" href="#">
+        <button id="nav-toggle" type="button" aria-label="Toggle admin navigation">
             <i class="fe fe-menu"></i>
-        </a>
+        </button>
         <div class="admin-topbar-context ms-3 d-none d-lg-flex">
             <span class="admin-topbar-label">PSFM Operations</span>
             @foreach ($visibleTopBarLinks as $link)
@@ -94,21 +98,22 @@
                     @include('backend.layouts.partials.ai-assistant-menu', ['assistantDropdownId' => 'dropdownAiAssistant'])
                 </div>
             @endif
-            <a href="#" class="form-check form-switch theme-switch btn btn-light btn-icon rounded-circle ">
+            <div class="form-check form-switch theme-switch btn btn-light btn-icon rounded-circle" role="group"
+                aria-label="Toggle admin theme">
                 <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckDefault">
                 <label class="form-check-label" for="flexSwitchCheckDefault"></label>
 
-            </a>
+            </div>
             <ul class="navbar-nav navbar-right-wrap ms-2 d-flex nav-top-wrap">
                 <!-- List -->
                 <li class="dropdown ms-2">
-                    <a class="rounded-circle" href="#" role="button" id="dropdownUser" data-bs-toggle="dropdown"
+                    <button class="rounded-circle border-0 bg-transparent p-0" type="button" id="dropdownUser" data-bs-toggle="dropdown"
                         aria-expanded="false">
                         <div class="avatar avatar-md avatar-indicators avatar-online">
                             <img alt="avatar" src="{{ $adminAvatarUrl ?? \App\Support\AdminBrandAssets::adminAvatarUrl($admin ?? null) }}"
                                 class="rounded-circle">
                         </div>
-                    </a>
+                    </button>
                     <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
                         <div class="dropdown-item">
                             <div class="d-flex">
@@ -124,43 +129,6 @@
                         </div>
                         <div class="dropdown-divider"></div>
                         <ul class="list-unstyled">
-                            {{-- <li class="dropdown-submenu dropstart-lg">
-                                <a class="dropdown-item dropdown-list-group-item dropdown-toggle" href="#">
-                                    <i class="fe fe-circle me-2"></i> Status
-                                </a>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <span class="badge-dot bg-success me-2"></span> Online
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <span class="badge-dot bg-secondary me-2"></span> Offline
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <span class="badge-dot bg-warning me-2"></span> Away
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <span class="badge-dot bg-danger me-2"></span> Busy
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li> --}}
-                            {{-- <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fe fe-user me-2"></i> Profile
-                                </a>
-                            </li> --}}
-                            {{-- <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fe fe-star me-2"></i> Subscription
-                                </a>
-                            </li> --}}
                             <li>
                                 <a class="dropdown-item" href="{{ route('backend_Home_Index') }}">
                                     <i class="fa-solid fa-house-signal me-2"></i> Dashboard

@@ -230,7 +230,7 @@
                         <!-- Card Header -->
                         <div class="card-body">
                             <!-- input -->
-                            <img src="{{ asset('/media/project') . '/' . $project->image }}" alt="1"
+                            <img src="{{ asset('/media/project') . '/' . $project->image }}" alt="{{ $project->title ?? 'PSFM project image preview' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

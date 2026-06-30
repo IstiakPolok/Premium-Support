@@ -20,9 +20,7 @@
                             </ol>
                         </nav>
                     </div>
-                    <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Services_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add Service
                         </a>
@@ -160,16 +158,18 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Services_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
-                            <span class="pt-2 position-absolute ps-3 search-icon">
-                                <i class="fe fe-search"></i>
-                            </span>
-                            <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
-                                placeholder="Filter">
-                            <button class="input-group-text btn btn-primary" type="submit">
+                            class="d-flex flex-column flex-md-row gap-2 align-items-stretch col-12">
+                            <div class="position-relative flex-grow-1">
+                                <span class="pt-2 position-absolute ps-3 search-icon">
+                                    <i class="fe fe-search"></i>
+                                </span>
+                                <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
+                                    placeholder="Search service title, category, or record ID" aria-label="Search service catalog">
+                            </div>
+                            <button class="btn btn-primary" type="submit" aria-label="Search service catalog">
                                 <i class="fa-solid fa-search"></i>
                             </button>
-                            <a href="{{ route('backend_Services_Index') }}" class="btn btn-dark">
+                            <a href="{{ route('backend_Services_Index') }}" class="btn btn-dark" aria-label="Reset service search">
                                 <i class="fa-solid fa-arrow-rotate-right"></i>
                             </a>
                         </form>
@@ -187,30 +187,42 @@
                                             <label class="form-check-label" for="checkAll"></label>
                                         </div>
                                     </th>
-                                    <th>Products</th>
+                                    <th>Service</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- Table body -->
-                                @foreach ($services as $item)
+                                @forelse ($services as $item)
+                                    @php
+                                        $serviceTitle = $item->title ?: 'Untitled PSFM service';
+                                        $serviceImageFilename = \App\Support\PublicMedia::safeFilename($item->image ?? null);
+                                        $serviceImagePath = $serviceImageFilename ? base_path('media/service/' . $serviceImageFilename) : null;
+                                        $serviceImageUrl = $serviceImagePath && file_exists($serviceImagePath)
+                                            ? asset('/media/service/' . $serviceImageFilename)
+                                            : asset('frontend/assets/img/gallery/01.jpg');
+                                        $serviceCheckboxId = 'serviceRow' . $item->id;
+                                        $serviceDropdownId = 'serviceStatusDropdown' . $item->id;
+                                    @endphp
                                     <tr>
                                         <td>
                                             <div class="form-check">
-                                                <input type="checkbox" class="form-check-input" id="productOne">
-                                                <label class="form-check-label" for="productOne"></label>
+                                                <input type="checkbox" class="form-check-input" id="{{ $serviceCheckboxId }}">
+                                                <label class="form-check-label" for="{{ $serviceCheckboxId }}"></label>
                                             </div>
                                         </td>
                                         <td>
-                                            <a href="#" class="text-inherit">
+                                            <div class="text-inherit">
                                                 <div class="d-flex align-items-center">
                                                     <div>
-                                                        <img src="{{ asset('/media/service') . '/' . $item->image }}"
-                                                            alt="{{ $item->title ?: 'PSFM service image' }}" class="rounded img-4by3-md">
+                                                        <img src="{{ $serviceImageUrl }}"
+                                                            alt="{{ $serviceTitle }} service image" class="rounded img-4by3-md">
                                                     </div>
                                                     <div class="ms-3">
                                                         <h5 class="mb-0 text-primary-hover">
-                                                            {{ $item->title }}
+                                                            <a href="{{ route('backend_Services_Edit', $item->id) }}" class="text-inherit">
+                                                                {{ $serviceTitle }}
+                                                            </a>
                                                         </h5>
                                                         <b>Views : </b> {{ $item->views }} <br>
                                                         <b>Category : </b> {{ $item->categories ?? 'N/A' }}
@@ -233,25 +245,25 @@
 
                                                     </div>
                                                 </div>
-                                            </a>
+                                            </div>
                                         </td>
                                         <td>
-                                            @if ($item->status == 1)
+                                            @if ((int) $item->status === 1)
                                                 <span class="badge bg-success badge-dot me-1"></span> Active
-                                            @elseif ($item->status == 2)
+                                            @elseif ((int) $item->status === 2)
                                                 <span class="badge bg-info badge-dot me-1"></span> Pending
-                                            @elseif($item->status == 0)
+                                            @elseif ((int) $item->status === 0)
                                                 <span class="badge bg-warning badge-dot me-1"></span> Draft
                                             @else
-                                                null
+                                                <span class="text-muted">Unclassified</span>
                                             @endif
                                             <span class="dropdown dropstart">
-                                                <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                    role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                    data-bs-offset="-20,20" aria-expanded="false">
+                                                <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                    id="{{ $serviceDropdownId }}" data-bs-toggle="dropdown"
+                                                    data-bs-offset="-20,20" aria-expanded="false" aria-label="Change {{ $serviceTitle }} status">
                                                     <i class="fe fe-more-vertical"></i>
-                                                </a>
-                                                <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                </button>
+                                                <span class="dropdown-menu" aria-labelledby="{{ $serviceDropdownId }}"
                                                     style="">
                                                     <span class="dropdown-header">Status</span>
                                                     <a class="dropdown-item"
@@ -270,7 +282,13 @@
                                             </span>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="py-4 text-center text-muted">
+                                            No service records match the current view.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

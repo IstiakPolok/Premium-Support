@@ -102,25 +102,25 @@
                         </div>
                         <ul class="footer-social">
                             @if ($facebookUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $facebookUrl }}" aria-label="PSFM Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $facebookUrl }}" aria-label="PSFM Facebook"><i class="fab fa-facebook-f"></i></a></li>
                             @endif
                             @if ($instagramUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $instagramUrl }}" aria-label="PSFM Instagram"><i class="fab fa-instagram"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $instagramUrl }}" aria-label="PSFM Instagram"><i class="fab fa-instagram"></i></a></li>
                             @endif
                             @if ($whatsappChannelUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $whatsappChannelUrl }}" aria-label="{{ app()->getLocale() === 'ar' ? 'قناة PSFM على واتساب' : 'PSFM WhatsApp Channel' }}"><i class="fab fa-whatsapp"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $whatsappChannelUrl }}" aria-label="{{ app()->getLocale() === 'ar' ? 'قناة PSFM على واتساب' : 'PSFM WhatsApp Channel' }}"><i class="fab fa-whatsapp"></i></a></li>
                             @endif
                             @if ($twitterUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $twitterUrl }}" aria-label="PSFM X"><i class="fab fa-x-twitter"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $twitterUrl }}" aria-label="PSFM X"><i class="fab fa-x-twitter"></i></a></li>
                             @endif
                             @if ($youtubeUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $youtubeUrl }}" aria-label="PSFM YouTube"><i class="fab fa-youtube"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $youtubeUrl }}" aria-label="PSFM YouTube"><i class="fab fa-youtube"></i></a></li>
                             @endif
                             @if ($tiktokUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $tiktokUrl }}" aria-label="PSFM TikTok"><i class="fab fa-tiktok"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $tiktokUrl }}" aria-label="PSFM TikTok"><i class="fab fa-tiktok"></i></a></li>
                             @endif
                             @if ($linkedinUrl)
-                                <li><a target="_blank" rel="noopener nofollow" href="{{ $linkedinUrl }}" aria-label="PSFM LinkedIn"><i class="fab fa-linkedin-in"></i></a></li>
+                                <li><a target="_blank" rel="noopener noreferrer nofollow" href="{{ $linkedinUrl }}" aria-label="PSFM LinkedIn"><i class="fab fa-linkedin-in"></i></a></li>
                             @endif
                         </ul>
                         <div class="mt-3 footer-trust-seal" aria-label="{{ __('site.footer.trust_badges') }}">
@@ -143,6 +143,7 @@
                                 <span>{{ __('site.footer.saudi_service_badge') }}</span>
                             </span>
                         </div>
+                        <p class="footer-brand-ownership-note mt-3 mb-0">{{ __('site.footer.brand_ownership') }}</p>
                     </div>
                 </div>
 

@@ -24,6 +24,7 @@
             ? route('frontend_Locations_Single', ['location' => $slug])
             : route('frontend_ServiceArea_Single', ['landing' => $slug]);
     };
+    $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
 @endphp
 @push('structured-data')
     @php
@@ -254,7 +255,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ __('site.navigation.services') }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ __('site.navigation.services') }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">
@@ -287,7 +288,7 @@
                                 : 'Explore our facility management, manpower, technical maintenance, cleaning, and project support services for commercial, industrial, hospitality, and site-based operations across Saudi Arabia.' }}
                         </p>
                         <div class="mt-4 d-flex flex-wrap justify-content-center gap-3">
-                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_quote_top">
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_quote_top">
                                 {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                             </a>
                             <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="service_index_whatsapp_top">
@@ -325,7 +326,7 @@
                         ['icon' => 'fa-screwdriver-wrench', 'title' => 'Maintenance and HVAC/MEP', 'text' => 'Building maintenance, AC/HVAC, electrical, plumbing, and technical support.', 'url' => route('frontend_Service_Single', 'maintenance-operation-services')],
                         ['icon' => 'fa-helmet-safety', 'title' => 'Projects and civil works', 'text' => 'Civil works, light contracting, repairs, and project site support.', 'url' => route('frontend_Service_Single', 'civil-construction')],
                     ]) as $path)
-                        <a class="psfm-buying-card" href="{{ $path['url'] }}" data-psfm-event="service_route_click" data-psfm-track-only="1" data-psfm-cta="service_index_buying_path">
+                        <a class="psfm-buying-card" href="{{ $localizedUrl($path['url']) }}" data-psfm-event="service_route_click" data-psfm-track-only="1" data-psfm-cta="service_index_buying_path">
                             <span><i class="fa-solid {{ $path['icon'] }}"></i></span>
                             <strong>{{ $path['title'] }}</strong>
                             <small>{{ $path['text'] }}</small>
@@ -351,7 +352,7 @@
                     </div>
                     <div class="psfm-service-route-grid">
                         @foreach ($serviceAreaPages as $slug => $landingPage)
-                            <a class="psfm-service-route-card" href="{{ $serviceAreaUrl($slug) }}" data-psfm-event="service_route_click" data-psfm-track-only="1" data-psfm-cta="service_index_dedicated_route" data-psfm-service="{{ $slug }}">
+                            <a class="psfm-service-route-card" href="{{ $localizedUrl($serviceAreaUrl($slug)) }}" data-psfm-event="service_route_click" data-psfm-track-only="1" data-psfm-cta="service_index_dedicated_route" data-psfm-service="{{ $slug }}">
                                 <span>{{ $landingPage['service_type'] ?? (app()->getLocale() === 'ar' ? 'خدمة PSFM' : 'PSFM Service') }}</span>
                                 <h3>{{ $landingPage['headline'] }}</h3>
                                 <p>{{ $landingPage['summary'] }}</p>
@@ -375,7 +376,7 @@
                             @endphp
                             <div class="col-md-6 col-xl-4">
                                 <article class="psfm-service-card">
-                                    <a href="{{ route('frontend_Service_Single', $item->slug) }}" class="psfm-service-media" aria-label="{{ $card['title'] }}" data-psfm-event="service_card_cta_click" data-psfm-cta="service_index_card_media" data-psfm-service="{{ $item->slug }}">
+                                    <a href="{{ $localizedUrl(route('frontend_Service_Single', $item->slug)) }}" class="psfm-service-media" aria-label="{{ $card['title'] }}" data-psfm-event="service_card_cta_click" data-psfm-cta="service_index_card_media" data-psfm-service="{{ $item->slug }}">
                                         @include('frontend.component.optimized-image', [
                                             'directory' => 'service',
                                             'filename' => $item->image,
@@ -398,7 +399,7 @@
                                             <i class="fa-solid {{ $card['icon'] }}"></i>
                                         </span>
                                         <h3>
-                                            <a href="{{ route('frontend_Service_Single', $item->slug) }}">
+                                            <a href="{{ $localizedUrl(route('frontend_Service_Single', $item->slug)) }}">
                                                 {{ $card['title'] }}
                                             </a>
                                         </h3>
@@ -408,10 +409,10 @@
                                             {{ $card['benefit'] }}
                                         </span>
                                         <div class="psfm-service-actions">
-                                            <a href="{{ route('frontend_Service_Single', $item->slug) }}" class="theme-btn theme-btn-white" data-psfm-event="service_card_cta_click" data-psfm-cta="service_index_card_learn_more" data-psfm-service="{{ $item->slug }}">
+                                            <a href="{{ $localizedUrl(route('frontend_Service_Single', $item->slug)) }}" class="theme-btn theme-btn-white" data-psfm-event="service_card_cta_click" data-psfm-cta="service_index_card_learn_more" data-psfm-service="{{ $item->slug }}">
                                                 {{ __('site.buttons.learn_more') }} <i class="far fa-arrow-right"></i>
                                             </a>
-                                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_card_quote" data-psfm-service="{{ $item->slug }}">
+                                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_card_quote" data-psfm-service="{{ $item->slug }}">
                                                 {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                                             </a>
                                         </div>
@@ -434,7 +435,7 @@
         'intro' => app()->getLocale() === 'ar'
             ? 'من المقر الرئيسي في جدة، تراجع PSFM احتياجات إدارة المرافق والقوى العاملة والتنظيف والصيانة بطريقة تساعد العملاء على تحديد النطاق، الحشد، الإشراف، ومتطلبات السلامة قبل طلب عرض السعر.'
             : 'From the Jeddah head office, PSFM reviews facility management, manpower, cleaning, and maintenance requirements so clients can define scope, mobilization, supervision, and safety expectations before requesting a quote.',
-        'ctaUrl' => route('frontend_Contact_Index') . '?purpose=service-scope-review',
+        'ctaUrl' => $localizedUrl(route('frontend_Contact_Index') . '?purpose=service-scope-review'),
     ])
 
     <section class="seo-section pt-0">
@@ -468,14 +469,14 @@
                     <p>{{ app()->getLocale() === 'ar' ? 'استعرض صفحات التغطية المحلية المنظمة لطلبات إدارة المرافق والقوى العاملة والتنظيف والصيانة في جدة والرياض والدمام والجبيل ومدن المملكة.' : 'Browse PSFM city coverage pages for facility management, manpower supply, cleaning, HVAC, MEP, civil works, and maintenance enquiries across Saudi Arabia.' }}</p>
                     <div class="seo-link-grid city-service-link-grid mt-4">
                         @foreach ($localSeoPages as $slug => $landingPage)
-                            <a href="{{ route('frontend_Locations_Single', $slug) }}" class="seo-link-card city-service-link" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_index_city_service_link">
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', $slug)) }}" class="seo-link-card city-service-link" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_index_city_service_link">
                                 <h3>{{ $landingPage['headline'] }}</h3>
                                 <p>{{ $landingPage['summary'] }}</p>
                             </a>
                         @endforeach
                     </div>
                     <div class="seo-cta-group">
-                        <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_quote_bottom">
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="service_index_quote_bottom">
                             {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                         </a>
                         <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="service_index_whatsapp_bottom">

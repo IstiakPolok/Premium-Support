@@ -16,6 +16,8 @@
     $heroImage = \App\Support\PsfmMedia::websiteHeroImage();
     $careerFallbackImage = asset('/media/service/psfm-facility-management-technical-team.jpg');
     $isArabic = app()->getLocale() === 'ar';
+    $localizedHomeUrl = \App\Support\LocalizedSeoUrl::forLocale(route('home_Index'), app()->getLocale());
+    $localizedContactUrl = \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale());
 @endphp
 
 @section('content')
@@ -24,7 +26,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ __('site.careers.page_title') }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedHomeUrl }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ __('site.careers.page_title') }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">
@@ -121,7 +123,7 @@
                                     </ul>
 
                                     <div class="hero-actions career-opening-primary-actions mt-3">
-                                        <a href="{{ route('frontend_Careers_Index', ['opening' => $opening->slug]) }}#career-application" class="theme-btn">
+                                        <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Careers_Index', ['opening' => $opening->slug]), app()->getLocale()) }}#career-application" class="theme-btn">
                                             {{ __('site.buttons.apply_now') }} <i class="far fa-arrow-right"></i>
                                         </a>
                                         @if ($hasOpeningDetails)
@@ -188,7 +190,7 @@
                 <form action="{{ route('frontend_Job_Apply_Index') }}" method="POST" enctype="multipart/form-data" data-psfm-event="career_application_submit">
                     @csrf
                     <input type="text" name="_psfm_job_website" value="" tabindex="-1" autocomplete="off" class="d-none" aria-hidden="true">
-                    <input type="hidden" name="source_page" value="{{ url()->current() }}">
+                    <input type="hidden" name="source_page" value="{{ request()->fullUrl() }}">
 
                     @if ($errors->any())
                         <div class="alert alert-danger mb-4" role="alert">
@@ -353,7 +355,7 @@
                 <h3>{{ __('site.careers.cta_title') }}</h3>
                 <p>{{ __('site.careers.cta_body') }}</p>
                 <div class="career-cta-actions">
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
+                    <a href="{{ $localizedContactUrl }}" class="theme-btn">
                         {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                     </a>
                     <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white" data-psfm-event="call_click" data-psfm-cta="careers_call">

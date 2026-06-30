@@ -280,7 +280,7 @@ class CampaignStudioService
                 ],
                 'required' => ['status', 'message'],
             ]),
-        ], null, $this->openAiOptions());
+        ], null, $this->openAiOptions('campaign_studio_connection_test'));
 
         if ($payload === null) {
             throw new RuntimeException($this->openAiFailureMessage(
@@ -359,7 +359,7 @@ class CampaignStudioService
             'instructions' => $this->instructions(),
             'input' => $this->campaignInput($input),
             'text' => $this->openAi->jsonSchemaTextFormat('campaign_concept_studio_output', $this->schema()),
-        ], null, $this->openAiOptions());
+        ], null, $this->openAiOptions('campaign_studio_text_generation'));
 
         if ($payload === null) {
             Log::warning('Campaign Studio text generation failed');
@@ -414,7 +414,7 @@ class CampaignStudioService
                         'size' => config('campaign_studio.image_size', '1024x1024'),
                         'quality' => config('campaign_studio.image_quality', 'medium'),
                     ]],
-                ], null, $this->openAiOptions());
+                ], null, $this->openAiOptions('campaign_studio_image_generation'));
 
                 if ($payload === null) {
                     Log::warning('Campaign Studio image generation failed');
@@ -444,10 +444,21 @@ class CampaignStudioService
 
         return [
             'images' => $images,
-            'warning' => $limit > 0 && count($images) === 0 && $failedAttempts > 0
-                ? 'Campaign copy was generated, but image generation did not return usable images. ' . $this->openAiFailureMessage('Check image model access, account limits, or API response logs.')
-                : null,
+            'warning' => $this->imageWarning($limit, count($images), $failedAttempts),
         ];
+    }
+
+    private function imageWarning(int $requested, int $generated, int $failedAttempts): ?string
+    {
+        if ($requested <= 0 || $failedAttempts <= 0) {
+            return null;
+        }
+
+        if ($generated === 0) {
+            return 'Campaign copy was generated, but image generation did not return usable images. ' . $this->openAiFailureMessage('Check image model access, account limits, or API response logs.');
+        }
+
+        return 'Campaign copy was generated, but only ' . $generated . ' of ' . $requested . ' requested image(s) returned usable output. Review image model access, account limits, or API response logs before publishing.';
     }
 
     private function openAiFailureMessage(string $fallback): string
@@ -689,11 +700,53 @@ PROMPT;
     {
         foreach ((array) Arr::get($payload, 'output', []) as $item) {
             if (Arr::get($item, 'type') === 'image_generation_call' && is_string(Arr::get($item, 'result'))) {
-                return Arr::get($item, 'result');
+                return $this->normalizeImageData(Arr::get($item, 'result'));
+            }
+        }
+
+        return $this->extractImageFromTree($payload);
+    }
+
+    private function extractImageFromTree(mixed $value): ?string
+    {
+        if (!is_array($value)) {
+            return null;
+        }
+
+        foreach (['b64_json', 'image_base64', 'base64', 'result'] as $key) {
+            if (is_string($value[$key] ?? null)) {
+                $image = $this->normalizeImageData($value[$key]);
+
+                if ($image !== null) {
+                    return $image;
+                }
+            }
+        }
+
+        foreach ($value as $child) {
+            $image = $this->extractImageFromTree($child);
+
+            if ($image !== null) {
+                return $image;
             }
         }
 
         return null;
+    }
+
+    private function normalizeImageData(string $value): ?string
+    {
+        $value = trim($value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, 'data:image/')) {
+            $value = Str::after($value, 'base64,');
+        }
+
+        return preg_match('/^[A-Za-z0-9+\/=\r\n]+$/', $value) === 1 ? $value : null;
     }
 
     private function isValidCampaignOutput(array $decoded): bool
@@ -755,12 +808,15 @@ PROMPT;
         }, $items)));
     }
 
-    private function openAiOptions(): array
+    private function openAiOptions(string $workflow): array
     {
         return [
             'api_key' => config('campaign_studio.api_key'),
             'endpoint' => config('campaign_studio.endpoint'),
             'timeout' => config('campaign_studio.timeout', 45),
+            'max_retries' => config('campaign_studio.max_retries', config('psfm_ai.retry.max_retries', 1)),
+            'workflow' => $workflow,
+            'prompt_cache_key' => 'psfm-' . str_replace('_', '-', $workflow) . '-v1',
         ];
     }
 }

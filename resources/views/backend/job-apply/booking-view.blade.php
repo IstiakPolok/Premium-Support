@@ -245,7 +245,7 @@
                         @endphp
                         <p><span class="badge {{ \App\Support\LeadStatus::badgeClass($statusKey) }}">{{ $statusLabel }}</span></p>
                         <div class="mb-4 d-flex flex-wrap gap-1">
-                            @foreach ($leadStatusLabels as $quickStatus => $quickLabel)
+                            @foreach ($statusLabels as $quickStatus => $quickLabel)
                                 <a class="btn btn-sm btn-outline-secondary {{ (string) $quickStatus === $statusKey ? 'active' : '' }}"
                                     href="{{ route('backend_Job_Apply_Status', ['applyJob' => $application->id, 'status' => $quickStatus]) }}">
                                     {{ $quickLabel }}

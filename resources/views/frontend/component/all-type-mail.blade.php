@@ -22,6 +22,10 @@
                                 <span class="d-block">{{ $contact['phone_display'] }}</span>
                             </a>
                         </div>
+                        <div class="psfm-contact-support-standalone text-dark mt-3" role="note">
+                            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                            <span>{{ __('site.contact.support_line') }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

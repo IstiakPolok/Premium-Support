@@ -1,7 +1,7 @@
 @extends('frontend.user.layouts.master')
 @section('content')
     <section class="p-2 p-lg-4 container-fluid pb-5 mb-5">
-        <form action="{{ route('user_My_Change_Password_Update') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('user_My_Change_Password_Update') }}" method="POST">
             @csrf
 
             <div class="card">
@@ -11,52 +11,59 @@
                     </span>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('user_My_Change_Password_Update') }}" method="POST"
-                        enctype="multipart/form-data">
-                        @csrf
+                    <div class="row gx-3">
 
-                        <div class="row gx-3">
-
-                            <!-- input -->
-                            <div class="mb-3 col-md-12">
-                                <label class="form-label" for="current_password">
-                                    Current Password <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" name="current_password"
-                                    value="{{ old('current_password') ?? $authUser->password_confirmation }}"
-                                    class="form-control" placeholder="" id="current_password">
-                            </div>
-
-                            <!-- input -->
-                            <div class="mb-3 col-md-12">
-                                <label class="form-label" for="password">
-                                    Password <span class="text-danger">*</span>
-                                </label>
-                                <input type="password" name="password"
-                                    value="{{ old('password') ?? $authUser->password_confirmation }}" class="form-control"
-                                    placeholder="" id="password">
-                            </div>
-
-                            <!-- input -->
-                            <div class="mb-3 col-md-12">
-                                <label class="form-label" for="password_confirmation">
-                                    Confirm Password <span class="text-danger">*</span>
-                                </label>
-                                <input type="password" name="password_confirmation"
-                                    value="{{ old('password_confirmation') ?? $authUser->password_confirmation }}"
-                                    class="form-control" placeholder="" id="password_confirmation">
-                            </div>
-
-                            <div class="mt-3">
-                                <!-- List group -->
-                                <div class="d-flex justify-content-end">
-                                    <button class="btn btn-outline-danger me-2" type="reset">Reset</button>
-                                    <button class="btn btn-outline-primary" type="submit">Change</button>
-                                </div>
-                            </div>
-
+                        <div class="mb-3 col-md-12">
+                            <label class="form-label" for="current_password">
+                                Current Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="current_password"
+                                class="form-control @error('current_password') is-invalid @enderror"
+                                placeholder="Enter your current password" id="current_password"
+                                autocomplete="current-password" required>
+                            @error('current_password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
-                    </form>
+
+                        <div class="mb-3 col-md-12">
+                            <label class="form-label" for="password">
+                                New Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="password"
+                                class="form-control @error('password') is-invalid @enderror"
+                                placeholder="Enter a new secure password" id="password"
+                                autocomplete="new-password" required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3 col-md-12">
+                            <label class="form-label" for="password_confirmation">
+                                Confirm New Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="password_confirmation"
+                                class="form-control @error('password_confirmation') is-invalid @enderror"
+                                placeholder="Confirm the new password" id="password_confirmation"
+                                autocomplete="new-password" required>
+                            @error('password_confirmation')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-outline-danger me-2" type="reset">
+                                    <i class="fas fa-redo me-2"></i>Reset
+                                </button>
+                                <button class="btn btn-outline-primary" type="submit">
+                                    <i class="fa fa-lock me-2"></i>Change Password
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
             </div>
         </form>

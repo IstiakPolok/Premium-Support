@@ -14,7 +14,7 @@
                 </nav>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a href="{{ $site->canonical_url }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+                <a href="{{ $site->canonical_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
                     <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Open Live Site
                 </a>
                 @if (\App\Support\AdminPermissions::can(Auth::guard('admin')->user(), 'multi_site.health_check'))

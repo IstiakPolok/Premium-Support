@@ -77,6 +77,7 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $headOfficeHoursRows = app(\App\Services\GoogleBusinessProfileHoursService::class)->officeHoursRows();
         $coverageCities = __('site.contact.coverage_cities');
         $coverageCities = is_array($coverageCities) ? $coverageCities : [];
@@ -88,7 +89,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ __('site.navigation.contact') }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ __('site.navigation.contact') }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">
@@ -146,6 +147,14 @@
                                     </p>
                                 </div>
                             </div>
+                            <div class="contact-info psfm-contact-support-final" role="note">
+                                <div class="contact-info-icon psfm-contact-support-icon">
+                                    <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                </div>
+                                <div class="contact-info-content">
+                                    <span class="psfm-contact-support-copy">{{ __('site.contact.support_line') }}</span>
+                                </div>
+                            </div>
                             <div class="contact-info">
                                 <div class="contact-info-icon">
                                     <i class="fab fa-whatsapp"></i>
@@ -174,7 +183,6 @@
                                 </div>
                             </div>
                             @include('frontend.component.head-office-hours', ['variant' => 'contact', 'hoursRows' => $headOfficeHoursRows])
-                            <p class="psfm-contact-support-final">{{ app()->getLocale() === 'ar' ? 'خدمة العملاء على مدار الساعة' : '24/7 Customer Service' }}</p>
                         </div>
                     </div>
                     <div class="col-md-8 align-self-center">
@@ -185,37 +193,6 @@
                                     {{ __('site.contact.form_intro') }}
                                 </p>
                             </div>
-                            {{-- <form method="post" action="https://live.themewild.com/spacex/assets/php/contact.php"
-                                id="contact-form">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="text" class="form-control" name="name"
-                                                placeholder="Your Name" required="">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <input type="email" class="form-control" name="email"
-                                                placeholder="Your Email" required="">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <input type="text" class="form-control" name="subject" placeholder="Your Subject"
-                                        required="">
-                                </div>
-                                <div class="form-group">
-                                    <textarea name="message" cols="30" rows="5" class="form-control" placeholder="Write Your Message"></textarea>
-                                </div>
-                                <button type="submit" class="theme-btn">Send
-                                    Message <i class="far fa-paper-plane"></i></button>
-                                <div class="col-md-12 mt-3">
-                                    <div class="form-messege text-success"></div>
-                                </div>
-                            </form> --}}
-
-
                             @include('frontend.component.contact-form')
 
                         </div>
@@ -249,7 +226,7 @@
                             'intro' => app()->getLocale() === 'ar'
                                 ? 'يساعد نموذج التواصل فريق PSFM في جدة على مراجعة المدينة، نوع الخدمة، حجم النطاق، مدة العقد، ومتطلبات الموقع قبل تحديد مسار العرض أو زيارة الموقع.'
                                 : 'The contact form helps PSFM’s Jeddah team review the city, service type, scope size, contract duration, and site requirements before confirming a quotation or site-visit path.',
-                            'ctaUrl' => route('frontend_Contact_Index') . '?purpose=quotation-readiness',
+                            'ctaUrl' => $localizedUrl(route('frontend_Contact_Index') . '?purpose=quotation-readiness'),
                         ])
                     </div>
 

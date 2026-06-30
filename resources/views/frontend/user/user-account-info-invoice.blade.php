@@ -9,15 +9,19 @@
         $logo = App\Models\Logo::first();
         $currency = App\Models\Currency::first();
         $websiteInFo = App\Models\WebsiteInfo::first();
-        $invoiceSetting = App\Models\InvoiceSetting::first();
+        $invoiceLogoUrl = \App\Support\AdminBrandAssets::frontLogoUrl($logo);
+        $portalDisplayName = $websiteInFo->website_name ?? 'Premium Support Facility Management Company Ltd';
+        $portalContactEmail = config('psfm.contact.email', $websiteInFo->email ?? 'info@premium-sa.com');
+        $portalBackground = \App\Support\PsfmMedia::websiteHeroImage();
     @endphp
-    <title>Invoice</title>
+    <title>PSFM Portal Account Overview</title>
     <style>
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             /* background: #fff; */
-            background: url('{{ asset('/media/invoice') . '/' . $invoiceSetting->banner }}') no-repeat center center fixed;
+            background: #ffffff url('{{ $portalBackground }}') no-repeat center center fixed;
+            background-size: cover;
         }
 
         .invoice-container {
@@ -87,11 +91,11 @@
     <div class="invoice-container">
         <div class="center">
             <a style="" href="/">
-                <img src="{{ asset('/media/invoice') . '/' . $invoiceSetting->logo }}" class="logo">
+                <img src="{{ $invoiceLogoUrl }}" class="logo" alt="PSFM portal account logo">
             </a>
         </div>
 
-        @if ($customInvoice->payment_status == 1)
+        @if (($customInvoice->payment_status ?? null) == 1)
             <h1 class="text-center" style="margin-bottom: 3px;">
                 {{-- PAYMENT --}}
                 <span style="color: #ED1C24">PAYMENT PAID</span>
@@ -99,10 +103,10 @@
         @endif
 
         <h2 class="text-center" style="margin-bottom: 5px; margin-top: 5px;">
-            Empowering Innovation, Connecting the World
+            Premium Support Facility Management Company Ltd
         </h2>
         <h1 class="text-center" style="margin-bottom: 5px; margin-top: 10px;color: #ED1C24; text-transform: uppe1rcase;">
-           Account Overview
+           Portal Account Overview
         </h1>
 
 
@@ -123,10 +127,6 @@
             <tr>
                 <td>Email</td>
                 <td class="amount">{{ $customInvoice->email ?? 'null' }}</td>
-            </tr>
-            <tr>
-                <td>Password</td>
-                <td class="amount">{{ $customInvoice->password_confirmation ?? 'null' }}</td>
             </tr>
             <tr>
                 <td>Country</td>
@@ -157,7 +157,7 @@
                 <td class="amount">{{ $customInvoice->status ?? 'null' }}</td>
             </tr>
             <tr>
-                <td>Register DATE</td>
+                <td>Registration Date</td>
                 <td class="amount">{{ $customInvoice->created_at ?? 'null' }}</td>
             </tr>
         </table>
@@ -166,7 +166,7 @@
         <br>
 
         <p class="footer">
-            {{ $websiteInFo->website_name }} - Your source for high-quality digital products.
+            {{ $portalDisplayName }} - Professional facility management, manpower, cleaning, maintenance, and operational support in Saudi Arabia.
             <br>
             Official Website -
             <strong style="">
@@ -174,11 +174,11 @@
             </strong>
             <br>
             Client Support -
-            <span style="color: #ED1C24">{{ $websiteInFo->email }}</span>
+            <span style="color: #ED1C24">{{ $portalContactEmail }}</span>
             | <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="invoice_support_call"
                 style="text-decoration: none;color: #ED1C24">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
             <br>
-            Thank you for choosing {{ $websiteInFo->website_name }}!
+            Thank you for choosing {{ $portalDisplayName }}.
         </p>
     </div>
 </body>

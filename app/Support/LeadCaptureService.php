@@ -150,11 +150,10 @@ class LeadCaptureService
                 'mobile_whatsapp' => $registration->phone,
                 'email' => $registration->email,
                 'manpower_quantity' => $this->integerOrNull($registration->team_size),
-                'uploaded_files' => array_filter([
-                    'company_profile_file' => $registration->company_profile_file,
-                    'cr_certificate_file' => $registration->cr_certificate_file,
-                    'vat_certificate_file' => $registration->vat_certificate_file,
-                ]),
+                'uploaded_files' => collect(VendorRegistration::fileFields())
+                    ->mapWithKeys(fn ($label, $field) => [$field => $registration->{$field}])
+                    ->filter()
+                    ->all(),
                 'message' => $registration->message ?: $registration->service_scope,
                 'status' => $this->mapVendorStatus($registration->status),
                 'lead_score' => $context['lead_security_score'] ?? null,

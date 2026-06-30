@@ -73,8 +73,22 @@ class PsfmSubmissionQuality
             'saudi_coverage' => self::matchesSaudiCity((string) ($payload['city'] ?? '') . ' ' . (string) ($payload['coverage_cities'] ?? '')),
             'company_profile' => !empty($uploadedFiles['company_profile_file']),
             'cr_certificate' => !empty($uploadedFiles['cr_certificate_file']),
+            'bank_account' => !empty($uploadedFiles['bank_account_file']),
+            'saudization_certificate' => !empty($uploadedFiles['saudization_certificate_file']),
+            'owner_id' => !empty($uploadedFiles['owner_id_file']),
             'vat_certificate' => !empty($uploadedFiles['vat_certificate_file']),
             'duplicate_risk_checked' => true,
+        ];
+        $requiredChecklist = [
+            'category_fit',
+            'service_scope_quality',
+            'saudi_coverage',
+            'company_profile',
+            'cr_certificate',
+            'bank_account',
+            'saudization_certificate',
+            'owner_id',
+            'duplicate_risk_checked',
         ];
 
         foreach ((array) ($leadAssessment['reasons'] ?? []) as $reason) {
@@ -91,10 +105,11 @@ class PsfmSubmissionQuality
                 $score += match ($key) {
                     'service_scope_quality' => 15,
                     'saudi_coverage' => 10,
-                    'company_profile', 'cr_certificate', 'vat_certificate' => 8,
+                    'company_profile', 'cr_certificate', 'bank_account', 'saudization_certificate', 'owner_id' => 8,
+                    'vat_certificate' => 4,
                     default => 6,
                 };
-            } else {
+            } elseif (in_array($key, $requiredChecklist, true)) {
                 $flags[] = (VendorRegistration::reviewChecklistLabels()[$key] ?? Str::headline($key)) . ' missing';
             }
         }

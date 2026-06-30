@@ -3005,4 +3005,26 @@
             grid-template-columns: 1fr;
         }
     }
+
+    .homepage-hero .hero-visual-stats span {
+        background: rgba(255, 255, 255, 0.96) !important;
+        border-color: rgba(255, 255, 255, 0.74) !important;
+        color: #102033 !important;
+    }
+
+    .homepage-hero .hero-visual-stats span i {
+        color: #087f5b !important;
+    }
+
+    .proof-signal-card strong,
+    .proof-signal-card h3,
+    .client-trust-metric,
+    .client-trust-metric span {
+        color: #102033 !important;
+    }
+
+    .proof-signal-card span,
+    .proof-signal-card p {
+        color: #4b5b70 !important;
+    }
 </style>

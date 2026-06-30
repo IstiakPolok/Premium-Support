@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class MyProfileController extends Controller
 {
@@ -137,6 +138,8 @@ class MyProfileController extends Controller
             }
 
             return redirect()->back()->with('success_message', 'Profile Update Has Been Successfully');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return redirect()->back()->with('error_message', 'An error occurred: ' . $e->getMessage());
         }
@@ -154,26 +157,26 @@ class MyProfileController extends Controller
     public function user_My_Change_Password_Update(Request $request)
     {
         $request->validate([
-            'current_password' => 'required',
-            'password' => 'required|confirmed|min:8', # Add appropriate password validation rules
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
         $user = $request->user(); # Retrieve the authenticated user
 
-        # Check if the provided current password matches the user's current password
         if (!Hash::check($request->input('current_password'), $user->password)) {
             throw ValidationException::withMessages([
                 'current_password' => ['The provided current password is incorrect.'],
             ]);
         }
 
-        # Update the user's password
         $user->password = Hash::make($request->input('password'));
-        $user->password_confirmation = $request->input('password');
+        $user->password_confirmation = null;
+        if (Schema::hasColumn('users', 'password_changed_at')) {
+            $user->password_changed_at = now();
+        }
         $user->save();
 
-        # Redirect back with a success message
-        return redirect()->back()->with('success_message', 'Password Update Has Been Successfully');
+        return redirect()->back()->with('success_message', 'Password updated successfully.');
     }
 
 

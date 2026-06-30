@@ -184,11 +184,19 @@ class CopyrightMonitorService
 
     private function sourceUrls(): array
     {
-        $base = rtrim((string) config('copyright_monitor.source_url'), '/');
+        $bases = collect(config('copyright_monitor.source_urls', []))
+            ->push(config('copyright_monitor.source_url'))
+            ->map(fn ($url) => rtrim((string) $url, '/'))
+            ->filter()
+            ->unique()
+            ->values();
 
-        return collect(config('copyright_monitor.source_paths', ['/']))
-            ->map(fn ($path) => $base . '/' . ltrim((string) $path, '/'))
-            ->map(fn ($url) => rtrim($url, '/') ?: $base)
+        return $bases
+            ->flatMap(function ($base) {
+                return collect(config('copyright_monitor.source_paths', ['/']))
+                    ->map(fn ($path) => $base . '/' . ltrim((string) $path, '/'))
+                    ->map(fn ($url) => rtrim($url, '/') ?: $base);
+            })
             ->unique()
             ->values()
             ->all();
@@ -218,7 +226,7 @@ class CopyrightMonitorService
     private function search(string $query): array
     {
         $provider = Str::lower((string) config('copyright_monitor.search_provider', 'disabled'));
-        $apiKey = (string) config('copyright_monitor.search_api_key');
+        $apiKey = $this->searchApiKey($provider);
 
         if ($provider === 'disabled' || $apiKey === '') {
             return [];
@@ -296,17 +304,31 @@ class CopyrightMonitorService
 
     private function shouldSkipUrl(string $url): bool
     {
-        $sourceHost = parse_url((string) config('copyright_monitor.source_url'), PHP_URL_HOST);
         $targetHost = parse_url($url, PHP_URL_HOST);
 
         if (!$targetHost) {
             return true;
         }
 
-        $sourceHost = Str::lower((string) $sourceHost);
         $targetHost = Str::lower($targetHost);
 
-        return $sourceHost !== '' && ($targetHost === $sourceHost || Str::endsWith($targetHost, '.' . $sourceHost));
+        return $this->sourceHosts()
+            ->contains(fn ($sourceHost) => $targetHost === $sourceHost || Str::endsWith($targetHost, '.' . $sourceHost));
+    }
+
+    private function searchApiKey(string $provider): string
+    {
+        return (string) (config("copyright_monitor.search_keys.{$provider}") ?: config('copyright_monitor.search_api_key'));
+    }
+
+    private function sourceHosts()
+    {
+        return collect(config('copyright_monitor.source_urls', []))
+            ->push(config('copyright_monitor.source_url'))
+            ->map(fn ($url) => Str::lower((string) parse_url((string) $url, PHP_URL_HOST)))
+            ->filter()
+            ->unique()
+            ->values();
     }
 
     private function canonicalUrl(string $url): string

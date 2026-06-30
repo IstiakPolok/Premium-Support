@@ -305,12 +305,15 @@
                                                         <small class="text-muted w-100">Follow-up: {{ $item->follow_up_date->format('d M Y') }}</small>
                                                     @endif
                                                     <span class="dropdown dropstart">
-                                                        <a class="btn btn-sm btn-outline-secondary py-1 px-2" href="#"
-                                                        role="button" data-bs-toggle="dropdown" data-bs-offset="-20,20"
-                                                        aria-expanded="false">
+                                                        <button class="btn btn-sm btn-outline-secondary py-1 px-2"
+                                                            type="button"
+                                                            id="serviceBookingStatusDropdown{{ $item->id }}"
+                                                            data-bs-toggle="dropdown" data-bs-offset="-20,20"
+                                                            aria-expanded="false"
+                                                            aria-label="Change status for service booking {{ $item->id }}">
                                                             Change <i class="fe fe-chevron-down ms-1"></i>
-                                                        </a>
-                                                        <span class="dropdown-menu">
+                                                        </button>
+                                                        <span class="dropdown-menu" aria-labelledby="serviceBookingStatusDropdown{{ $item->id }}">
                                                             <span class="dropdown-header">Update Status</span>
                                                             @foreach ($statusLabels as $statusValue => $label)
                                                                 <a class="dropdown-item {{ (string) $statusValue === $statusKey ? 'active' : '' }}"
@@ -335,7 +338,7 @@
                                                         <i class="fe fe-eye me-1"></i> View
                                                     </a>
                                                     <a class="btn btn-sm btn-outline-danger"
-                                                        href="{{ route('backend_Service_Booking_Destory', $item->id) }}"
+                                                        href="{{ route('backend_Service_Booking_Destroy', $item->id) }}"
                                                         onclick="return confirm('Delete service booking from {{ $item->name }}?');">
                                                         <i class="fe fe-trash"></i> Delete
                                                     </a>

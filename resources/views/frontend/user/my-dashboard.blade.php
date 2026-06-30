@@ -8,6 +8,9 @@
         $quickLinks = $portalProfile['quick_links'] ?? [];
         $portalType = $portalProfile['type'] ?? ($authUser->portal_type ?? 'customer');
         $portalRequests = $portalRequests ?? collect();
+        $requestTypeOptions = $portalType === 'vendor'
+            ? \App\Models\PortalRequest::SUPPLIER_TYPES
+            : \App\Models\PortalRequest::EMPLOYEE_TYPES;
     @endphp
     <section class="p-2 p-lg-4 container-fluid pb-5 mb-5">
         <div class="portal-hero mb-4">
@@ -106,44 +109,54 @@
                 <div class="col-xl-7">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white">
-                            <h2 class="h5 mb-1">{{ $portalType === 'vendor' ? 'Supplier Document Upload' : 'Employee Request Center' }}</h2>
-                            <small class="text-muted">{{ $portalType === 'vendor' ? 'Submit updated supplier documents for PSFM procurement review.' : 'Submit leave, payroll review, or document update requests for HR review.' }}</small>
+                            <h2 class="h5 mb-1">{{ $portalType === 'vendor' ? 'Supplier Request Center' : 'Employee Request Center' }}</h2>
+                            <small class="text-muted">{{ $portalType === 'vendor' ? 'Submit supplier documents or quotation updates for PSFM procurement review.' : 'Submit leave, food allowance, salary advance, expense, or document requests for role-based review.' }}</small>
                         </div>
                         <div class="card-body">
                             <form action="{{ route('portal_Request_Store') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
-                                @if ($portalType === 'vendor')
-                                    <input type="hidden" name="request_type" value="supplier_document">
-                                @else
-                                    <div class="mb-3">
-                                        <label class="form-label" for="request_type">Request Type</label>
-                                        <select name="request_type" id="request_type" class="form-select" required>
-                                            <option value="employee_leave">Leave Request</option>
-                                            <option value="payroll_review">Payroll Review</option>
-                                            <option value="employee_document">Employee Document Update</option>
-                                        </select>
-                                    </div>
-                                @endif
+                                <div class="mb-3">
+                                    <label class="form-label" for="request_type">Request Type</label>
+                                    <select name="request_type" id="request_type" class="form-select" required>
+                                        @foreach ($requestTypeOptions as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label" for="subject">Subject</label>
-                                        <input type="text" name="subject" id="subject" class="form-control" maxlength="180" placeholder="{{ $portalType === 'vendor' ? 'CR, VAT, safety certificate, or profile update' : 'Leave, payroll, or HR document request' }}">
+                                        <input type="text" name="subject" id="subject" class="form-control" maxlength="180" placeholder="{{ $portalType === 'vendor' ? 'Quotation, CR, VAT, safety certificate, or profile update' : 'Leave, allowance, advance, expense, or HR document request' }}">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="document_type">Document Type</label>
                                         <input type="text" name="document_type" id="document_type" class="form-control" maxlength="120" placeholder="PDF, CR, VAT, Iqama, contract, certificate">
                                     </div>
-                                    @if ($portalType === 'employee')
-                                        <div class="col-md-6">
-                                            <label class="form-label" for="date_from">From Date</label>
-                                            <input type="date" name="date_from" id="date_from" class="form-control">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label" for="date_to">To Date</label>
-                                            <input type="date" name="date_to" id="date_to" class="form-control">
-                                        </div>
-                                    @endif
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="request_amount">Amount</label>
+                                        <input type="number" step="0.01" min="0" name="request_amount" id="request_amount" class="form-control" placeholder="{{ $portalType === 'vendor' ? 'Quotation amount if applicable' : 'Allowance, advance, or expense amount' }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="currency">Currency</label>
+                                        <input type="text" name="currency" id="currency" class="form-control" value="SAR" maxlength="3">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="priority">Priority</label>
+                                        <select name="priority" id="priority" class="form-select">
+                                            <option value="normal">Normal</option>
+                                            <option value="high">High</option>
+                                            <option value="urgent">Urgent</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="date_from">{{ $portalType === 'vendor' ? 'Valid From / Required Date' : 'From Date' }}</label>
+                                        <input type="date" name="date_from" id="date_from" class="form-control">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="date_to">{{ $portalType === 'vendor' ? 'Valid To / Target Date' : 'To Date' }}</label>
+                                        <input type="date" name="date_to" id="date_to" class="form-control">
+                                    </div>
                                     <div class="col-12">
                                         <label class="form-label" for="document">Attachment</label>
                                         <input type="file" name="document" id="document" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp">
@@ -172,9 +185,14 @@
                                 <div class="portal-mini-row">
                                     <div>
                                         <strong>{{ $requestItem->subject }}</strong>
-                                        <span class="d-block text-muted">{{ \Illuminate\Support\Str::headline($requestItem->request_type) }}</span>
+                                        <span class="d-block text-muted">{{ $requestItem->typeLabel() }} | {{ $requestItem->approvalRoleLabel() }} review</span>
+                                        @if ($requestItem->file_path)
+                                            <a href="{{ route('portal_Request_Document_Download', $requestItem) }}" class="small text-primary fw-semibold">
+                                                <i class="fa-solid fa-lock me-1"></i>Download private attachment
+                                            </a>
+                                        @endif
                                     </div>
-                                    <span>{{ \Illuminate\Support\Str::headline($requestItem->status) }}</span>
+                                    <span>{{ $requestItem->statusLabel() }}</span>
                                 </div>
                             @empty
                                 <p class="text-muted mb-0">No portal requests have been submitted yet.</p>
@@ -187,6 +205,43 @@
 
         @if (!empty($records))
             <div class="row g-3 mt-1">
+                @if ($portalType === 'vendor')
+                    <div class="col-xl-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h2 class="h6 mb-0">Supplier Documents</h2>
+                            </div>
+                            <div class="card-body">
+                                @forelse (($records['supplier_documents'] ?? collect()) as $document)
+                                    <div class="portal-mini-row">
+                                        <strong>{{ $document['label'] ?? 'Supplier Document' }}</strong>
+                                        <span>{{ \Illuminate\Support\Str::headline($document['status'] ?? 'on_file') }}</span>
+                                    </div>
+                                @empty
+                                    <p class="text-muted mb-0">No supplier document summary is linked yet.</p>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h2 class="h6 mb-0">Supplier Quotation / Request Visibility</h2>
+                            </div>
+                            <div class="card-body">
+                                @forelse (($records['supplier_requests'] ?? collect()) as $supplierRequest)
+                                    <div class="portal-mini-row">
+                                        <strong>{{ $supplierRequest->subject }}</strong>
+                                        <span>{{ $supplierRequest->statusLabel() }}</span>
+                                    </div>
+                                @empty
+                                    <p class="text-muted mb-0">No supplier quotation or document requests have been submitted yet.</p>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
+                @endif
+                @if ($portalType === 'employee')
                 <div class="col-xl-4">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white">
@@ -238,6 +293,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
             </div>
         @endif
     </section>

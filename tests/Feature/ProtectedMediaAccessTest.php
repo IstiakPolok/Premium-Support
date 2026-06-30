@@ -9,20 +9,30 @@ use Tests\TestCase;
 
 class ProtectedMediaAccessTest extends TestCase
 {
-    private string $testFile;
+    private array $testFiles = [];
 
     protected function setUp(): void
     {
         parent::setUp();
 
         File::ensureDirectoryExists(base_path('media/contact'));
-        $this->testFile = base_path('media/contact/qa-protected-contact.txt');
-        File::put($this->testFile, 'PSFM protected contact attachment');
+        File::ensureDirectoryExists(base_path('media/career-applications'));
+        File::ensureDirectoryExists(base_path('media/job-applie'));
+
+        $this->testFiles = [
+            base_path('media/contact/qa-protected-contact.txt') => 'PSFM protected contact attachment',
+            base_path('media/career-applications/qa-protected-career-new.txt') => 'PSFM protected new career attachment',
+            base_path('media/job-applie/qa-protected-career-legacy.txt') => 'PSFM protected legacy career attachment',
+        ];
+
+        foreach ($this->testFiles as $path => $content) {
+            File::put($path, $content);
+        }
     }
 
     protected function tearDown(): void
     {
-        File::delete($this->testFile);
+        File::delete(array_keys($this->testFiles));
 
         parent::tearDown();
     }
@@ -57,6 +67,29 @@ class ProtectedMediaAccessTest extends TestCase
         $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
     }
 
+    public function test_authorized_admin_can_view_new_and_legacy_career_application_files(): void
+    {
+        $admin = new Admin([
+            'id' => 4404,
+            'type' => 'limited',
+            'permissions' => ['dashboard.view'],
+        ]);
+
+        foreach ([
+            'qa-protected-career-new.txt',
+            'qa-protected-career-legacy.txt',
+        ] as $filename) {
+            $this
+                ->actingAs($admin, 'admin')
+                ->get(route('backend_Protected_Media_View', [
+                    'category' => 'job-application',
+                    'filename' => $filename,
+                ]))
+                ->assertOk()
+                ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        }
+    }
+
     public function test_protected_media_route_blocks_unknown_categories_and_traversal(): void
     {
         $admin = new Admin([
@@ -80,6 +113,7 @@ class ProtectedMediaAccessTest extends TestCase
     {
         foreach ([
             'media/contact/.htaccess',
+            'media/career-applications/.htaccess',
             'media/job-applie/.htaccess',
             'media/vendor-registration/.htaccess',
         ] as $path) {

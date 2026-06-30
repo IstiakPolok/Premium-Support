@@ -34,7 +34,7 @@ class AdminProjectController extends Controller
 
     public function backend_Project_Drafts()
     {
-        $projects = Project::where('status', 3)->latest('id')->paginate(10);
+        $projects = Project::where('status', 0)->latest('id')->paginate(10);
 
         return $this->renderProjectIndex($projects);
     }

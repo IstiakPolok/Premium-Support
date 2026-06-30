@@ -147,7 +147,7 @@
                         <!-- Card body -->
                         <div class="card-body">
                             <!-- Input -->
-                            <img src="{{ asset('/media/admin') . '/' . $admin->avatar }}" alt="1"
+                            <img src="{{ asset('/media/admin') . '/' . $admin->avatar }}" alt="{{ ($admin->name ?? 'PSFM admin') . ' profile photo' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

@@ -92,14 +92,17 @@ class PortalSecurityController extends Controller
         abort_unless(in_array($portalType, ['employee', 'vendor'], true), 403);
 
         $allowedTypes = $portalType === 'vendor'
-            ? ['supplier_document']
-            : ['employee_leave', 'payroll_review', 'employee_document'];
+            ? array_keys(PortalRequest::SUPPLIER_TYPES)
+            : array_keys(PortalRequest::EMPLOYEE_TYPES);
 
         $validated = $request->validate([
             'request_type' => ['required', 'string', 'in:' . implode(',', $allowedTypes)],
             'subject' => ['nullable', 'string', 'max:180'],
             'message' => ['nullable', 'string', 'max:2000'],
             'document_type' => ['nullable', 'string', 'max:120'],
+            'request_amount' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'priority' => ['nullable', 'string', 'in:normal,high,urgent'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
@@ -110,25 +113,42 @@ class PortalSecurityController extends Controller
             $filePath = $request->file('document')->store('portal-requests', 'local');
         }
 
-        $defaultSubject = match ($validated['request_type']) {
-            'supplier_document' => 'Supplier document submission',
-            'employee_leave' => 'Employee leave request',
-            'payroll_review' => 'Payroll review request',
-            default => 'Employee document update',
-        };
+        $defaultSubject = PortalRequest::typeOptions()[$validated['request_type']]
+            ?? 'Portal request';
+        $approvalRole = PortalRequest::approvalRoleFor($validated['request_type'], $portalType);
 
-        PortalRequest::create([
+        $portalRequest = PortalRequest::create([
             'user_id' => $user->id,
             'portal_type' => $portalType,
             'request_type' => $validated['request_type'],
             'subject' => $validated['subject'] ?: $defaultSubject,
             'message' => $validated['message'] ?? null,
             'status' => 'submitted',
+            'approval_stage' => 'submitted',
+            'approval_role' => $approvalRole,
             'document_type' => $validated['document_type'] ?? null,
+            'request_amount' => $validated['request_amount'] ?? null,
+            'currency' => strtoupper($validated['currency'] ?? 'SAR'),
+            'priority' => $validated['priority'] ?? 'normal',
+            'workflow_context' => [
+                'phase' => 'phase_1',
+                'approval_path' => $this->approvalPath($validated['request_type'], $portalType),
+                'submitted_from_route' => $portalType === 'vendor' ? 'supplier_Portal' : 'employee_Portal',
+            ],
             'file_path' => $filePath,
             'date_from' => $validated['date_from'] ?? null,
             'date_to' => $validated['date_to'] ?? null,
         ]);
+
+        $portalRequest->appendApprovalHistory([
+            'status' => 'submitted',
+            'approval_role' => $approvalRole,
+            'note' => 'Submitted through ' . ($portalType === 'vendor' ? 'Supplier Portal' : 'Employee Portal'),
+            'actor_type' => 'portal_user',
+            'actor_name' => $user->name ?: $user->email,
+            'created_at' => now()->toIso8601String(),
+        ]);
+        $portalRequest->save();
 
         return redirect()->back()->with('success_message', 'Your portal request has been submitted for admin review.');
     }
@@ -142,5 +162,22 @@ class PortalSecurityController extends Controller
         $invite = PortalInvite::where('token_hash', hash('sha256', $token))->first();
 
         return $invite?->isUsable() ? $invite : null;
+    }
+
+    private function approvalPath(string $requestType, string $portalType): array
+    {
+        if ($portalType === 'vendor') {
+            return $requestType === 'supplier_quotation'
+                ? ['procurement', 'management']
+                : ['operations', 'procurement'];
+        }
+
+        return match ($requestType) {
+            'employee_leave' => ['hr', 'operations'],
+            'food_allowance' => ['operations', 'finance'],
+            'salary_advance', 'expense_claim' => ['hr', 'finance', 'management'],
+            'employee_document' => ['hr'],
+            default => ['management'],
+        };
     }
 }

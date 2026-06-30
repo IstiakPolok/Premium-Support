@@ -16,6 +16,7 @@ use App\Support\PublicFormSecurity;
 use App\Support\PsfmNotificationMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File as FileFacade;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -25,6 +26,8 @@ use Illuminate\Validation\ValidationException;
 
 class JobController extends Controller
 {
+    private const CAREER_UPLOAD_PATH = 'media/career-applications';
+
     public function frontend_Job_Index(Request $request)
     {
         $careerOpenings = CareerOpening::where('status', 1)
@@ -190,28 +193,27 @@ class JobController extends Controller
         }
 
         $websiteName = WebsiteInfo::first()->website_name ?? Branding::displayName();
+        $applicationUploadPath = base_path(self::CAREER_UPLOAD_PATH);
+        FileFacade::ensureDirectoryExists($applicationUploadPath);
 
         $photoFinal = null;
         if ($photo = $request->file('photo')) {
-            $photoPath = 'media/job-applie/';
             $photoName = PublicFormSecurity::safeUploadName($photo->getClientOriginalName(), Str::slug($websiteName) . '-photo', $photo->getClientOriginalExtension());
-            $photo->move($photoPath, $photoName);
+            $photo->move($applicationUploadPath, $photoName);
             $photoFinal = $photoName;
         }
 
         $resumeFinal = null;
         if ($resume = $request->file('resume_file')) {
-            $resumePath = 'media/job-applie/';
             $resumeName = PublicFormSecurity::safeUploadName($resume->getClientOriginalName(), Str::slug($websiteName) . '-resume', $resume->getClientOriginalExtension());
-            $resume->move($resumePath, $resumeName);
+            $resume->move($applicationUploadPath, $resumeName);
             $resumeFinal = $resumeName;
         }
 
         $fileFinal = null;
         if ($file = $request->file('additional_file')) {
-            $filePath = 'media/job-applie/';
             $fileName = PublicFormSecurity::safeUploadName($file->getClientOriginalName(), Str::slug($websiteName) . '-file', $file->getClientOriginalExtension());
-            $file->move($filePath, $fileName);
+            $file->move($applicationUploadPath, $fileName);
             $fileFinal = $fileName;
         }
 

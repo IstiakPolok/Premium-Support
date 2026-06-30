@@ -159,7 +159,7 @@
                         </nav>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ route('frontend_Vendor_Registration_Create') }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+                        <a href="{{ route('frontend_Vendor_Registration_Create') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
                             <i class="fa-solid fa-up-right-from-square me-2"></i>Public Page
                         </a>
                         <a href="{{ route('backend_Page_Sections_Index', ['page_key' => 'vendors_registration']) }}" class="btn btn-dark">
@@ -427,7 +427,7 @@
                                                 </a>
                                             @endif
                                             <a class="btn btn-sm btn-outline-danger"
-                                                href="{{ route('backend_Vendor_Registrations_Destory', $registration) }}"
+                                                href="{{ route('backend_Vendor_Registrations_Destroy', $registration) }}"
                                                 onclick="return confirm('Delete vendor registration for {{ $registration->company_name }}?')">
                                                 <i class="fa-solid fa-trash me-1"></i> Delete
                                             </a>

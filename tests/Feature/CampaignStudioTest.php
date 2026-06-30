@@ -201,7 +201,7 @@ class CampaignStudioTest extends TestCase
             ->assertSee('Generated outputs stay internal')
             ->assertSee('Campaign Approval Command Panel')
             ->assertSee('Ready for reviewed generation')
-            ->assertSee('Generate one campaign pack')
+            ->assertSee('Generate Campaign')
             ->assertSee('Manual publishing evidence')
             ->assertDontSee('test-key');
     }
@@ -272,6 +272,8 @@ class CampaignStudioTest extends TestCase
             'campaign_studio.api_key' => 'test-key',
             'campaign_studio.endpoint' => 'https://api.openai.com/v1/responses',
             'campaign_studio.image_count' => 1,
+            'campaign_studio.max_retries' => 1,
+            'psfm_ai.retry.delay_ms' => 0,
         ]);
 
         Http::fake([
@@ -397,6 +399,7 @@ class CampaignStudioTest extends TestCase
                         ],
                     ]),
                 ], 200)
+                ->push(['error' => ['message' => 'image model unavailable']], 500)
                 ->push(['error' => ['message' => 'image model unavailable']], 500),
         ]);
 
@@ -407,6 +410,80 @@ class CampaignStudioTest extends TestCase
             ->assertJsonPath('concept', 'Position PSFM as a reliable service partner for Saudi commercial facilities.')
             ->assertJsonPath('images', [])
             ->assertJsonCount(1, 'warnings');
+
+        Http::assertSentCount(3);
+    }
+
+    public function test_campaign_studio_extracts_nested_base64_image_payloads(): void
+    {
+        config([
+            'campaign_studio.api_key' => 'test-key',
+            'campaign_studio.endpoint' => 'https://api.openai.com/v1/responses',
+            'campaign_studio.image_count' => 1,
+            'psfm_ai.retry.delay_ms' => 0,
+        ]);
+
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::sequence()
+                ->push([
+                    'output_text' => json_encode([
+                        'concept' => 'Position PSFM as a reliable service partner for Saudi commercial facilities.',
+                        'readiness_score' => 76,
+                        'strategic_angle' => 'Use dependable coordination and multi-service support as the central value proposition.',
+                        'primary_cta' => 'Contact PSFM for service review',
+                        'next_best_action' => 'Confirm the campaign landing page and inquiry owner.',
+                        'audience_pain_points' => [
+                            'Facilities need a single accountable service path.',
+                            'Procurement teams need clear communication before approval.',
+                        ],
+                        'copy_variants' => [
+                            ['headline' => 'Reliable Facility Support', 'body' => 'Practical service support for Saudi commercial operations.'],
+                            ['headline' => 'Built for Daily Operations', 'body' => 'A structured PSFM campaign for facility managers and procurement teams.'],
+                            ['headline' => 'Service Support Without Delay', 'body' => 'Clear coordination for maintenance, manpower, and cleaning requirements.'],
+                        ],
+                        'channel_plan' => [
+                            ['channel' => 'LinkedIn', 'objective' => 'Build corporate authority', 'recommended_message' => 'Promote PSFM as a structured facility support partner.', 'tracking_event' => 'Lead'],
+                        ],
+                        'post_drafts' => [
+                            ['platform' => 'Google Business Profile', 'title' => 'Facility Services in Saudi Arabia', 'body' => 'PSFM reviews facility management, maintenance, manpower, and cleaning requirements for Saudi commercial sites with professional coordination.', 'cta' => 'Contact PSFM', 'approval_note' => 'Publish manually only after profile owner approval.'],
+                        ],
+                        'measurement_plan' => [
+                            'Track Contact and Lead events from campaign CTAs.',
+                        ],
+                        'risk_guardrails' => [
+                            'Keep availability wording subject to scope review.',
+                        ],
+                        'missing_inputs' => [],
+                        'launch_checklist' => [
+                            'Review offer scope',
+                            'Prepare landing content',
+                            'Launch campaign channels',
+                        ],
+                        'image_prompts' => [
+                            'Premium Saudi facility management service scene.',
+                        ],
+                    ]),
+                ], 200)
+                ->push([
+                    'output' => [
+                        [
+                            'type' => 'message',
+                            'content' => [
+                                [
+                                    'type' => 'output_image',
+                                    'b64_json' => base64_encode('nested-fake-png-data'),
+                                ],
+                            ],
+                        ],
+                    ],
+                ], 200),
+        ]);
+
+        $this
+            ->actingAs($this->admin(['campaign_studio.manage']), 'admin')
+            ->postJson(route('backend_Campaign_Studio_Generate'), $this->validPayload())
+            ->assertOk()
+            ->assertJsonPath('images.0.data_url', 'data:image/png;base64,' . base64_encode('nested-fake-png-data'));
 
         Http::assertSentCount(2);
     }

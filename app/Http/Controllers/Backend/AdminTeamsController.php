@@ -35,7 +35,7 @@ class AdminTeamsController extends Controller
 
     public function backend_Teams_Drafts()
     {
-        $teams = Team::where('status', 3)->latest('id')->paginate(10);
+        $teams = Team::where('status', 0)->latest('id')->paginate(10);
 
         return $this->renderTeamIndex($teams);
     }

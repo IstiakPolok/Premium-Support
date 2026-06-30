@@ -59,6 +59,7 @@ class VendorRegistrationController extends Controller
 
         $supplierCategories = VendorRegistration::supplierCategories();
         $documentRules = fn () => ['nullable', File::types(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'])->max(5 * 1024)];
+        $requiredDocumentRules = fn () => ['required', File::types(['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'])->max(5 * 1024)];
         $documentFields = VendorRegistration::fileFields();
 
         $validated = $request->validate([
@@ -106,20 +107,37 @@ class VendorRegistrationController extends Controller
             'years_experience' => ['nullable', 'integer', 'min:0', 'max:100'],
             'team_size' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'coverage_cities' => ['nullable', 'string', 'max:1000'],
-            'company_profile_file' => $documentRules(),
-            'cr_certificate_file' => $documentRules(),
+            'company_profile_file' => $requiredDocumentRules(),
+            'cr_certificate_file' => $requiredDocumentRules(),
+            'bank_account_file' => $requiredDocumentRules(),
+            'saudization_certificate_file' => $requiredDocumentRules(),
+            'owner_id_file' => $requiredDocumentRules(),
             'vat_certificate_file' => $documentRules(),
         ], [
             '_psfm_vendor_website.prohibited' => 'Unable to submit this vendor registration. Please refresh the page and try again.',
+            'company_profile_file.required' => __('site.vendor_registration.validation.company_profile_required'),
             'company_profile_file.mimes' => __('site.vendor_registration.validation.file_type'),
             'company_profile_file.max' => __('site.vendor_registration.validation.file_size'),
+            'cr_certificate_file.required' => __('site.vendor_registration.validation.cr_certificate_required'),
             'cr_certificate_file.mimes' => __('site.vendor_registration.validation.file_type'),
             'cr_certificate_file.max' => __('site.vendor_registration.validation.file_size'),
+            'bank_account_file.required' => __('site.vendor_registration.validation.bank_account_required'),
+            'bank_account_file.mimes' => __('site.vendor_registration.validation.file_type'),
+            'bank_account_file.max' => __('site.vendor_registration.validation.file_size'),
+            'saudization_certificate_file.required' => __('site.vendor_registration.validation.saudization_certificate_required'),
+            'saudization_certificate_file.mimes' => __('site.vendor_registration.validation.file_type'),
+            'saudization_certificate_file.max' => __('site.vendor_registration.validation.file_size'),
+            'owner_id_file.required' => __('site.vendor_registration.validation.owner_id_required'),
+            'owner_id_file.mimes' => __('site.vendor_registration.validation.file_type'),
+            'owner_id_file.max' => __('site.vendor_registration.validation.file_size'),
             'vat_certificate_file.mimes' => __('site.vendor_registration.validation.file_type'),
             'vat_certificate_file.max' => __('site.vendor_registration.validation.file_size'),
         ], [
             'company_profile_file' => $documentFields['company_profile_file'],
             'cr_certificate_file' => $documentFields['cr_certificate_file'],
+            'bank_account_file' => $documentFields['bank_account_file'],
+            'saudization_certificate_file' => $documentFields['saudization_certificate_file'],
+            'owner_id_file' => $documentFields['owner_id_file'],
             'vat_certificate_file' => $documentFields['vat_certificate_file'],
         ]);
 
@@ -145,7 +163,7 @@ class VendorRegistrationController extends Controller
 
         if ($recentDuplicate) {
             return redirect()->back()
-                ->withInput($request->except(['company_profile_file', 'cr_certificate_file', 'vat_certificate_file', '_psfm_vendor_website']))
+                ->withInput($request->except(array_merge(array_keys(VendorRegistration::fileFields()), ['_psfm_vendor_website'])))
                 ->with('error_message', 'A similar vendor registration was submitted recently. Please wait before sending another registration.');
         }
 
@@ -183,6 +201,9 @@ class VendorRegistrationController extends Controller
             'coverage_cities' => $validated['coverage_cities'] ?? null,
             'company_profile_file' => $uploadedFiles['company_profile_file'] ?? null,
             'cr_certificate_file' => $uploadedFiles['cr_certificate_file'] ?? null,
+            'bank_account_file' => $uploadedFiles['bank_account_file'] ?? null,
+            'saudization_certificate_file' => $uploadedFiles['saudization_certificate_file'] ?? null,
+            'owner_id_file' => $uploadedFiles['owner_id_file'] ?? null,
             'vat_certificate_file' => $uploadedFiles['vat_certificate_file'] ?? null,
             'status' => ($leadAssessment['hold'] ?? false) ? VendorRegistration::STATUS_SPAM : VendorRegistration::STATUS_NEW,
             'source_page' => $validated['source_page'] ?? url()->previous(),

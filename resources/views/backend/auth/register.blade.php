@@ -23,33 +23,31 @@
                         <div class="alert alert-warning">
                             Admin self-registration is disabled for PSFM security. Please use the protected Admins module after login to create or approve admin users.
                         </div>
-                        <form method="POST" action="#" enctype="multipart/form-data">
-                            @csrf
-
+                        <div class="psfm-admin-registration-disabled" role="group" aria-label="Admin self-registration disabled">
                             <div class="row">
 
                                 <!-- Name -->
                                 <div class="mb-3 col-lg-6">
                                     <label for="name" class="form-label">Full Name</label>
                                     <input type="text" id="name" class="form-control" name="name" placeholder=""
-                                        required="">
+                                        required="" disabled>
                                 </div>
                                 <!-- Username -->
                                 <div class="mb-3 col-lg-6">
                                     <label for="username" class="form-label">User Name</label>
                                     <input type="text" id="username" class="form-control" name="username" placeholder=""
-                                        required="">
+                                        required="" disabled>
                                 </div>
                                 <!-- Email -->
                                 <div class="mb-3 col-lg-12">
                                     <label for="email" class="form-label">Email</label>
                                     <input type="email" id="email" class="form-control" name="email" placeholder=""
-                                        required="">
+                                        required="" disabled>
                                 </div>
                                 <!-- country -->
                                 <div class="mb-3 col-lg-6">
                                     <label for="countrySelect" class="form-label">country</label>
-                                    <select name="country" class="form-select" id="countrySelect">
+                                    <select name="country" class="form-select" id="countrySelect" disabled>
                                         <option selected disabled value="">Select Country</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $country->country_name }}"
@@ -74,7 +72,7 @@
                                     <div class="input-group">
                                         <span class="input-group-text" id="phoneCodeDisplay">+880</span>
                                         <input type="number" id="mobile" class="form-control" name="mobile"
-                                            placeholder="" required="">
+                                            placeholder="" required="" disabled>
                                     </div>
                                 </div>
                                 <hr style="border: none" class="m-0">
@@ -82,23 +80,23 @@
                                 <div class="mb-3 col-lg-6">
                                     <label for="password" class="form-label">Password</label>
                                     <input type="password" id="password" class="form-control" name="password"
-                                        placeholder="**************" required="">
+                                        placeholder="**************" required="" disabled>
                                 </div>
                                 <!-- Password -->
                                 <div class="mb-3 col-lg-6">
                                     <label for="password_confirmation" class="form-label">Confirm Password</label>
                                     <input type="password" id="password_confirmation" class="form-control"
-                                        name="password_confirmation" placeholder="**************" required="">
+                                        name="password_confirmation" placeholder="**************" required="" disabled>
                                 </div>
                             </div>
                             <!-- Checkbox -->
                             <div class="mb-3">
                                 <div class="form-check">
-                                    <input type="checkbox" class="form-check-input" id="agreeCheck">
+                                    <input type="checkbox" class="form-check-input" id="agreeCheck" disabled>
                                     <label class="form-check-label" for="agreeCheck">
                                         <span>I agree to the
-                                            <a href="#"> Terms of Service </a> and
-                                            <a href="#">Privacy Policy.</a>
+                                            <a href="{{ route('frontend_Terms_Conditions_Index') }}" target="_blank" rel="noopener noreferrer"> Terms of Service </a> and
+                                            <a href="{{ route('frontend_PrivacyPolicy_Index') }}" target="_blank" rel="noopener noreferrer">Privacy Policy.</a>
                                         </span>
                                     </label>
                                 </div>
@@ -112,25 +110,10 @@
                                 </div>
                             </div>
                             <hr class="my-4">
-                            <div class="mt-4 text-center">
-                                <!--Facebook-->
-                                <a href="#" class="btn-social btn-social-outline btn-facebook">
-                                    <i class="mdi mdi-facebook fs-4"></i>
-                                </a>
-                                <!--Twitter-->
-                                <a href="#" class="btn-social btn-social-outline btn-twitter">
-                                    <i class="mdi mdi-twitter fs-4"></i>
-                                </a>
-                                <!--LinkedIn-->
-                                <a href="#" class="btn-social btn-social-outline btn-linkedin">
-                                    <i class="mdi mdi-linkedin"></i>
-                                </a>
-                                <!--GitHub-->
-                                <a href="#" class="btn-social btn-social-outline btn-github">
-                                    <i class="mdi mdi-github"></i>
-                                </a>
+                            <div class="mt-4 text-center text-muted small">
+                                Social sign-up is not enabled for PSFM admin access.
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

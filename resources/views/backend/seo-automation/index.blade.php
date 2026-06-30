@@ -1,7 +1,7 @@
 @extends('backend.layouts.master')
 
 @section('content')
-    <section class="p-2 p-lg-4 container-fluid">
+    <section class="p-2 p-lg-4 container-fluid seo-automation-page">
         <div class="row">
             <div class="col-12">
                 <div class="pb-3 mb-3 border-bottom d-xl-flex align-items-start justify-content-between gap-4">
@@ -69,6 +69,12 @@
                                     <i class="fa-solid fa-screwdriver-wrench me-2"></i>Safe Arabic Fields
                                 </button>
                             </form>
+                            <form action="{{ route('backend_Seo_Automation_Fix_Duplicate_Seo_Names') }}" method="POST" class="mb-0">
+                                @csrf
+                                <button class="btn btn-outline-danger" type="submit" @disabled(!$canManageSeoAutomation) title="{{ $canManageSeoAutomation ? 'Rename duplicate draft-only SEO titles, H1, and H2 fields without changing slugs, URLs, canonicals, sitemap, redirects, or public routes' : 'SEO automation manage permission is required' }}" onclick="return confirm('Fix duplicate draft-only SEO titles, H1, and H2 names now? This will not delete records, publish content, change slugs, URLs, canonicals, sitemap, redirects, status, or public routes.')">
+                                    <i class="fa-solid fa-signature me-2"></i>Fix Duplicate Names
+                                </button>
+                            </form>
                         </div>
                         <div class="seo-action-group">
                             <span class="seo-action-label">Admin utilities</span>
@@ -93,6 +99,21 @@
                                     <i class="fa-solid fa-broom me-2"></i>Clear Cache
                                 </button>
                             </form>
+                        </div>
+                        <div class="seo-action-group seo-action-group-shortcuts">
+                            <span class="seo-action-label">Review shortcuts</span>
+                            <a class="btn btn-outline-dark" href="#seo-topic-queue">
+                                <i class="fa-solid fa-list-check me-2"></i>Topic Queue
+                            </a>
+                            <a class="btn btn-outline-dark" href="#seo-generated-drafts">
+                                <i class="fa-solid fa-file-pen me-2"></i>Draft Posts
+                            </a>
+                            <a class="btn btn-outline-dark" href="#seo-programmatic-pages">
+                                <i class="fa-solid fa-map-location-dot me-2"></i>City Pages
+                            </a>
+                            <a class="btn btn-outline-dark" href="{{ route('backend_Faq_Index', ['generated_drafts' => 1]) }}">
+                                <i class="fa-solid fa-circle-question me-2"></i>FAQ Review
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -151,7 +172,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Daily generation</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $settings->daily_generation_enabled ? 'ON' : 'OFF' }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $settings->daily_generation_enabled ? 'ON' : 'OFF' }}</strong>
                         <small class="text-muted">Default: OFF for admin review safety</small>
                     </div>
                 </div>
@@ -160,9 +181,9 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Auto publish</span>
-                        <h2 class="h4 mt-2 mb-0 {{ $settings->auto_publish_enabled ? 'text-danger' : 'text-success' }}">
+                        <strong class="seo-kpi-value mt-2 {{ $settings->auto_publish_enabled ? 'text-danger' : 'text-success' }}">
                             {{ $settings->auto_publish_enabled ? 'Blocked' : 'OFF' }}
-                        </h2>
+                        </strong>
                         <small class="text-muted">Review-first guardrail keeps generated drafts noindex until manual approval</small>
                     </div>
                 </div>
@@ -171,7 +192,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Language mode</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $languageModeLabel }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $languageModeLabel }}</strong>
                         <small class="text-muted">Last run: {{ $settings->last_run_status ?: 'No run yet' }}</small>
                     </div>
                 </div>
@@ -180,7 +201,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Queued topics</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $queuedTopicCount }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $queuedTopicCount }}</strong>
                         <small class="text-muted">{{ $generatedTopicCount }} generated topics recorded</small>
                     </div>
                 </div>
@@ -189,7 +210,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Generated drafts</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $draftCount }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $draftCount }}</strong>
                         <small class="text-muted">{{ $publishedGeneratedCount }} generated posts published after review</small>
                     </div>
                 </div>
@@ -198,7 +219,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Sitemap</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $sitemapExists ? 'Available' : 'Missing' }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $sitemapExists ? 'Available' : 'Missing' }}</strong>
                         <small class="text-muted">{{ $settings->sitemap_status ?: 'Rebuild after publishing content' }}</small>
                     </div>
                 </div>
@@ -207,7 +228,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Robots.txt</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $robotsExists ? 'Available' : 'Missing' }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $robotsExists ? 'Available' : 'Missing' }}</strong>
                         <small class="text-muted">{{ $settings->robots_status ?: 'Admin/private routes remain noindex' }}</small>
                     </div>
                 </div>
@@ -216,7 +237,7 @@
                 <div class="card h-100">
                     <div class="card-body">
                         <span class="text-muted">Auto optimization</span>
-                        <h2 class="h4 mt-2 mb-0">{{ $settings->auto_optimization_enabled ? 'ON' : 'OFF' }}</h2>
+                        <strong class="seo-kpi-value mt-2">{{ $settings->auto_optimization_enabled ? 'ON' : 'OFF' }}</strong>
                         <small class="text-muted">Manual safe-fill: English and Arabic. Scheduled scope: Arabic safe fields.</small>
                     </div>
                 </div>
@@ -1192,11 +1213,27 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div id="seo-add-topic" class="card seo-review-anchor">
                     <div class="card-header">
-                        <h2 class="h4 mb-0">Add Topic to Queue</h2>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div>
+                                <h2 class="h4 mb-0">Add Topic to Queue</h2>
+                                <small class="text-muted">English + Arabic topic preparation with duplicate-safe admin review.</small>
+                            </div>
+                            <form action="{{ route('backend_Seo_Automation_Topics_Ai_Prefill') }}" method="POST">
+                                @csrf
+                                <button class="btn btn-sm btn-outline-dark" type="submit" @disabled(!$canGenerateSeoAutomation)>
+                                    <i class="fa-solid fa-robot me-1"></i>AI Fill EN/AR Topic
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     <div class="card-body">
+                        @if (old('suggested_slug') || old('image_brief') || old('image_alt_text'))
+                            <div class="alert alert-light border small">
+                                <strong>AI prefill ready:</strong> Review the bilingual topic, keywords, and image guidance before adding it to the queue. Final save still checks duplicate title, Arabic title, and slug server-side.
+                            </div>
+                        @endif
                         <form action="{{ route('backend_Seo_Automation_Topics_Store') }}" method="POST">
                             @csrf
                             <div class="mb-3">
@@ -1209,54 +1246,72 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="title">English topic title</label>
-                                <input class="form-control" type="text" name="title" id="title">
+                                <input class="form-control" type="text" name="title" id="title" value="{{ old('title') }}">
                                 <div class="form-text">Required for English or bilingual drafts. Arabic-only drafts use an internal safe fallback.</div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="title_ar">Arabic topic title</label>
-                                <input class="form-control text-end" dir="rtl" type="text" name="title_ar" id="title_ar" placeholder="عنوان عربي اختياري للمسودة">
+                                <input class="form-control text-end" dir="rtl" type="text" name="title_ar" id="title_ar" value="{{ old('title_ar') }}" placeholder="عنوان عربي اختياري للمسودة">
                                 <div class="form-text">If blank, PSFM will generate a premium Arabic title from the service and city context.</div>
                             </div>
+                            @if (old('suggested_slug'))
+                                <div class="mb-3">
+                                    <label class="form-label" for="suggested_slug">Suggested duplicate-safe slug</label>
+                                    <input class="form-control" type="text" id="suggested_slug" value="{{ old('suggested_slug') }}" readonly>
+                                    <div class="form-text">Preview only. The final queue slug is generated server-side after duplicate checks.</div>
+                                </div>
+                            @endif
                             <div class="mb-3">
                                 <label class="form-label" for="focus_keyword">English focus keyword</label>
-                                <input class="form-control" type="text" name="focus_keyword" id="focus_keyword">
+                                <input class="form-control" type="text" name="focus_keyword" id="focus_keyword" value="{{ old('focus_keyword') }}">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="focus_keyword_ar">Arabic focus keyword</label>
-                                <input class="form-control text-end" dir="rtl" type="text" name="focus_keyword_ar" id="focus_keyword_ar">
+                                <input class="form-control text-end" dir="rtl" type="text" name="focus_keyword_ar" id="focus_keyword_ar" value="{{ old('focus_keyword_ar') }}">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="secondary_keywords">English secondary keywords</label>
-                                <textarea class="form-control" name="secondary_keywords" id="secondary_keywords" rows="3"></textarea>
+                                <textarea class="form-control" name="secondary_keywords" id="secondary_keywords" rows="3">{{ old('secondary_keywords') }}</textarea>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="secondary_keywords_ar">Arabic secondary keywords</label>
-                                <textarea class="form-control text-end" dir="rtl" name="secondary_keywords_ar" id="secondary_keywords_ar" rows="3"></textarea>
+                                <textarea class="form-control text-end" dir="rtl" name="secondary_keywords_ar" id="secondary_keywords_ar" rows="3">{{ old('secondary_keywords_ar') }}</textarea>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="target_service_slug">Service slug</label>
-                                    <input class="form-control" type="text" name="target_service_slug" id="target_service_slug">
+                                    <input class="form-control" type="text" name="target_service_slug" id="target_service_slug" value="{{ old('target_service_slug') }}">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label" for="target_city">City</label>
-                                    <input class="form-control" type="text" name="target_city" id="target_city">
+                                    <input class="form-control" type="text" name="target_city" id="target_city" value="{{ old('target_city') }}">
                                 </div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="category">English category</label>
-                                <input class="form-control" type="text" name="category" id="category">
+                                <input class="form-control" type="text" name="category" id="category" value="{{ old('category') }}">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="category_ar">Arabic category</label>
-                                <input class="form-control text-end" dir="rtl" type="text" name="category_ar" id="category_ar">
+                                <input class="form-control text-end" dir="rtl" type="text" name="category_ar" id="category_ar" value="{{ old('category_ar') }}">
                             </div>
+                            @if (old('image_brief') || old('image_alt_text'))
+                                <div class="mb-3">
+                                    <label class="form-label" for="image_brief">Related image brief</label>
+                                    <textarea class="form-control" id="image_brief" rows="3" readonly>{{ old('image_brief') }}</textarea>
+                                    <div class="form-text">Agent recommendation only. Generate or upload approved images through a separate media-review workflow.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="image_alt_text">Image alt text</label>
+                                    <input class="form-control" type="text" id="image_alt_text" value="{{ old('image_alt_text') }}" readonly>
+                                </div>
+                            @endif
                             <button class="btn btn-outline-primary" type="submit" @disabled(!$canManageSeoAutomation)>Add Topic</button>
                         </form>
                     </div>
                 </div>
 
-                <div class="card mt-4">
+                <div class="card mt-4 seo-review-anchor">
                     <div class="card-header">
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div>
@@ -1386,7 +1441,7 @@
             </div>
 
             <div class="col-xl-7">
-                <div class="card mb-4">
+                <div id="seo-topic-queue" class="card mb-4 seo-review-anchor">
                     <div class="card-header">
                         <h2 class="h4 mb-0">Topic Queue</h2>
                     </div>
@@ -1429,7 +1484,7 @@
                     <div class="card-footer">{{ $topics->links('vendor.pagination.bootstrap-5') }}</div>
                 </div>
 
-                <div class="card mb-4">
+                <div id="seo-generated-drafts" class="card mb-4 seo-review-anchor">
                     <div class="card-header">
                         <h2 class="h4 mb-0">Generated Draft Posts</h2>
                     </div>
@@ -1462,7 +1517,7 @@
                     </div>
                 </div>
 
-                <div class="card mb-4">
+                <div id="seo-programmatic-pages" class="card mb-4 seo-review-anchor">
                     <div class="card-header">
                         <h2 class="h4 mb-0">Programmatic SEO Pages</h2>
                     </div>
@@ -1542,11 +1597,11 @@
                             </div>
                         </div>
 
-                        <div class="row g-3">
+                        <div class="row g-3 seo-programmatic-readiness-grid">
                             @foreach (($programmaticPublishReadiness['checklist'] ?? []) as $item)
                                 <div class="col-md-6 col-xl">
-                                    <div class="border rounded p-3 h-100">
-                                        <div class="d-flex justify-content-between gap-2 mb-2">
+                                    <div class="border rounded p-3 h-100 seo-programmatic-readiness-card">
+                                        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
                                             <strong>{{ $item['label'] }}</strong>
                                             <span class="badge bg-{{ $item['tone'] ?? 'secondary' }}">{{ $item['status'] }}</span>
                                         </div>
@@ -1618,11 +1673,11 @@
                                     {{ $programmaticLaunchProof['status'] ?? 'Review' }}
                                 </span>
                             </div>
-                            <div class="row g-3">
+                            <div class="row g-3 seo-proof-grid">
                                 @foreach (($programmaticLaunchProof['items'] ?? []) as $item)
                                     <div class="col-md-6 col-xl-3">
-                                        <div class="border rounded p-3 h-100">
-                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <div class="border rounded p-3 h-100 seo-proof-card">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                                                 <div>
                                                     <strong class="d-block">{{ $item['label'] }}</strong>
                                                     <small class="text-muted">{{ $item['owner'] }}</small>
@@ -1660,11 +1715,11 @@
                                 </div>
                                 <span class="badge bg-danger">Approval required</span>
                             </div>
-                            <div class="row g-3">
+                            <div class="row g-3 seo-proof-grid">
                                 @foreach (($programmaticPublishReadiness['approval_checklist'] ?? []) as $item)
                                     <div class="col-md-6">
-                                        <div class="border rounded p-3 h-100 bg-white">
-                                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <div class="border rounded p-3 h-100 bg-white seo-proof-card">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                                                 <div>
                                                     <strong class="d-block">{{ $item['label'] }}</strong>
                                                     <small class="text-muted">{{ $item['owner'] }}</small>
@@ -1845,10 +1900,51 @@
         </div>
     </section>
     <style>
+        .seo-automation-page {
+            color: #172033;
+        }
+
+        .seo-automation-page .card {
+            border: 1px solid #e6ebf2;
+            border-radius: .85rem;
+            overflow: hidden;
+        }
+
+        .seo-automation-page .card-header {
+            background: #ffffff;
+            border-bottom-color: #e6ebf2;
+            min-height: 76px;
+        }
+
+        .seo-automation-page .card-header h2,
+        .seo-automation-page .card-header h3 {
+            line-height: 1.25;
+        }
+
+        .seo-automation-page .table th,
+        .seo-automation-page .table td {
+            vertical-align: top;
+        }
+
+        .seo-automation-page .badge {
+            white-space: normal;
+        }
+
+        .seo-kpi-value {
+            color: #172033;
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.2;
+            min-height: 1.7rem;
+            overflow-wrap: anywhere;
+        }
+
         .seo-action-panel {
             display: grid;
             gap: .75rem;
-            min-width: min(100%, 980px);
+            min-width: 0;
+            width: min(100%, 980px);
         }
 
         .seo-action-group {
@@ -1859,7 +1955,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: .5rem;
-            justify-content: flex-end;
+            justify-content: flex-start;
             padding: .65rem;
         }
 
@@ -1868,12 +1964,16 @@
             box-shadow: 0 10px 28px rgba(15, 23, 42, .06);
         }
 
+        .seo-action-group-shortcuts {
+            background: #f8fafc;
+        }
+
         .seo-action-label {
             color: #64748b;
+            flex: 0 0 156px;
             font-size: .72rem;
             font-weight: 700;
             letter-spacing: .04em;
-            margin-inline-end: auto;
             text-transform: uppercase;
         }
 
@@ -1883,7 +1983,15 @@
         }
 
         .seo-action-panel .btn {
+            align-items: center;
+            display: inline-flex;
+            justify-content: center;
+            min-width: 168px;
             white-space: nowrap;
+        }
+
+        .seo-review-anchor {
+            scroll-margin-top: 96px;
         }
 
         .seo-action-diagnostic {
@@ -1909,6 +2017,35 @@
             min-width: 520px;
         }
 
+        .seo-automation-page textarea.form-control {
+            min-height: 44px;
+        }
+
+        .seo-automation-page .card-body > .row:last-child,
+        .seo-automation-page .card-body > .alert:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1199.98px) {
+            .seo-action-panel {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .seo-automation-page .card-header {
+                min-height: auto;
+            }
+
+            .seo-action-label {
+                flex-basis: 100%;
+            }
+
+            .seo-action-panel .btn {
+                min-width: 0;
+            }
+        }
+
         @media (max-width: 575.98px) {
             .seo-action-group {
                 align-items: stretch;
@@ -1928,6 +2065,19 @@
     </style>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.seo-action-group-shortcuts a[href^="#"]').forEach((link) => {
+                link.addEventListener('click', function (event) {
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (!target) {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    window.history.replaceState(null, '', this.getAttribute('href'));
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
             const modes = {
                 english: ['en', 'both'],
                 arabic: ['ar', 'both'],

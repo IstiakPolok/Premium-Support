@@ -15,29 +15,29 @@
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="fname">{{ __('site.contact.full_name') }} <span class="text-danger">*</span></label>
-        <input class="form-control" type="text" name="name" id="fname" placeholder="{{ __('site.contact.full_name') }}" required="">
+        <input class="form-control" type="text" name="name" id="fname" placeholder="{{ __('site.contact.full_name') }}" autocomplete="name" required="">
     </div>
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="company_name">{{ __('site.contact.company_name') }}</label>
-        <input class="form-control" type="text" name="company_name" id="company_name" placeholder="{{ __('site.contact.company_name') }}">
+        <input class="form-control" type="text" name="company_name" id="company_name" placeholder="{{ __('site.contact.company_name') }}" autocomplete="organization">
     </div>
 
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="email">{{ __('site.contact.email') }} <span class="text-danger">*</span></label>
-        <input class="form-control" type="email" name="email" id="email" placeholder="{{ __('site.contact.email') }}" required="">
+        <input class="form-control" type="email" name="email" id="email" placeholder="{{ __('site.contact.email') }}" autocomplete="email" required="">
     </div>
 
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="phone">{{ app()->getLocale() === 'ar' ? 'رقم الهاتف أو واتساب' : 'Phone or WhatsApp Number' }} <span class="text-danger">*</span></label>
-        <input class="form-control" type="text" name="phone" id="phone" placeholder="{{ __('site.contact.phone') }}" required="">
+        <input class="form-control" type="tel" name="phone" id="phone" placeholder="{{ __('site.contact.phone') }}" autocomplete="tel" inputmode="tel" required="">
     </div>
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="service_market">{{ __('site.contact.service_market') }} <span class="text-danger">*</span></label>
-        <select class="form-select text-dark" id="service_market" name="service_market" required>
+        <select class="form-select text-dark" id="service_market" name="service_market" autocomplete="off" required>
             @foreach ($marketOptions as $marketKey => $marketLabel)
                 <option value="{{ $marketKey }}" @selected(old('service_market', 'saudi-arabia') === $marketKey)>{{ $marketLabel }}</option>
             @endforeach
@@ -48,13 +48,13 @@
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="address">{{ __('site.contact.city_location') }} <span class="text-danger">*</span></label>
-        <input class="form-control" id="address" name="address" value="{{ $requestedLocation }}" placeholder="{{ $cityPlaceholder }}" required>
+        <input class="form-control" type="text" id="address" name="address" value="{{ $requestedLocation }}" placeholder="{{ $cityPlaceholder }}" autocomplete="address-level2" required>
     </div>
 
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="purpose">{{ __('site.contact.purpose') }} <span class="text-danger">*</span></label>
-        <select class="form-select text-dark" id="purpose" name="purpose" required="">
+        <select class="form-select text-dark" id="purpose" name="purpose" autocomplete="off" required="">
             <option value="" selected>{{ __('site.contact.purpose_options.placeholder') }}</option>
             <option value="quotation" @selected(request('purpose') === 'quotation')>{{ __('site.contact.purpose_options.quotation') }}</option>
             <option value="site-visit" @selected(request('purpose') === 'site-visit')>{{ __('site.contact.purpose_options.site_visit') }}</option>
@@ -66,7 +66,7 @@
     <!-- form group -->
     <div class="mb-3 col-12 col-md-6">
         <label class="text-dark form-label" for="reason">{{ __('site.contact.required_service') }} <span class="text-danger">*</span></label>
-        <select name="reason" id="reason" class="form-select text-dark" required>
+        <select name="reason" id="reason" class="form-select text-dark" autocomplete="off" required>
             <option value="">{{ __('site.contact.service_options.placeholder') }}</option>
             <option value="Integrated Facility Management (IFM)">{{ __('site.contact.service_options.integrated_ifm') }}</option>
             <option value="Facility Management">{{ __('site.contact.service_options.facility_management') }}</option>
@@ -99,7 +99,7 @@
             <div class="row g-3 psfm-contact-more-grid">
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="site_type">{{ app()->getLocale() === 'ar' ? 'نوع الموقع / المنشأة' : 'Site / Facility Type' }}</label>
-        <select class="form-select text-dark" id="site_type" name="site_type">
+        <select class="form-select text-dark" id="site_type" name="site_type" autocomplete="off">
             <option value="">{{ app()->getLocale() === 'ar' ? 'اختر نوع الموقع' : 'Select site type' }}</option>
             <option value="Commercial Building" @selected(old('site_type') === 'Commercial Building')>{{ app()->getLocale() === 'ar' ? 'مبنى تجاري / مكتب' : 'Commercial building / office' }}</option>
             <option value="Industrial or Warehouse" @selected(old('site_type') === 'Industrial or Warehouse')>{{ app()->getLocale() === 'ar' ? 'منشأة صناعية / مستودع' : 'Industrial facility / warehouse' }}</option>
@@ -113,28 +113,28 @@
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="manpower_quantity">{{ __('site.contact.manpower_quantity') }}</label>
-        <input class="form-control" type="number" min="1" name="manpower_quantity" id="manpower_quantity" placeholder="{{ __('site.contact.manpower_quantity') }}">
+        <input class="form-control" type="number" min="1" name="manpower_quantity" id="manpower_quantity" placeholder="{{ __('site.contact.manpower_quantity') }}" autocomplete="off" inputmode="numeric">
     </div>
 
     <div class="mb-3 col-12">
         <label class="form-label" for="ifm_scope_details">{{ __('site.contact.ifm_scope_details') }}</label>
-        <textarea class="form-control" name="ifm_scope_details" id="ifm_scope_details" rows="3" maxlength="1500" placeholder="{{ __('site.contact.ifm_scope_placeholder') }}"></textarea>
+        <textarea class="form-control" name="ifm_scope_details" id="ifm_scope_details" rows="3" maxlength="1500" placeholder="{{ __('site.contact.ifm_scope_placeholder') }}" autocomplete="off"></textarea>
         <div class="form-text">{{ __('site.contact.ifm_scope_help') }}</div>
     </div>
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="preferred_start_date">{{ __('site.contact.preferred_start_date') }}</label>
-        <input class="form-control" type="date" name="preferred_start_date" id="preferred_start_date">
+        <input class="form-control" type="date" name="preferred_start_date" id="preferred_start_date" autocomplete="off">
     </div>
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="contract_duration">{{ app()->getLocale() === 'ar' ? 'مدة العقد المتوقعة' : 'Expected Contract Duration' }}</label>
-        <input class="form-control" type="text" name="contract_duration" id="contract_duration" maxlength="120" placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: 3 أشهر، 12 شهر، خدمة واحدة' : 'Example: 3 months, 12 months, one-time service' }}">
+        <input class="form-control" type="text" name="contract_duration" id="contract_duration" maxlength="120" placeholder="{{ app()->getLocale() === 'ar' ? 'مثال: 3 أشهر، 12 شهر، خدمة واحدة' : 'Example: 3 months, 12 months, one-time service' }}" autocomplete="off">
     </div>
 
     <div class="mb-3 col-12 col-md-6">
         <label class="form-label" for="urgency">{{ app()->getLocale() === 'ar' ? 'الأولوية / الموعد النهائي' : 'Urgency / Tender Timeline' }}</label>
-        <select class="form-select text-dark" id="urgency" name="urgency">
+        <select class="form-select text-dark" id="urgency" name="urgency" autocomplete="off">
             <option value="">{{ app()->getLocale() === 'ar' ? 'اختر الأولوية' : 'Select urgency' }}</option>
             <option value="Standard Planning" @selected(old('urgency') === 'Standard Planning')>{{ app()->getLocale() === 'ar' ? 'تخطيط عادي' : 'Standard planning' }}</option>
             <option value="Within 7 Days" @selected(old('urgency') === 'Within 7 Days')>{{ app()->getLocale() === 'ar' ? 'خلال 7 أيام' : 'Within 7 days' }}</option>
@@ -153,7 +153,7 @@
 
     <div class="mb-3 col-12">
         <label class="form-label" for="engagement_type">{{ __('site.contact.engagement_type') }} <span class="text-danger">*</span></label>
-        <select class="form-select text-dark" id="engagement_type" name="engagement_type" required>
+        <select class="form-select text-dark" id="engagement_type" name="engagement_type" autocomplete="off" required>
             <option value="">{{ __('site.contact.engagement_options.placeholder') }}</option>
             <option value="Monthly Contract">{{ __('site.contact.engagement_options.monthly') }}</option>
             <option value="One-Time Service">{{ __('site.contact.engagement_options.one_time') }}</option>
@@ -164,7 +164,7 @@
     <!-- form group -->
     <div class="mb-3 col-12">
         <label class="text-dark form-label" for="messages">{{ __('site.contact.message') }} <span class="text-danger">*</span></label>
-        <textarea class="form-control" name="messages" id="messages" rows="3" minlength="15" placeholder="{{ __('site.contact.message') }}" required></textarea>
+        <textarea class="form-control" name="messages" id="messages" rows="3" minlength="15" placeholder="{{ __('site.contact.message') }}" autocomplete="off" required></textarea>
     </div>
 
     <!-- button -->

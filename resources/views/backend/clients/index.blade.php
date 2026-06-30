@@ -20,9 +20,7 @@
                             </ol>
                         </nav>
                     </div>
-                    <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Client_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add Client
                         </a>
@@ -111,22 +109,27 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Client_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
-                            <span class="pt-2 position-absolute ps-3 search-icon">
-                                <i class="fe fe-search"></i>
-                            </span>
-                            <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
-                                placeholder="Filter">
-                            <button class="input-group-text btn btn-primary" type="submit">
+                            class="d-flex flex-column flex-md-row gap-2 align-items-stretch col-12">
+                            <div class="position-relative flex-grow-1">
+                                <span class="pt-2 position-absolute ps-3 search-icon">
+                                    <i class="fe fe-search"></i>
+                                </span>
+                                <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
+                                    placeholder="Search client logo file or record ID" aria-label="Search client records">
+                            </div>
+                            <button class="btn btn-primary" type="submit" aria-label="Search client records">
                                 <i class="fa-solid fa-search"></i>
                             </button>
-                            <a href="{{ route('backend_Client_Index') }}" class="btn btn-dark">
+                            <a href="{{ route('backend_Client_Index') }}" class="btn btn-dark" aria-label="Reset client search">
                                 <i class="fa-solid fa-arrow-rotate-right"></i>
                             </a>
                         </form>
                     </div>
 
                     <div>
+                        <form id="bulk-delete-form" action="{{ route('backend_Client_Bulk_Delete') }}" method="POST">
+                            @csrf
+                        </form>
                         <!-- Tab -->
                         <div class="border-0 table-responsive">
                             <!-- Table -->
@@ -147,25 +150,23 @@
                                 </thead>
                                 <tbody>
                                     <!-- Table body -->
-                                    <form id="bulk-delete-form" action="{{ route('backend_Client_Bulk_Delete') }}"
-                                        method="POST">
-                                        @csrf
-                                        @foreach ($items as $item)
+                                        @forelse ($items as $item)
                                             <tr>
                                                 <td>
                                                     <div class="form-check">
                                                         <input type="checkbox" name="selectedItems[]"
-                                                            value="{{ $item->id }}" class="form-check-input">
-                                                        <label class="form-check-label"></label>
+                                                            value="{{ $item->id }}" class="form-check-input"
+                                                            id="clientRow{{ $item->id }}" form="bulk-delete-form">
+                                                        <label class="form-check-label" for="clientRow{{ $item->id }}"></label>
                                                     </div>
                                                 </td>
                                                 <td>
                                                     <img style="height: 70px;"
-                                                        src="{{ asset('/media/client') . '/' . $item->image }}" alt="1"
+                                                        src="{{ asset('/media/client') . '/' . $item->image }}" alt="Client proof logo {{ $item->id }}"
                                                         class="rounded img-fluid">
                                                 </td>
                                                 <td>
-                                                    <a href="{{ $item->url }}" class="text-primary" target="_blank">
+                                                    <a href="{{ $item->url }}" class="text-primary" target="_blank" rel="noopener noreferrer">
                                                         <i class="fa-solid fa-external-link-alt me-1"></i> Live Now
                                                     </a>
                                                     <br>
@@ -176,9 +177,7 @@
 
                                                     <a class="btn btn-sm btn-outline-danger me-1 mt-1"
                                                         href="{{ route('backend_Client_Destory', $item->id) }}"
-                                                        onclick="return confirm('Are You Sure ( {{ $item->title }} ) delete ?')"
-                                                        onclick="event.preventDefault();
-                                                                    document.getElementById('delete-form'{{ $item->id }}).submit();">
+                                                        onclick="return confirm('Are you sure you want to delete client logo #{{ $item->id }}?')">
                                                         <i class="fe fe-trash"></i>
                                                         Delete
                                                     </a>
@@ -191,28 +190,28 @@
                                                         <i class="fe fe-eye me-1"></i> View
                                                     </a>
                                                     <a class="btn btn-sm btn-outline-primary me-1 mt-1" target="_blank"
-                                                        href="{{ $item->url }}">
+                                                        href="{{ $item->url }}" rel="noopener noreferrer">
                                                         <i class="fe fe-video me-1"></i> Live
                                                     </a>
                                                 </td>
                                                 <td>
-                                                    @if ($item->status == 1)
+                                                    @if ((int) $item->status === 1)
                                                         <span class="badge bg-success badge-dot me-1"></span> Active
-                                                    @elseif ($item->status == 2)
+                                                    @elseif ((int) $item->status === 2)
                                                         <span class="badge bg-info badge-dot me-1"></span> Pending
-                                                    @elseif($item->status == 0)
+                                                    @elseif ((int) $item->status === 0)
                                                         <span class="badge bg-warning badge-dot me-1"></span> Draft
                                                     @else
-                                                        null
+                                                        <span class="text-muted">Unclassified</span>
                                                     @endif
                                                     <span class="dropdown dropstart">
-                                                        <a class="btn-icon btn btn-ghost btn-sm rounded-circle"
-                                                            href="#" role="button" id="productDropdown1"
+                                                        <button class="btn-icon btn btn-ghost btn-sm rounded-circle"
+                                                            type="button" id="clientStatusDropdown{{ $item->id }}"
                                                             data-bs-toggle="dropdown" data-bs-offset="-20,20"
-                                                            aria-expanded="false">
+                                                            aria-expanded="false" aria-label="Change client logo #{{ $item->id }} status">
                                                             <i class="fe fe-more-vertical"></i>
-                                                        </a>
-                                                        <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                        </button>
+                                                        <span class="dropdown-menu" aria-labelledby="clientStatusDropdown{{ $item->id }}"
                                                             style="">
                                                             <span class="dropdown-header">Status</span>
                                                             <a class="dropdown-item"
@@ -231,16 +230,21 @@
                                                     </span>
                                                 </td>
                                             </tr>
-                                        @endforeach
-                                        <button type="submit" class="btn btn-danger w-100 rounded-0"
-                                            onclick="return confirm('Are you sure you want to delete the selected items?');">
-                                            <i class="fa-solid fa-trash me-1"></i> Delete Items
-                                        </button>
-                                    </form>
+                                        @empty
+                                            <tr>
+                                                <td colspan="4" class="py-4 text-center text-muted">
+                                                    No client proof records match the current view.
+                                                </td>
+                                            </tr>
+                                        @endforelse
                                 </tbody>
                             </table>
 
                         </div>
+                        <button type="submit" form="bulk-delete-form" class="btn btn-danger w-100 rounded-0"
+                            onclick="return confirm('Are you sure you want to delete the selected client records?');">
+                            <i class="fa-solid fa-trash me-1"></i> Delete Selected Client Records
+                        </button>
                     </div>
                     <!-- Card Footer -->
                     <div class="card-footer">

@@ -51,12 +51,17 @@
         }
 
         $fallbackFilename = $fallbackFilename ? \App\Support\PublicMedia::safeFilename($fallbackFilename) : null;
-        $resolvePath = static function (?string $path, bool $publicOnly = false): ?string {
+        $resolvePath = static function (?string $path): ?string {
             if (! $path) {
                 return null;
             }
 
-            $candidates = $publicOnly ? [public_path($path)] : [public_path($path), base_path($path)];
+            $path = trim(str_replace('\\', '/', $path), '/');
+            $candidates = [public_path($path)];
+
+            if (str_starts_with($path, 'media/')) {
+                $candidates[] = base_path($path);
+            }
 
             foreach ($candidates as $candidate) {
                 if (file_exists($candidate)) {

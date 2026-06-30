@@ -456,7 +456,7 @@
                             <i class="fa-solid fa-envelope me-1"></i>Email Vendor
                         </a>
                         <a class="btn btn-outline-danger w-100"
-                            href="{{ route('backend_Vendor_Registrations_Destory', $vendorRegistration) }}"
+                            href="{{ route('backend_Vendor_Registrations_Destroy', $vendorRegistration) }}"
                             onclick="return confirm('Delete vendor registration for {{ $vendorRegistration->company_name }}?')">
                             <i class="fa-solid fa-trash me-1"></i>Delete Registration
                         </a>

@@ -28,7 +28,7 @@ class PsfmMedia
         if ($folder !== '' && $file !== '' && $file !== '0') {
             $relativePath = $folder . '/' . $file;
 
-            if (is_file(public_path($relativePath)) || is_file(base_path($relativePath))) {
+            if (is_file(public_path($relativePath))) {
                 return asset('/' . $relativePath);
             }
         }

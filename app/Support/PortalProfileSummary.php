@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\PsfmAttendanceRecord;
 use App\Models\PsfmComplianceDocument;
 use App\Models\PsfmPayrollRun;
+use App\Models\PortalRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Schema;
 
@@ -99,30 +100,63 @@ class PortalProfileSummary
 
     private function records(User $user, string $type): array
     {
-        if ($type !== 'employee' || !$user->psfmEmployee) {
-            return [];
+        if ($type === 'employee' && $user->psfmEmployee) {
+            $employee = $user->psfmEmployee;
+
+            return [
+                'payroll' => $this->hasTable('psfm_payroll_runs')
+                    ? PsfmPayrollRun::where('employee_id', $employee->id)->latest('period_month')->take(4)->get()
+                    : collect(),
+                'attendance' => $this->hasTable('psfm_attendance_records')
+                    ? PsfmAttendanceRecord::where('employee_id', $employee->id)->latest('work_date')->take(5)->get()
+                    : collect(),
+                'documents' => $this->hasTable('psfm_compliance_documents')
+                    ? PsfmComplianceDocument::where('owner_type', 'employee')
+                        ->where(function ($query) use ($employee) {
+                            $query->where('owner_name', $employee->full_name)
+                                ->orWhere('owner_name', $employee->employee_id);
+                        })
+                        ->latest('expiry_date')
+                        ->take(5)
+                        ->get()
+                    : collect(),
+            ];
         }
 
-        $employee = $user->psfmEmployee;
+        if ($type === 'vendor' && $user->psfmVendor) {
+            $vendor = $user->psfmVendor;
+            $documents = collect($vendor->documents ?? [])
+                ->map(function ($document, $key) {
+                    if (is_array($document)) {
+                        return [
+                            'label' => $document['label'] ?? $document['type'] ?? (is_string($key) ? $key : 'Supplier Document'),
+                            'status' => $document['status'] ?? 'on_file',
+                            'expires_at' => $document['expires_at'] ?? $document['expiry_date'] ?? null,
+                        ];
+                    }
 
-        return [
-            'payroll' => $this->hasTable('psfm_payroll_runs')
-                ? PsfmPayrollRun::where('employee_id', $employee->id)->latest('period_month')->take(4)->get()
-                : collect(),
-            'attendance' => $this->hasTable('psfm_attendance_records')
-                ? PsfmAttendanceRecord::where('employee_id', $employee->id)->latest('work_date')->take(5)->get()
-                : collect(),
-            'documents' => $this->hasTable('psfm_compliance_documents')
-                ? PsfmComplianceDocument::where('owner_type', 'employee')
-                    ->where(function ($query) use ($employee) {
-                        $query->where('owner_name', $employee->full_name)
-                            ->orWhere('owner_name', $employee->employee_id);
-                    })
-                    ->latest('expiry_date')
-                    ->take(5)
-                    ->get()
-                : collect(),
-        ];
+                    return [
+                        'label' => is_string($key) ? $key : (string) $document,
+                        'status' => 'on_file',
+                        'expires_at' => null,
+                    ];
+                })
+                ->values()
+                ->take(6);
+
+            return [
+                'supplier_documents' => $documents,
+                'supplier_requests' => $this->hasTable('portal_requests')
+                    ? PortalRequest::where('user_id', $user->id)
+                        ->where('portal_type', 'vendor')
+                        ->latest('id')
+                        ->take(6)
+                        ->get()
+                    : collect(),
+            ];
+        }
+
+        return [];
     }
 
     private function actions(string $type): array
@@ -141,7 +175,7 @@ class PortalProfileSummary
             'vendor' => [
                 'Keep CR, VAT, National Address, insurance, safety, contact, and document details current.',
                 'Review verification status before submitting new coordination requests.',
-                'Share updated documents with PSFM procurement when renewal is due.',
+                'Submit quotation updates and document renewals through the supplier request center.',
             ],
             default => [
                 'Complete your profile before requesting quotations.',

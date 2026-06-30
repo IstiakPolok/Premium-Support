@@ -212,7 +212,7 @@
                         <!-- Card body -->
                         <div class="card-body">
                             <!-- Input -->
-                            <img src="{{ asset('/media/profile') . '/' . $user->avatar }}" alt="1"
+                            <img src="{{ asset('/media/profile') . '/' . $user->avatar }}" alt="{{ ($user->name ?? 'PSFM portal user') . ' profile photo' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

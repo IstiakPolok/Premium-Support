@@ -371,6 +371,49 @@ class SeoAutomationBilingualTest extends TestCase
         ]);
     }
 
+    public function test_generated_cleaning_draft_prefers_unused_relevant_blog_image(): void
+    {
+        $suffix = Str::lower(Str::random(8));
+        $usedImage = 'psfm-office-desk-cleaning-saudi-businesses-202606.jpg';
+        $unusedImage = 'psfm-office-glass-cleaning-saudi-arabia-202606.jpg';
+
+        $this->assertFileExists(base_path("media/blog/{$usedImage}"));
+        $this->assertFileExists(base_path("media/blog/{$unusedImage}"));
+
+        Blog::create([
+            'image' => $usedImage,
+            'title' => "Existing PSFM cleaning media reference {$suffix}",
+            'slug' => "existing-psfm-cleaning-media-reference-{$suffix}",
+            'description' => 'Existing published cleaning media reference.',
+            'status' => 1,
+        ]);
+
+        $topic = SeoTopicQueue::create([
+            'title' => "Commercial Cleaning Planning for Saudi Offices {$suffix}",
+            'slug' => "commercial-cleaning-planning-saudi-offices-{$suffix}",
+            'focus_keyword' => 'commercial cleaning services Saudi Arabia',
+            'secondary_keywords' => 'office cleaning, janitorial planning',
+            'category' => 'Cleaning Services',
+            'target_service_slug' => 'specialized-cleaning-services',
+            'target_city' => 'Jeddah',
+            'language_mode' => SeoAutomationSetting::LANGUAGE_ENGLISH,
+            'status' => 'queued',
+            'source' => 'test',
+        ]);
+
+        $result = app(SeoBlogDraftGenerator::class)->generate($topic, manual: true);
+
+        $this->assertSame('generated', $result['status'] ?? null);
+
+        $draft = Blog::find($topic->fresh()->generated_blog_id);
+
+        $this->assertNotNull($draft);
+        $this->assertSame(0, (int) $draft->status);
+        $this->assertSame($unusedImage, $draft->image);
+        $this->assertSame($unusedImage, $draft->og_image);
+        $this->assertSame($unusedImage, $draft->twitter_image);
+    }
+
     public function test_generate_draft_now_is_not_blocked_for_full_admin_account(): void
     {
         SeoTopicQueue::query()->delete();

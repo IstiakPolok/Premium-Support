@@ -60,6 +60,7 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $pageSections = $pageSections ?? collect();
         $industriesHeroSection = $pageSections->get('hero');
         $industriesProcessSection = $pageSections->get('process');
@@ -81,28 +82,28 @@
         $breadcrumbImage = $websiteInfo->image ?? 'default.png';
         $serviceItems = $pageContent['services_across'] ?? [];
         $serviceLinks = [
-            ['label' => $serviceItems[0] ?? 'Facility Management', 'url' => route('frontend_Service_Single', 'facilities-management')],
-            ['label' => $serviceItems[1] ?? 'Manpower Supply', 'url' => route('frontend_Service_Single', 'manpower-supply-services')],
-            ['label' => $serviceItems[2] ?? 'Cleaning Services', 'url' => route('frontend_Service_Single', 'specialized-cleaning-services')],
-            ['label' => $serviceItems[3] ?? 'Housekeeping Services', 'url' => route('frontend_Service_Single', 'soft-services-housekeeping')],
-            ['label' => $serviceItems[4] ?? 'Maintenance Services', 'url' => route('frontend_Service_Single', 'maintenance-operation-services')],
-            ['label' => $serviceItems[5] ?? 'AC/HVAC Maintenance', 'url' => route('frontend_Service_Single', 'maintenance-operation-services')],
-            ['label' => $serviceItems[6] ?? 'Electrical Services', 'url' => route('frontend_ServiceArea_Single', 'electrical-maintenance-services-saudi-arabia')],
-            ['label' => $serviceItems[7] ?? 'Plumbing Services', 'url' => route('frontend_ServiceArea_Single', 'plumbing-services-saudi-arabia')],
-            ['label' => $serviceItems[8] ?? 'MEP Support', 'url' => route('frontend_Service_Single', 'mep-contracting')],
-            ['label' => $serviceItems[9] ?? 'Civil Works', 'url' => route('frontend_Service_Single', 'civil-construction')],
+            ['label' => $serviceItems[0] ?? 'Facility Management', 'url' => $localizedUrl(route('frontend_Service_Single', 'facilities-management'))],
+            ['label' => $serviceItems[1] ?? 'Manpower Supply', 'url' => $localizedUrl(route('frontend_Service_Single', 'manpower-supply-services'))],
+            ['label' => $serviceItems[2] ?? 'Cleaning Services', 'url' => $localizedUrl(route('frontend_Service_Single', 'specialized-cleaning-services'))],
+            ['label' => $serviceItems[3] ?? 'Housekeeping Services', 'url' => $localizedUrl(route('frontend_Service_Single', 'soft-services-housekeeping'))],
+            ['label' => $serviceItems[4] ?? 'Maintenance Services', 'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+            ['label' => $serviceItems[5] ?? 'AC/HVAC Maintenance', 'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+            ['label' => $serviceItems[6] ?? 'Electrical Services', 'url' => $localizedUrl(route('frontend_ServiceArea_Single', 'electrical-maintenance-services-saudi-arabia'))],
+            ['label' => $serviceItems[7] ?? 'Plumbing Services', 'url' => $localizedUrl(route('frontend_ServiceArea_Single', 'plumbing-services-saudi-arabia'))],
+            ['label' => $serviceItems[8] ?? 'MEP Support', 'url' => $localizedUrl(route('frontend_Service_Single', 'mep-contracting'))],
+            ['label' => $serviceItems[9] ?? 'Civil Works', 'url' => $localizedUrl(route('frontend_Service_Single', 'civil-construction'))],
         ];
         $cityLabels = $pageContent['cities'] ?? [];
         $cityLinks = [
-            ['label' => $cityLabels[0] ?? 'Jeddah', 'url' => route('frontend_Locations_Single', 'facility-management-company-jeddah')],
-            ['label' => $cityLabels[1] ?? 'Riyadh', 'url' => route('frontend_Locations_Single', 'facility-management-company-riyadh')],
-            ['label' => $cityLabels[2] ?? 'Dammam', 'url' => route('frontend_Locations_Single', 'facility-management-company-dammam')],
-            ['label' => $cityLabels[3] ?? 'Khobar', 'url' => route('frontend_Locations_Single', 'facility-management-company-khobar')],
-            ['label' => $cityLabels[4] ?? 'Makkah', 'url' => route('frontend_Locations_Single', 'facility-management-company-makkah')],
-            ['label' => $cityLabels[5] ?? 'Madinah', 'url' => route('frontend_Locations_Single', 'facility-management-company-madinah')],
-            ['label' => $cityLabels[6] ?? 'Jubail', 'url' => route('frontend_Locations_Single', 'facility-management-company-jubail')],
-            ['label' => $cityLabels[7] ?? 'Yanbu', 'url' => route('frontend_Locations_Single', 'facility-management-company-yanbu')],
-            ['label' => $cityLabels[8] ?? 'Tabuk / NEOM Region', 'url' => route('frontend_Locations_Single', 'facility-management-company-neom-tabuk-region')],
+            ['label' => $cityLabels[0] ?? 'Jeddah', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah'))],
+            ['label' => $cityLabels[1] ?? 'Riyadh', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-riyadh'))],
+            ['label' => $cityLabels[2] ?? 'Dammam', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-dammam'))],
+            ['label' => $cityLabels[3] ?? 'Khobar', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-khobar'))],
+            ['label' => $cityLabels[4] ?? 'Makkah', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-makkah'))],
+            ['label' => $cityLabels[5] ?? 'Madinah', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-madinah'))],
+            ['label' => $cityLabels[6] ?? 'Jubail', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jubail'))],
+            ['label' => $cityLabels[7] ?? 'Yanbu', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-yanbu'))],
+            ['label' => $cityLabels[8] ?? 'Tabuk / NEOM Region', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-neom-tabuk-region'))],
         ];
     @endphp
 
@@ -111,7 +112,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ $pageContent['page_name'] ?? __('site.navigation.industries') }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ $pageContent['page_name'] ?? __('site.navigation.industries') }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">{{ $pageContent['intro'] ?? '' }}</p>
@@ -135,7 +136,7 @@
                             <p>{{ $pageContent['intro'] ?? '' }}</p>
                             <p class="seo-arabic-support" dir="rtl">{{ $pageContent['arabic_copy'] ?? '' }}</p>
                             <div class="seo-cta-group">
-                                <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
+                                <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn">
                                     {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                                 </a>
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white">
@@ -171,7 +172,7 @@
                     </div>
                     <div class="seo-link-grid">
                         @foreach ($industryCards as $card)
-                            <a href="{{ $card['url'] }}" class="seo-link-card">
+                            <a href="{{ $localizedUrl($card['url']) }}" class="seo-link-card">
                                 <span class="seo-chip"><i class="fa-solid {{ $card['icon'] }}"></i> {{ $card['title'] }}</span>
                                 <h3>{{ $card['title'] }}</h3>
                                 <p>{{ $card['description'] }}</p>
@@ -221,7 +222,7 @@
                         </div>
                         <div class="seo-link-grid">
                             @foreach ($sectorHighlights as $slug => $sectorPage)
-                                <a href="{{ route('frontend_ServiceArea_Single', ['landing' => $slug]) }}" class="seo-link-card">
+                                <a href="{{ $localizedUrl(route('frontend_ServiceArea_Single', ['landing' => $slug])) }}" class="seo-link-card">
                                     <h3>{{ $sectorPage['headline'] }}</h3>
                                     <p>{{ $sectorPage['meta_description'] }}</p>
                                 </a>
@@ -279,7 +280,7 @@
                         </div>
                         <div class="col-lg-5">
                             <div class="seo-cta-group justify-content-lg-end">
-                                <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
+                                <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn">
                                     {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                                 </a>
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white">

@@ -11,11 +11,14 @@ use App\Models\PsfmErpClient;
 use App\Models\PsfmOperationsNotification;
 use App\Models\PsfmPayrollRun;
 use App\Models\PsfmVendor;
+use App\Support\AdminPermissions;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -36,8 +39,10 @@ class PsfmErpController extends Controller
                 ->get()
             : collect();
         $recommendations = $this->enterpriseRecommendations($metrics);
+        $adminPanelCoverage = $this->adminPanelCoverage();
+        $erpExpansionPlan = $this->erpExpansionPlan($metrics);
 
-        return view('backend.erp.dashboard', compact('metrics', 'alerts', 'expiringDocuments', 'recommendations'));
+        return view('backend.erp.dashboard', compact('metrics', 'alerts', 'expiringDocuments', 'recommendations', 'adminPanelCoverage', 'erpExpansionPlan'));
     }
 
     public function index(Request $request, string $module)
@@ -54,14 +59,17 @@ class PsfmErpController extends Controller
 
         $stats = $this->moduleStats($config);
         $modules = $this->modules();
+        $employeeLookup = $this->employeeLookup($config);
 
-        return view('backend.erp.index', compact('config', 'module', 'rows', 'stats', 'modules'));
+        return view('backend.erp.index', compact('config', 'module', 'rows', 'stats', 'modules', 'employeeLookup'));
     }
 
     public function store(Request $request, string $module)
     {
         $config = $this->moduleConfig($module);
+        abort_if(!empty($config['read_only']), 403, 'This ERP module is view-only to protect public project and SEO content.');
         $this->guardTable($config['table']);
+        $this->prefillEmployeeFields($request, $config);
         $data = $this->validatedData($request, $config);
         $data = $this->prepareData($data, $config);
 
@@ -73,20 +81,24 @@ class PsfmErpController extends Controller
     public function edit(string $module, int $id)
     {
         $config = $this->moduleConfig($module);
+        abort_if(!empty($config['read_only']), 403, 'This ERP module is view-only to protect public project and SEO content.');
         $this->guardTable($config['table']);
         $record = $config['model']::findOrFail($id);
         $rows = $config['model']::latest('id')->paginate(12);
         $stats = $this->moduleStats($config);
         $modules = $this->modules();
+        $employeeLookup = $this->employeeLookup($config);
 
-        return view('backend.erp.index', compact('config', 'module', 'record', 'rows', 'stats', 'modules'));
+        return view('backend.erp.index', compact('config', 'module', 'record', 'rows', 'stats', 'modules', 'employeeLookup'));
     }
 
     public function update(Request $request, string $module, int $id)
     {
         $config = $this->moduleConfig($module);
+        abort_if(!empty($config['read_only']), 403, 'This ERP module is view-only to protect public project and SEO content.');
         $this->guardTable($config['table']);
         $record = $config['model']::findOrFail($id);
+        $this->prefillEmployeeFields($request, $config);
         $data = $this->validatedData($request, $config, $record);
         $data = $this->prepareData($data, $config);
 
@@ -170,6 +182,7 @@ class PsfmErpController extends Controller
             'attendance' => $this->moduleConfig('attendance'),
             'documents' => $this->moduleConfig('documents'),
             'notifications' => $this->moduleConfig('notifications'),
+            'projects' => $this->moduleConfig('projects'),
         ];
     }
 
@@ -395,6 +408,32 @@ class PsfmErpController extends Controller
                 ],
                 'columns' => ['title', 'audience_role', 'priority', 'category', 'due_date', 'status'],
             ],
+            'projects' => [
+                'title' => 'Project & Contract Visibility',
+                'singular' => 'Project / Contract Record',
+                'table' => 'projects',
+                'model' => Project::class,
+                'icon' => 'fa-diagram-project',
+                'permission' => 'erp_projects.view',
+                'manage_permission' => 'erp_projects.manage',
+                'index_route' => 'backend_Erp_Projects_Index',
+                'route_module' => 'projects',
+                'primary' => 'title',
+                'read_only' => true,
+                'read_only_note' => 'This ERP view mirrors existing project records for operations visibility. Public project titles, slugs, metadata, URLs, and page content remain managed only in the existing Projects admin module.',
+                'search' => ['title', 'categories', 'sort_description', 'status'],
+                'filters' => [
+                    'status' => 'Publication Status',
+                    'categories' => 'Category',
+                ],
+                'fields' => [
+                    'title' => ['label' => 'Project / Contract Title', 'type' => 'text', 'max' => 180],
+                    'categories' => ['label' => 'Category', 'type' => 'text', 'max' => 180],
+                    'status' => ['label' => 'Publication Status', 'type' => 'select', 'options' => ['1' => 'Active', '2' => 'Pending', '0' => 'Draft']],
+                    'sort_description' => ['label' => 'Operational Summary', 'type' => 'textarea', 'span' => 12],
+                ],
+                'columns' => ['title', 'categories', 'status', 'sort_description'],
+            ],
         ];
 
         abort_unless(isset($configs[$module]), 404);
@@ -444,6 +483,26 @@ class PsfmErpController extends Controller
 
     protected function prepareData(array $data, array $config): array
     {
+        if (in_array($config['route_module'], ['attendance', 'payroll'], true)) {
+            $employee = $this->findEmployeeByCode($data['employee_code'] ?? null);
+
+            if ($employee) {
+                $data['employee_id'] = $employee->id;
+                $data['employee_name'] = $data['employee_name'] ?: $employee->full_name;
+
+                if ($config['route_module'] === 'payroll') {
+                    $data['department'] = $data['department'] ?: $employee->department;
+                    $data['basic_salary'] = (float) ($data['basic_salary'] ?? 0) > 0
+                        ? $data['basic_salary']
+                        : $employee->salary;
+                }
+
+                if ($config['route_module'] === 'attendance') {
+                    $data['location'] = $data['location'] ?: $employee->location;
+                }
+            }
+        }
+
         if ($config['route_module'] === 'payroll') {
             $data['net_salary'] = (float) ($data['basic_salary'] ?? 0) + (float) ($data['allowances'] ?? 0) - (float) ($data['deductions'] ?? 0);
             $data['processed_at'] = ($data['payment_status'] ?? null) === 'paid' ? now() : null;
@@ -454,6 +513,43 @@ class PsfmErpController extends Controller
         }
 
         return $data;
+    }
+
+    protected function prefillEmployeeFields(Request $request, array $config): void
+    {
+        if (!in_array($config['route_module'], ['attendance', 'payroll'], true)) {
+            return;
+        }
+
+        $employee = $this->findEmployeeByCode($request->input('employee_code'));
+
+        if (!$employee) {
+            return;
+        }
+
+        $prefill = [];
+
+        if (!$request->filled('employee_name')) {
+            $prefill['employee_name'] = $employee->full_name;
+        }
+
+        if ($config['route_module'] === 'payroll') {
+            if (!$request->filled('department')) {
+                $prefill['department'] = $employee->department;
+            }
+
+            if (!$request->filled('basic_salary') && $employee->salary !== null) {
+                $prefill['basic_salary'] = $employee->salary;
+            }
+        }
+
+        if ($config['route_module'] === 'attendance' && !$request->filled('location')) {
+            $prefill['location'] = $employee->location;
+        }
+
+        if ($prefill !== []) {
+            $request->merge($prefill);
+        }
     }
 
     protected function applyFilters(Builder $query, Request $request, array $config): void
@@ -497,9 +593,12 @@ class PsfmErpController extends Controller
                 'payroll' => 'paid',
                 'attendance' => 'present',
                 'notifications' => 'open',
+                'projects' => '1',
                 default => 'active',
             })->count(),
-            'review' => $model::whereIn($statusField, ['pending', 'renewal_due', 'open', 'late', 'hold'])->count(),
+            'review' => $model::whereIn($statusField, $config['route_module'] === 'projects'
+                ? ['0', '2', 0, 2]
+                : ['pending', 'renewal_due', 'open', 'late', 'hold'])->count(),
         ];
     }
 
@@ -523,6 +622,141 @@ class PsfmErpController extends Controller
                 'description' => 'Generate internal-only weekly summaries for manpower readiness, payroll exceptions, expiring documents, and revenue risk.',
             ],
         ];
+    }
+
+    protected function adminPanelCoverage(): array
+    {
+        $admin = Auth::guard('admin')->user();
+
+        return collect(AdminPermissions::menuGroups())
+            ->map(function (array $items, string $group) use ($admin) {
+                $modules = collect($items)
+                    ->map(function (array $item) use ($admin) {
+                        $route = (string) ($item['route'] ?? '');
+                        $permissions = (array) ($item['permissions'] ?? []);
+                        $routeAvailable = $route !== '' && Route::has($route);
+                        $canOpen = $routeAvailable && AdminPermissions::canAny($admin, $permissions);
+
+                        return [
+                            'label' => (string) ($item['label'] ?? 'Admin module'),
+                            'route' => $route,
+                            'icon' => (string) ($item['icon'] ?? 'fa-circle-dot'),
+                            'route_available' => $routeAvailable,
+                            'can_open' => $canOpen,
+                            'permissions' => $permissions,
+                        ];
+                    })
+                    ->values();
+
+                return [
+                    'group' => $group,
+                    'total' => $modules->count(),
+                    'available' => $modules->where('route_available', true)->count(),
+                    'permitted' => $modules->where('can_open', true)->count(),
+                    'modules' => $modules->all(),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    protected function erpExpansionPlan(array $metrics): array
+    {
+        return [
+            [
+                'title' => 'Operations SLA Board',
+                'status' => ((int) ($metrics['open_requests'] ?? 0)) > 0 ? 'Ready to build' : 'Planning',
+                'priority' => 'High',
+                'detail' => 'Convert open service requests and work orders into a client-by-client escalation board with owner, due date, and response status.',
+                'route' => 'backend_Erp_Clients_Index',
+                'permission' => 'erp_clients.view',
+            ],
+            [
+                'title' => 'Workforce Deployment Matrix',
+                'status' => ((int) ($metrics['active_employees'] ?? 0)) > 0 ? 'Ready to build' : 'Planning',
+                'priority' => 'High',
+                'detail' => 'Show employee availability by department, site, attendance status, leave balance, and contract end risk.',
+                'route' => 'backend_Erp_Employees_Index',
+                'permission' => 'erp_employees.view',
+            ],
+            [
+                'title' => 'Compliance Renewal Command',
+                'status' => ((int) ($metrics['expiring_documents'] ?? 0)) > 0 ? 'Needs review' : 'Monitoring',
+                'priority' => 'Critical',
+                'detail' => 'Group Iqama, passport, license, CR, VAT, and contract renewals by owner type and due window.',
+                'route' => 'backend_Erp_Documents_Index',
+                'permission' => 'erp_documents.view',
+            ],
+            [
+                'title' => 'Vendor Approval Pipeline',
+                'status' => ((int) ($metrics['approved_vendors'] ?? 0)) > 0 ? 'Active' : 'Planning',
+                'priority' => 'Medium',
+                'detail' => 'Link approved vendor registrations, document verification, performance rating, and renewal status into one supplier readiness queue.',
+                'route' => 'backend_Erp_Vendors_Index',
+                'permission' => 'erp_vendors.view',
+            ],
+            [
+                'title' => 'Payroll Exception Review',
+                'status' => 'Planning',
+                'priority' => 'Medium',
+                'detail' => 'Highlight pending, hold, deduction-heavy, or missing payroll records before approval and payment.',
+                'route' => 'backend_Erp_Payroll_Index',
+                'permission' => 'erp_payroll.view',
+            ],
+            [
+                'title' => 'Admin-to-ERP Sync Map',
+                'status' => 'Planning',
+                'priority' => 'High',
+                'detail' => 'Map leads, service bookings, vendor registrations, career applications, users, and page sections to the ERP records they should support.',
+                'route' => 'backend_Automation_Center_Index',
+                'permission' => 'automation_center.view',
+            ],
+            [
+                'title' => 'Project & Contract Visibility',
+                'status' => ((int) ($metrics['active_projects'] ?? 0)) > 0 ? 'Active' : 'Planning',
+                'priority' => 'Medium',
+                'detail' => 'Review existing project and contract-facing proof without creating duplicate public project records or changing SEO fields.',
+                'route' => 'backend_Erp_Projects_Index',
+                'permission' => 'erp_projects.view',
+            ],
+        ];
+    }
+
+    protected function employeeLookup(array $config): array
+    {
+        if (!in_array($config['route_module'], ['attendance', 'payroll'], true) || !$this->tableExists('psfm_employees')) {
+            return [];
+        }
+
+        $includeSalary = $config['route_module'] === 'payroll';
+
+        return PsfmEmployee::query()
+            ->select(['employee_id', 'full_name', 'department', 'salary', 'location', 'status'])
+            ->whereNotNull('employee_id')
+            ->orderBy('employee_id')
+            ->limit(500)
+            ->get()
+            ->mapWithKeys(fn (PsfmEmployee $employee) => [
+                $employee->employee_id => [
+                    'employee_name' => $employee->full_name,
+                    'department' => $employee->department,
+                    'location' => $employee->location,
+                    'basic_salary' => $includeSalary ? $employee->salary : null,
+                    'status' => $employee->status,
+                ],
+            ])
+            ->all();
+    }
+
+    protected function findEmployeeByCode(mixed $employeeCode): ?PsfmEmployee
+    {
+        $employeeCode = trim((string) $employeeCode);
+
+        if ($employeeCode === '' || !$this->tableExists('psfm_employees')) {
+            return null;
+        }
+
+        return PsfmEmployee::where('employee_id', $employeeCode)->first();
     }
 
     protected function monthlyRevenue(): float

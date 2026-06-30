@@ -389,7 +389,7 @@
                                                 <li>@include('backend.leads.partials.quick-action-form', ['lead' => $lead, 'action' => 'approve_send', 'label' => 'Approve/Send', 'icon' => 'fa-paper-plane', 'confirm' => 'This records approval for manual send only. No automatic message will be sent. Continue?'])</li>
                                             @endif
                                             @if ($whatsappUrl)
-                                                <li><a class="dropdown-item" href="{{ $whatsappUrl }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp me-2"></i>WhatsApp</a></li>
+                                                <li><a class="dropdown-item" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp me-2"></i>WhatsApp</a></li>
                                             @endif
                                             @if ($mailUrl)
                                                 <li><a class="dropdown-item" href="{{ $mailUrl }}"><i class="fa-solid fa-envelope me-2"></i>Email</a></li>

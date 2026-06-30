@@ -519,7 +519,7 @@ class ServiceController extends Controller
 
     private function configuredServiceImage(string $slug): string
     {
-        $serviceDirectory = base_path('media/service');
+        $serviceDirectory = public_path('media/service');
         $fallback = 'psfm-facility-management-technical-team.jpg';
         $approvedImage = $this->configuredServiceImageMap()[$slug] ?? null;
 

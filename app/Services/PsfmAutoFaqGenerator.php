@@ -181,6 +181,7 @@ class PsfmAutoFaqGenerator
         }
 
         $response = $this->openAi->create([
+            'model' => config('psfm_ai.models.faq', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
             'input' => [
                 [
                     'role' => 'system',
@@ -221,7 +222,11 @@ class PsfmAutoFaqGenerator
                 ],
                 'required' => ['faqs'],
             ]),
-        ], 'low');
+        ], 'low', [
+            'workflow' => 'auto_faq_drafts',
+            'timeout' => config('psfm_ai.structured.timeout', config('psfm_ai.timeout', 12)),
+            'prompt_cache_key' => 'psfm-auto-faq-drafts-v1',
+        ]);
 
         $structured = is_array($response) ? $this->openAi->structuredOutput($response) : null;
         $faqs = (array) ($structured['faqs'] ?? []);

@@ -208,8 +208,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 32px;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
         border-radius: 999px;
         color: var(--psfm-muted);
         font-size: 11px;
@@ -2402,16 +2403,10 @@
         color: rgba(255, 255, 255, 0.95);
     }
 
-    .site-breadcrumb .breadcrumb-menu li::before {
-        content: ">";
-        border: 0;
-        font-family: Arial, Helvetica, sans-serif;
-        font-weight: 800;
-        line-height: 1;
-    }
-
+    .site-breadcrumb .breadcrumb-menu li::before,
     html[dir="rtl"] .site-breadcrumb .breadcrumb-menu li::before {
-        content: "<";
+        content: none !important;
+        display: none !important;
     }
 
     .site-breadcrumb-wrapper .breadcrumb-menu a:hover {

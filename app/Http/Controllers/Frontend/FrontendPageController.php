@@ -827,7 +827,8 @@ class FrontendPageController extends Controller
         $privacyPolicy = PrivacyPolicy::first();
 
         # Increment the views count
-        $privacyPolicy->increment('views');
+        $privacyPolicy?->increment('views');
+        $privacyPolicy = $privacyPolicy ?: (object) ['description' => null];
         $privacyPolicy->description = $this->policyContent('privacy', $privacyPolicy->description);
 
         return view('frontend.pages.privacy-policy', compact(
@@ -841,7 +842,8 @@ class FrontendPageController extends Controller
         $paymentPolicy = PaymentPolicy::first();
 
         # Increment the views count
-        $paymentPolicy->increment('views');
+        $paymentPolicy?->increment('views');
+        $paymentPolicy = $paymentPolicy ?: (object) ['description' => null];
         $paymentPolicy->description = $this->policyContent('payment', $paymentPolicy->description);
 
         return view('frontend.pages.payment-policy', compact(
@@ -855,7 +857,8 @@ class FrontendPageController extends Controller
         $termsCondition = TermsCondition::first();
 
         # Increment the views count
-        $termsCondition->increment('views');
+        $termsCondition?->increment('views');
+        $termsCondition = $termsCondition ?: (object) ['description' => null];
         $termsCondition->description = $this->policyContent('terms', $termsCondition->description);
 
         return view('frontend.pages.terms-conditions', compact(

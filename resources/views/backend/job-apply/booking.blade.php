@@ -30,7 +30,7 @@
                     <div class="card-header bg-white border-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div>
                             <h2 class="h5 mb-1 fw-bold">HR Screening Intelligence</h2>
-                            <p class="mb-0 text-muted">Recruitment pipeline, candidate follow-up, and spam review guidance for HR.</p>
+                            <p class="mb-0 text-muted">Recruitment pipeline, candidate follow-up, inbox-driven CV intake, and spam review guidance for HR.</p>
                         </div>
                         <span class="badge bg-light text-dark border">Human approval required</span>
                     </div>
@@ -57,7 +57,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-0">
                         <h2 class="h5 mb-1 fw-bold">Smart HR Options</h2>
-                        <p class="mb-0 text-muted">Recommended actions for screening quality, candidate communication, and recruitment control.</p>
+                        <p class="mb-0 text-muted">Recommended actions for screening quality, candidate communication, and recruitment control. Email applicants should be entered through the protected career form so CVs remain private.</p>
                     </div>
                     <div class="card-body pt-0">
                         <div class="admin-smart-option-list">
@@ -99,9 +99,10 @@
                             id="draft-tab" href="{{ route('backend_Job_Apply_Drafts') }}">
                             Draft <span class="ms-2 badge bg-danger border rounded-5">{{ $draftApplications }}</span>
                         </a>
-                        <span class="me-1 mt-2 px-3 btn btn-sm rounded-0 border-2 btn-outline-dark text-dark">
+                        <a class="me-1 mt-2 px-3 btn btn-sm rounded-0 border-2 {{ (string) request('status') === (string) \App\Support\LeadStatus::STATUS_SPAM ? 'btn-dark' : 'btn-outline-dark text-dark' }}"
+                            href="{{ route('backend_Job_Apply_Search', ['status' => \App\Support\LeadStatus::STATUS_SPAM]) }}">
                             Spam <span class="ms-2 badge bg-dark border rounded-5">{{ $spamApplications ?? 0 }}</span>
-                        </span>
+                        </a>
                         <a class="me-1 mt-2 px-3 btn btn-sm rounded-0 border-2 {{ request('follow_up') ? 'btn-danger' : 'btn-outline-danger text-dark' }}"
                             href="{{ route('backend_Job_Apply_Index', ['follow_up' => 1]) }}">
                             Needs Follow-up <span class="ms-2 badge bg-danger border rounded-5">{{ $followUpApplications ?? 0 }}</span>
@@ -120,9 +121,9 @@
                                 <label class="form-label" for="application-search">Search applications</label>
                                 <input id="application-search" type="search" name="search" class="form-control"
                                     value="{{ request('search') }}"
-                                    placeholder="Search by name, phone, email, location or role">
+                                    placeholder="Search by name, phone, email, location or role, plus CV filename, skills or company">
                             </div>
-                            <div class="col-12 col-md-6 col-lg-3">
+                            <div class="col-12 col-md-6 col-lg-2">
                                 <label class="form-label" for="application-status">Status</label>
                                 <select id="application-status" name="status" class="form-select">
                                     <option value="all">All Statuses</option>
@@ -133,7 +134,35 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-12 col-md-6 col-lg-3 d-flex gap-2">
+                            <div class="col-12 col-md-6 col-lg-2">
+                                <label class="form-label" for="application-opening">Opening</label>
+                                <select id="application-opening" name="career_opening_id" class="form-select">
+                                    <option value="all">All Openings</option>
+                                    @foreach ($careerOpenings as $opening)
+                                        <option value="{{ $opening->id }}" @selected((string) request('career_opening_id') === (string) $opening->id)>
+                                            {{ $opening->reference_code ? $opening->reference_code . ' - ' : '' }}{{ $opening->title }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-2">
+                                <label class="form-label" for="application-city">City</label>
+                                <select id="application-city" name="city" class="form-select">
+                                    <option value="all">All Cities</option>
+                                    @foreach ($cityOptions as $cityOption)
+                                        <option value="{{ $cityOption }}" @selected((string) request('city') === (string) $cityOption)>
+                                            {{ $cityOption }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-2">
+                                <div class="form-check mt-lg-4">
+                                    <input id="application-documents" class="form-check-input" type="checkbox" name="has_documents" value="1" @checked(request()->boolean('has_documents'))>
+                                    <label class="form-check-label" for="application-documents">Has documents</label>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-2 d-flex gap-2">
                                 <button class="btn btn-primary flex-fill" type="submit">
                                     <i class="fa-solid fa-search me-1"></i> Filter
                                 </button>
@@ -150,6 +179,10 @@
                         <div class="px-3 pb-3 d-flex flex-wrap align-items-center gap-2">
                             <select name="bulk_action" class="form-select form-select-sm w-auto" required>
                                 <option value="">Bulk action</option>
+                                <option value="mark_pending">Move to Pending HR Review</option>
+                                <option value="mark_contacted">Mark as Contacted</option>
+                                <option value="mark_shortlisted">Mark as Shortlisted</option>
+                                <option value="mark_not_selected">Mark as Not Selected</option>
                                 <option value="mark_spam">Mark as Spam</option>
                                 <option value="delete">Delete Selected</option>
                             </select>
@@ -172,14 +205,18 @@
                                     <th>Role</th>
                                     <th>Email</th>
                                     <th>Location</th>
+                                    <th>Documents</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- Table body -->
-                                @foreach ($applications as $item)
+                                @forelse ($applications as $item)
                                     @php
+                                        $applicantName = $item->name ?: 'Unnamed PSFM applicant';
+                                        $applicationCheckboxId = 'jobApplyRow' . $item->id;
+                                        $applicationDropdownId = 'jobApplyStatusDropdown' . $item->id;
                                         $jobWhatsAppMessage = 'Hello, this is PSFM HR team.' . "\n" .
                                             'We received your job application. We will review and contact shortlisted candidates.';
                                         $needsFollowUp = \App\Support\LeadFollowUp::isPendingLead($item);
@@ -187,7 +224,8 @@
                                     <tr>
                                         <td>
                                             <input type="checkbox" name="application_ids[]" value="{{ $item->id }}"
-                                                class="form-check-input application-select">
+                                                class="form-check-input application-select" id="{{ $applicationCheckboxId }}"
+                                                aria-label="Select {{ $applicantName }} application">
                                         </td>
                                         <td class="px-3">
                                             <small title="{{ $item->created_at?->format('d M Y, h:i A') ?? 'N/A' }}">{{ $item->created_at?->format('d M Y, h:i A') ?? 'N/A' }}</small> <br>
@@ -198,7 +236,7 @@
                                             <br><small class="text-muted">Updated: {{ $item->updated_at?->diffForHumans() ?? 'N/A' }}</small>
                                         </td>
                                         <td class="px-3">
-                                            {{ $item->name }} <br>
+                                            {{ $applicantName }} <br>
                                             <small>{{ $item->phone }}</small>
                                         </td>
                                         <td>
@@ -214,6 +252,28 @@
                                             <small>{{ $item->country ?: $item->address }}</small>
                                         </td>
                                         <td>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @if (!empty($item->photo))
+                                                    <a class="badge bg-light text-dark border text-decoration-none"
+                                                        href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $item->photo]) }}"
+                                                        target="_blank" rel="noopener noreferrer">Photo</a>
+                                                @endif
+                                                @if (!empty($item->resume_file) || !empty($item->cv))
+                                                    <a class="badge bg-primary text-decoration-none"
+                                                        href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $item->resume_file ?: $item->cv]) }}"
+                                                        target="_blank" rel="noopener noreferrer">CV</a>
+                                                @endif
+                                                @if (!empty($item->additional_file))
+                                                    <a class="badge bg-secondary text-decoration-none"
+                                                        href="{{ route('backend_Protected_Media_View', ['category' => 'job-application', 'filename' => $item->additional_file]) }}"
+                                                        target="_blank" rel="noopener noreferrer">File</a>
+                                                @endif
+                                                @if (empty($item->photo) && empty($item->resume_file) && empty($item->cv) && empty($item->additional_file))
+                                                    <span class="badge bg-warning text-dark">Missing</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                        <td>
                                             @php
                                                 $statusKey = (string) $item->status;
                                                 $statusLabel = $statusLabels[$statusKey] ?? 'Unknown';
@@ -224,7 +284,7 @@
                                                 <span class="badge bg-danger ms-1">Needs Follow-up</span>
                                             @endif
                                             <div class="mt-2 d-flex flex-wrap gap-1">
-                                                @foreach ($leadStatusLabels as $quickStatus => $quickLabel)
+                                                @foreach ($statusLabels as $quickStatus => $quickLabel)
                                                     <a class="btn btn-xs btn-outline-secondary py-0 px-2 {{ (string) $quickStatus === $statusKey ? 'active' : '' }}"
                                                         href="{{ route('backend_Job_Apply_Status', ['applyJob' => $item->id, 'status' => $quickStatus]) }}">
                                                         {{ $quickLabel }}
@@ -232,12 +292,12 @@
                                                 @endforeach
                                             </div>
                                             <span class="dropdown dropstart">
-                                                <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                    role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                    data-bs-offset="-20,20" aria-expanded="false">
+                                                <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                    id="{{ $applicationDropdownId }}" data-bs-toggle="dropdown"
+                                                    data-bs-offset="-20,20" aria-expanded="false" aria-label="Change {{ $applicantName }} application status">
                                                     <i class="fe fe-more-vertical"></i>
-                                                </a>
-                                                <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                </button>
+                                                <span class="dropdown-menu" aria-labelledby="{{ $applicationDropdownId }}"
                                                     style="">
                                                     <span class="dropdown-header">Status</span>
                                                     @foreach ($statusLabels as $statusValue => $label)
@@ -261,15 +321,19 @@
                                             </a>
                                             <a class="btn btn-sm btn-outline-danger me-1 mt-1"
                                                 href="{{ route('backend_Job_Apply_Destory', $item->id) }}"
-                                                onclick="return confirm('Are You Sure ( {{ $item->name }} ) delete ?')"
-                                                onclick="event.preventDefault();
-                                                document.getElementById('delete-form'{{ $item->id }}).submit();">
+                                                onclick="return confirm({{ Js::from('Are you sure you want to delete ' . $applicantName . ' application?') }})">
                                                 <i class="fe fe-trash"></i>
                                                 Delete
                                             </a>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="9" class="py-4 text-center text-muted">
+                                            No career applications match the current view.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

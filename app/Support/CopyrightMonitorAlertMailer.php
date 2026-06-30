@@ -31,12 +31,12 @@ class CopyrightMonitorAlertMailer
             ->implode("\n");
 
         $body = implode("\n", [
-            'Possible Website Copy Detected',
-            '------------------------------',
-            'Suspicious URL: ' . $result->target_url,
+            'Website Similarity Signal Detected',
+            '----------------------------------',
+            'Review URL: ' . $result->target_url,
             'Source URL: ' . $result->source_url,
             'Similarity Score: ' . $result->similarity_score . '%',
-            'Risk Level: ' . $result->risk_level,
+            'Similarity Signal: ' . str_replace('_', ' ', $result->risk_level),
             '',
             'Matched Content Preview:',
             $matched !== '' ? $matched : 'No direct text preview stored.',
@@ -47,14 +47,14 @@ class CopyrightMonitorAlertMailer
             'Recommended Action:',
             $result->recommended_action ?: 'Review the result in the PSFM admin panel.',
             '',
-            'Important: This is an operational monitoring alert only. Treat the page as potentially copied or similar until management/legal review confirms the next action.',
+            'Important: This is an operational monitoring alert only. Treat the page as potentially copied or similar until management review confirms the next action.',
         ]);
 
         $sent = PsfmNotificationMailer::sendWithFallback(
             'copyright_monitor',
             $result->id,
             $recipient,
-            'Possible Website Copy Detected',
+            'Website Similarity Signal Detected',
             $body
         );
 

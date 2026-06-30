@@ -4,14 +4,10 @@
         <button id="nav-toggle" type="button" class="btn btn-link p-0 border-0 bg-transparent text-dark" aria-label="Toggle portal navigation">
             <i class="fe fe-menu"></i>
         </button>
-        <div class="ms-lg-3 d-none d-md-none d-lg-block">
-            <!-- Form -->
-            <form class="d-flex align-items-center">
-                <span class="position-absolute ps-3 search-icon">
-                    <i class="fe fe-search"></i>
-                </span>
-                <input type="search" class="form-control ps-6" placeholder="Search Entire Dashboard">
-            </form>
+        <div class="ms-lg-3 d-none d-lg-flex align-items-center gap-2 portal-topbar-links" aria-label="Portal quick links">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('user_My_Dashboard') }}">Dashboard</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('user_My_profile') }}">Profile</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('user_My_Change_Password') }}">Security</a>
         </div>
         <!--Navbar nav -->
         <div class="ms-auto d-flex">
@@ -25,7 +21,7 @@
                     <button class="rounded-circle border-0 bg-transparent p-0" type="button" id="dropdownUser" data-bs-toggle="dropdown"
                         aria-expanded="false">
                         <div class="avatar avatar-md avatar-indicators avatar-online">
-                            <img alt="avatar" src="{{ $authUserImagePath }}"
+                            <img alt="{{ (auth()->user()->name ?? 'PSFM portal user') . ' profile photo' }}" src="{{ $authUserImagePath }}"
                                 class="rounded-circle">
                         </div>
                     </button>
@@ -33,7 +29,7 @@
                         <div class="dropdown-item">
                             <div class="d-flex">
                                 <div class="avatar avatar-md avatar-indicators avatar-online">
-                                    <img alt="avatar" src="{{ $authUserImagePath }}"
+                                    <img alt="{{ (auth()->user()->name ?? 'PSFM portal user') . ' profile photo' }}" src="{{ $authUserImagePath }}"
                                         class="rounded-circle">
                                 </div>
                                 <div class="ms-3 lh-1">

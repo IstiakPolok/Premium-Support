@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Blog;
 use App\Models\SeoGenerationLog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -354,6 +355,15 @@ class PsfmWebsiteHealthAgentService
             return [];
         }
 
+        $cacheKey = $this->snapshotCacheKey('website_health_agent_review', $snapshot);
+        if ($cacheKey !== null) {
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $schema = [
             'type' => 'object',
             'additionalProperties' => false,
@@ -386,6 +396,7 @@ class PsfmWebsiteHealthAgentService
         ];
 
         $payload = $this->openAi->create([
+            'model' => config('psfm_ai.models.health_agent', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
             'input' => [
                 [
                     'role' => 'system',
@@ -398,11 +409,32 @@ class PsfmWebsiteHealthAgentService
             ],
             'text' => $this->openAi->jsonSchemaTextFormat('psfm_website_health_agent_review', $schema),
             'max_output_tokens' => min(1000, (int) config('psfm_ai.max_output_tokens', 420) + 400),
-        ], (string) config('psfm_ai.reasoning_effort', 'low'));
+        ], (string) config('psfm_ai.reasoning_effort', 'low'), [
+            'workflow' => 'website_health_agent_review',
+            'timeout' => config('psfm_ai.structured.timeout', config('psfm_ai.timeout', 12)),
+            'prompt_cache_key' => 'psfm-website-health-agent-v1',
+        ]);
 
         $structured = is_array($payload) ? $this->openAi->structuredOutput($payload) : null;
 
-        return is_array($structured) ? $structured : [];
+        if (!is_array($structured)) {
+            return [];
+        }
+
+        if ($cacheKey !== null) {
+            Cache::put($cacheKey, $structured, now()->addSeconds(max(60, (int) config('psfm_ai.cache.ttl_seconds', 3600))));
+        }
+
+        return $structured;
+    }
+
+    private function snapshotCacheKey(string $prefix, array $snapshot): ?string
+    {
+        if (!config('psfm_ai.cache.enabled', true)) {
+            return null;
+        }
+
+        return 'psfm_ai:' . $prefix . ':' . hash('sha256', json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     private function adminOpenAiFailure(): ?string

@@ -38,7 +38,7 @@
             return null;
         }
 
-        foreach ([public_path($path), base_path($path)] as $candidate) {
+        foreach ([public_path($path)] as $candidate) {
             if (file_exists($candidate)) {
                 return $candidate;
             }
@@ -250,6 +250,84 @@
             transform: none !important;
         }
 
+        @media (min-width: 1200px) {
+            .homepage-hero,
+            html[dir="rtl"] .homepage-hero {
+                padding-top: clamp(52px, 5vw, 70px) !important;
+                padding-bottom: clamp(48px, 4.4vw, 66px) !important;
+            }
+
+            .homepage-hero .hero-layout,
+            html[dir="rtl"] .homepage-hero .hero-layout {
+                align-items: center !important;
+                gap: clamp(32px, 4vw, 58px) !important;
+            }
+
+            .homepage-hero .hero-copy,
+            html[dir="rtl"] .homepage-hero .hero-copy {
+                max-width: 660px !important;
+            }
+
+            .homepage-hero .hero-copy {
+                transform: translateX(90px) !important;
+            }
+
+            html[dir="rtl"] .homepage-hero .hero-copy {
+                transform: translateX(-90px) !important;
+            }
+
+            .homepage-hero .hero-copy h1,
+            .homepage-hero .hero-main-title,
+            .homepage-hero .hero-main-title span,
+            html[dir="rtl"] .homepage-hero .hero-copy h1,
+            html[dir="rtl"] .homepage-hero .hero-main-title,
+            html[dir="rtl"] .homepage-hero .hero-main-title span {
+                max-width: 640px !important;
+                font-size: clamp(34px, 2.7vw, 40px) !important;
+                line-height: 1.12 !important;
+                margin-top: 12px !important;
+                margin-bottom: 14px !important;
+                letter-spacing: 0 !important;
+                overflow-wrap: normal !important;
+                word-break: normal !important;
+            }
+
+            .homepage-hero .hero-main-title span,
+            html[dir="rtl"] .homepage-hero .hero-main-title span {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .homepage-hero .hero-copy > p,
+            html[dir="rtl"] .homepage-hero .hero-copy > p {
+                max-width: 590px !important;
+                font-size: 0.98rem !important;
+                line-height: 1.62 !important;
+            }
+
+            .homepage-hero .hero-actions,
+            html[dir="rtl"] .homepage-hero .hero-actions {
+                max-width: 610px !important;
+                gap: 10px !important;
+                margin-top: 22px !important;
+            }
+
+            .homepage-hero .hero-market-note,
+            html[dir="rtl"] .homepage-hero .hero-market-note {
+                max-width: 590px !important;
+                min-height: auto !important;
+                margin-top: 18px !important;
+                padding: 14px 16px !important;
+                font-size: 0.88rem !important;
+                line-height: 1.5 !important;
+            }
+
+            .homepage-hero .hero-visual-wrap,
+            html[dir="rtl"] .homepage-hero .hero-visual-wrap {
+                max-width: 480px !important;
+            }
+        }
+
         @media (max-width: 1199.98px) {
             main.main {
                 padding-top: var(--psfm-fixed-header-height) !important;
@@ -416,10 +494,23 @@
 
             .homepage-hero .hero-market-note,
             html[dir="rtl"] .homepage-hero .hero-market-note {
+                display: grid !important;
+                grid-template-columns: auto minmax(0, 1fr) !important;
+                align-items: start !important;
+                gap: 9px !important;
                 margin-top: 0 !important;
-                padding: 12px 14px !important;
-                font-size: 0.86rem !important;
-                line-height: 1.42 !important;
+                padding: 10px 12px !important;
+                font-size: 0.82rem !important;
+                line-height: 1.34 !important;
+                text-align: start !important;
+            }
+
+            .homepage-hero .hero-market-note i,
+            html[dir="rtl"] .homepage-hero .hero-market-note i {
+                margin-top: 2px !important;
+                width: 20px !important;
+                min-width: 20px !important;
+                text-align: center !important;
             }
 
             .homepage-hero .hero-visual-wrap,
@@ -493,6 +584,190 @@
     </style>
 @endpush
 
+@push('late-page-styles')
+    <style>
+        @media (min-width: 1200px) {
+            .homepage-hero,
+            html[dir="rtl"] .homepage-hero {
+                padding-top: clamp(52px, 5vw, 70px) !important;
+                padding-bottom: clamp(48px, 4.4vw, 66px) !important;
+            }
+
+            .homepage-hero .hero-layout,
+            html[dir="rtl"] .homepage-hero .hero-layout {
+                align-items: center !important;
+                gap: clamp(32px, 4vw, 58px) !important;
+            }
+
+            .homepage-hero .hero-copy,
+            html[dir="rtl"] .homepage-hero .hero-copy {
+                max-width: 660px !important;
+            }
+
+            .homepage-hero .hero-copy {
+                transform: translateX(90px) !important;
+            }
+
+            html[dir="rtl"] .homepage-hero .hero-copy {
+                transform: translateX(-90px) !important;
+            }
+
+            .homepage-hero .hero-copy h1,
+            .homepage-hero .hero-main-title,
+            .homepage-hero .hero-main-title span,
+            html[dir="rtl"] .homepage-hero .hero-copy h1,
+            html[dir="rtl"] .homepage-hero .hero-main-title,
+            html[dir="rtl"] .homepage-hero .hero-main-title span {
+                max-width: 640px !important;
+                font-size: clamp(34px, 2.7vw, 40px) !important;
+                line-height: 1.12 !important;
+                margin-top: 12px !important;
+                margin-bottom: 14px !important;
+                letter-spacing: 0 !important;
+                overflow-wrap: normal !important;
+                word-break: normal !important;
+            }
+
+            .homepage-hero .hero-main-title span,
+            html[dir="rtl"] .homepage-hero .hero-main-title span {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .homepage-hero .hero-copy > p,
+            html[dir="rtl"] .homepage-hero .hero-copy > p {
+                max-width: 590px !important;
+                font-size: 0.98rem !important;
+                line-height: 1.62 !important;
+            }
+
+            .homepage-hero .hero-actions,
+            html[dir="rtl"] .homepage-hero .hero-actions {
+                max-width: 610px !important;
+                gap: 10px !important;
+                margin-top: 22px !important;
+            }
+
+            .homepage-hero .hero-market-note,
+            html[dir="rtl"] .homepage-hero .hero-market-note {
+                max-width: 590px !important;
+                min-height: auto !important;
+                margin-top: 18px !important;
+                padding: 14px 16px !important;
+                font-size: 0.88rem !important;
+                line-height: 1.5 !important;
+            }
+
+            .homepage-hero .hero-visual-wrap,
+            html[dir="rtl"] .homepage-hero .hero-visual-wrap {
+                max-width: 480px !important;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .homepage-hero .hero-market-note,
+            html[dir="rtl"] .homepage-hero .hero-market-note {
+                display: grid !important;
+                grid-template-columns: auto minmax(0, 1fr) !important;
+                align-items: start !important;
+                gap: 9px !important;
+                margin-top: 0 !important;
+                padding: 10px 12px !important;
+                font-size: 0.82rem !important;
+                line-height: 1.34 !important;
+                text-align: start !important;
+            }
+
+            .homepage-hero .hero-market-note i,
+            html[dir="rtl"] .homepage-hero .hero-market-note i {
+                margin-top: 2px !important;
+                width: 20px !important;
+                min-width: 20px !important;
+                text-align: center !important;
+            }
+        }
+
+        .homepage-hero .hero-visual-stats,
+        html[dir="rtl"] .homepage-hero .hero-visual-stats {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 14px !important;
+        }
+
+        .homepage-hero .hero-visual-stats span,
+        html[dir="rtl"] .homepage-hero .hero-visual-stats span {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 12px !important;
+            min-height: 74px !important;
+            padding: 16px 18px !important;
+            border: 1px solid rgba(226, 232, 240, 0.95) !important;
+            border-radius: 8px !important;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+            box-shadow: 0 12px 28px rgba(7, 23, 44, 0.12) !important;
+            color: #102033 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            overflow: visible !important;
+            text-indent: 0 !important;
+            white-space: normal !important;
+        }
+
+        .homepage-hero .hero-visual-stats i,
+        html[dir="rtl"] .homepage-hero .hero-visual-stats i {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 0 0 auto !important;
+            width: 18px !important;
+            min-width: 18px !important;
+            color: #087f5b !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .homepage-hero .hero-visual-stat-label,
+        html[dir="rtl"] .homepage-hero .hero-visual-stat-label {
+            display: block !important;
+            min-width: 0 !important;
+            color: #102033 !important;
+            font-family: inherit !important;
+            font-size: 1rem !important;
+            font-weight: 900 !important;
+            line-height: 1.18 !important;
+            letter-spacing: 0 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            text-indent: 0 !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
+        }
+
+        @media (max-width: 1199.98px) {
+            .homepage-hero .hero-visual-stats,
+            html[dir="rtl"] .homepage-hero .hero-visual-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .homepage-hero .hero-visual-stats,
+            html[dir="rtl"] .homepage-hero .hero-visual-stats {
+                grid-template-columns: 1fr !important;
+            }
+
+            .homepage-hero .hero-visual-stats span,
+            html[dir="rtl"] .homepage-hero .hero-visual-stats span {
+                min-height: 58px !important;
+                padding: 13px 15px !important;
+            }
+        }
+    </style>
+@endpush
+
 @if ($homepageFaqsForSchema->isNotEmpty())
     @push('structured-data')
         @php
@@ -545,6 +820,7 @@
 
 @section('content')
     @php
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $heroSignals = collect($localizedHome['hero_micro_signals'] ?? config('psfm.homepage.hero_micro_signals', []));
         $topTestimonials = collect($reviews);
         $serviceAreaStatement = __('site.contact.service_area_statement');
@@ -667,37 +943,37 @@
             ? ($trustSignalArabicLabels[$value ?? ''] ?? ($value ?? ''))
             : ($value ?? '');
         $serviceTagLinks = [
-            'facility management' => route('frontend_Service_Single', 'facilities-management'),
-            'manpower supply' => route('frontend_Service_Single', 'manpower-supply-services'),
-            'cleaning services' => route('frontend_Service_Single', 'specialized-cleaning-services'),
-            'housekeeping & cleaning' => route('frontend_Service_Single', 'soft-services-housekeeping'),
-            'ac/hvac & electrical maintenance' => route('frontend_Service_Single', 'maintenance-operation-services'),
-            'plumbing & building maintenance' => route('frontend_Service_Single', 'mep-contracting'),
-            'civil works & contracting' => route('frontend_Service_Single', 'civil-construction'),
+            'facility management' => $localizedUrl(route('frontend_Service_Single', 'facilities-management')),
+            'manpower supply' => $localizedUrl(route('frontend_Service_Single', 'manpower-supply-services')),
+            'cleaning services' => $localizedUrl(route('frontend_Service_Single', 'specialized-cleaning-services')),
+            'housekeeping & cleaning' => $localizedUrl(route('frontend_Service_Single', 'soft-services-housekeeping')),
+            'ac/hvac & electrical maintenance' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services')),
+            'plumbing & building maintenance' => $localizedUrl(route('frontend_Service_Single', 'mep-contracting')),
+            'civil works & contracting' => $localizedUrl(route('frontend_Service_Single', 'civil-construction')),
         ];
         $cityTagLinks = [
-            'jeddah, saudi arabia' => route('frontend_Locations_Single', 'facility-management-company-jeddah'),
-            'riyadh, saudi arabia' => route('frontend_Locations_Single', 'facility-management-company-riyadh'),
-            'makkah, saudi arabia' => route('frontend_Locations_Single', 'facility-management-company-makkah'),
-            'dammam, saudi arabia' => route('frontend_Locations_Single', 'facility-management-company-dammam'),
-            'khobar, saudi arabia' => route('frontend_Locations_Single', 'facility-management-company-khobar'),
-            'saudi arabia' => route('frontend_Locations_Index'),
+            'jeddah, saudi arabia' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah')),
+            'riyadh, saudi arabia' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-riyadh')),
+            'makkah, saudi arabia' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-makkah')),
+            'dammam, saudi arabia' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-dammam')),
+            'khobar, saudi arabia' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-khobar')),
+            'saudi arabia' => $localizedUrl(route('frontend_Locations_Index')),
         ];
         $clientTrustInternalLinks = collect([
-            ['label' => 'Facility Management', 'url' => route('frontend_Service_Single', 'facilities-management')],
-            ['label' => 'Manpower Supply', 'url' => route('frontend_Service_Single', 'manpower-supply-services')],
-            ['label' => 'Cleaning Services', 'url' => route('frontend_Service_Single', 'specialized-cleaning-services')],
-            ['label' => 'Housekeeping Services', 'url' => route('frontend_Service_Single', 'soft-services-housekeeping')],
-            ['label' => 'Building Maintenance', 'url' => route('frontend_Service_Single', 'maintenance-operation-services')],
-            ['label' => 'AC/HVAC Maintenance', 'url' => route('frontend_Service_Single', 'maintenance-operation-services')],
-            ['label' => 'Electrical Works', 'url' => route('frontend_ServiceArea_Single', 'electrical-maintenance-services-saudi-arabia')],
-            ['label' => 'Plumbing Works', 'url' => route('frontend_ServiceArea_Single', 'plumbing-services-saudi-arabia')],
-            ['label' => 'Civil Works', 'url' => route('frontend_Service_Single', 'civil-construction')],
-            ['label' => 'Jeddah', 'url' => route('frontend_Locations_Single', 'facility-management-company-jeddah')],
-            ['label' => 'Riyadh', 'url' => route('frontend_Locations_Single', 'facility-management-company-riyadh')],
-            ['label' => 'Makkah', 'url' => route('frontend_Locations_Single', 'facility-management-company-makkah')],
-            ['label' => 'Dammam', 'url' => route('frontend_Locations_Single', 'facility-management-company-dammam')],
-            ['label' => 'Khobar', 'url' => route('frontend_Locations_Single', 'facility-management-company-khobar')],
+            ['label' => 'Facility Management', 'url' => $localizedUrl(route('frontend_Service_Single', 'facilities-management'))],
+            ['label' => 'Manpower Supply', 'url' => $localizedUrl(route('frontend_Service_Single', 'manpower-supply-services'))],
+            ['label' => 'Cleaning Services', 'url' => $localizedUrl(route('frontend_Service_Single', 'specialized-cleaning-services'))],
+            ['label' => 'Housekeeping Services', 'url' => $localizedUrl(route('frontend_Service_Single', 'soft-services-housekeeping'))],
+            ['label' => 'Building Maintenance', 'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+            ['label' => 'AC/HVAC Maintenance', 'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+            ['label' => 'Electrical Works', 'url' => $localizedUrl(route('frontend_ServiceArea_Single', 'electrical-maintenance-services-saudi-arabia'))],
+            ['label' => 'Plumbing Works', 'url' => $localizedUrl(route('frontend_ServiceArea_Single', 'plumbing-services-saudi-arabia'))],
+            ['label' => 'Civil Works', 'url' => $localizedUrl(route('frontend_Service_Single', 'civil-construction'))],
+            ['label' => 'Jeddah', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah'))],
+            ['label' => 'Riyadh', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-riyadh'))],
+            ['label' => 'Makkah', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-makkah'))],
+            ['label' => 'Dammam', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-dammam'))],
+            ['label' => 'Khobar', 'url' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-khobar'))],
         ]);
         $publicEmail = $contact['email'] ?? config('psfm.contact.email', 'info@premium-sa.com');
         $priorityServiceCities = collect(app()->getLocale() === 'ar' ? [
@@ -761,74 +1037,74 @@
                 'title' => 'إدارة مرافق متكاملة',
                 'body' => 'خدمات إدارة مرافق في السعودية تشمل التشغيل، التنسيق، الدعم الفني، ومتابعة جودة المواقع التجارية والصناعية.',
                 'keywords' => 'شركة إدارة مرافق في السعودية، خدمات إدارة المرافق في جدة والرياض والدمام',
-                'url' => route('frontend_Service_Single', 'facilities-management'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'facilities-management')),
             ],
             [
                 'title' => 'توريد قوى عاملة',
                 'body' => 'حلول توريد عمالة ماهرة وغير ماهرة، فرق تشغيل، عمالة تنظيف، ودعم مواقع المشاريع حسب نطاق العميل.',
                 'keywords' => 'شركة توريد عمالة في السعودية، توريد عمالة في جدة، القوى العاملة للمشاريع',
-                'url' => route('frontend_Service_Single', 'manpower-supply-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'manpower-supply-services')),
             ],
             [
                 'title' => 'تنظيف تجاري وتدبير',
                 'body' => 'خدمات تنظيف للمكاتب والفنادق والمولات والمستودعات والمرافق التجارية مع إشراف وجودة تنفيذ.',
                 'keywords' => 'شركة تنظيف في السعودية، خدمات تنظيف في جدة، تنظيف تجاري ومكتبي',
-                'url' => route('frontend_Service_Single', 'specialized-cleaning-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'specialized-cleaning-services')),
             ],
             [
                 'title' => 'صيانة مباني وHVAC/MEP',
                 'body' => 'دعم صيانة التكييف والكهرباء والسباكة والصيانة الوقائية والتصحيحية للمباني والمرافق.',
                 'keywords' => 'شركة صيانة مباني في السعودية، صيانة HVAC، خدمات MEP',
-                'url' => route('frontend_Service_Single', 'maintenance-operation-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services')),
             ],
             [
                 'title' => 'مقاولات وتجديدات',
                 'body' => 'أعمال مدنية وتجديدات وصيانة مرافق للمكاتب والمباني التجارية ومواقع المشاريع حسب BOQ ونطاق العمل.',
                 'keywords' => 'مقاول أعمال مدنية في السعودية، تجديد مكاتب، صيانة ومقاولات',
-                'url' => route('frontend_Service_Single', 'civil-construction'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'civil-construction')),
             ],
             [
                 'title' => 'بحث محلي في السعودية',
                 'body' => 'صفحات محلية قوية لطلبات إدارة المرافق والتوريد والتنظيف والصيانة في جدة والرياض والدمام والخبر.',
                 'keywords' => 'إدارة مرافق بالقرب مني، تنظيف في جدة، صيانة في الرياض، توريد عمالة في الدمام',
-                'url' => route('frontend_Locations_Index'),
+                'url' => $localizedUrl(route('frontend_Locations_Index')),
             ],
         ] : [
             [
                 'title' => 'Integrated Facility Management',
                 'body' => 'Professional facility management services in Saudi Arabia covering operations coordination, site support, technical follow-up, and quality supervision.',
                 'keywords' => 'facility management company in Saudi Arabia, integrated facility management company KSA, facility management company in Jeddah',
-                'url' => route('frontend_Service_Single', 'facilities-management'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'facilities-management')),
             ],
             [
                 'title' => 'Manpower Supply & Outsourcing',
                 'body' => 'Skilled and unskilled manpower supply, contract staffing, cleaning manpower, technical manpower, and project workforce support for Saudi clients.',
                 'keywords' => 'manpower supply company in Saudi Arabia, manpower outsourcing company Saudi Arabia, manpower supply company Jeddah',
-                'url' => route('frontend_Service_Single', 'manpower-supply-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'manpower-supply-services')),
             ],
             [
                 'title' => 'Commercial Cleaning & Housekeeping',
                 'body' => 'Cleaning services for offices, hotels, malls, warehouses, industrial sites, and commercial buildings with supervised delivery standards.',
                 'keywords' => 'cleaning services company in Saudi Arabia, commercial cleaning company Riyadh, office cleaning company Jeddah',
-                'url' => route('frontend_Service_Single', 'specialized-cleaning-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'specialized-cleaning-services')),
             ],
             [
                 'title' => 'Building Maintenance, HVAC & MEP',
                 'body' => 'Building maintenance, HVAC maintenance, AC maintenance, electrical, plumbing, preventive maintenance, and corrective maintenance support.',
                 'keywords' => 'maintenance company in Saudi Arabia, HVAC maintenance services Saudi Arabia, MEP maintenance services Saudi Arabia',
-                'url' => route('frontend_Service_Single', 'maintenance-operation-services'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services')),
             ],
             [
                 'title' => 'Contracting, Civil Works & Renovation',
                 'body' => 'Civil works, renovation, fit-out maintenance, painting, gypsum, tile work, and commercial building repair support based on clear scope.',
                 'keywords' => 'contracting company in Saudi Arabia, civil works contractor Saudi Arabia, renovation contractor Saudi Arabia',
-                'url' => route('frontend_Service_Single', 'civil-construction'),
+                'url' => $localizedUrl(route('frontend_Service_Single', 'civil-construction')),
             ],
             [
                 'title' => 'Local Saudi Service Intent',
                 'body' => 'Jeddah-first local SEO coverage for facility services near me, cleaning services near me, maintenance support, and manpower supplier searches.',
                 'keywords' => 'facility management company near me Saudi Arabia, cleaning services near me Jeddah, maintenance services near me Dammam',
-                'url' => route('frontend_Locations_Index'),
+                'url' => $localizedUrl(route('frontend_Locations_Index')),
             ],
         ]);
         $adminProjectHighlights = collect((array) ($homeProjectSection?->items_json ?? []))
@@ -968,10 +1244,10 @@
                     <p>{{ $heroSummary }}</p>
 
                     <div class="hero-actions">
-                        <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="hero_request_quote">
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="hero_request_quote">
                             {{ app()->getLocale() === 'ar' ? 'اطلب عرضاً' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i>
                         </a>
-                        <a href="{{ route('frontend_Rfq_Index') }}" class="theme-btn-white" data-psfm-event="quote_click" data-psfm-cta="hero_submit_rfq">
+                        <a href="{{ $localizedUrl(route('frontend_Rfq_Index')) }}" class="theme-btn-white" data-psfm-event="quote_click" data-psfm-cta="hero_submit_rfq">
                             {{ app()->getLocale() === 'ar' ? 'إرسال RFQ' : 'Submit RFQ' }} <i class="far fa-file-lines"></i>
                         </a>
                         <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="hero_whatsapp">
@@ -1014,12 +1290,12 @@
                     </div>
 
                     <div class="hero-visual-stats" aria-label="{{ app()->getLocale() === 'ar' ? 'مؤشرات خدمات PSFM' : 'PSFM service capabilities' }}">
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'المقر الرئيسي في جدة' : 'Jeddah Head Office' }}</span>
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'تغطية السوق السعودي' : 'Saudi Market Coverage' }}</span>
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'فرق تحت الإشراف' : 'Supervised Teams' }}</span>
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'صيانة المرافق' : 'Facility Maintenance' }}</span>
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'توريد القوى العاملة' : 'Manpower Supply' }}</span>
-                        <span><i class="fa-solid fa-circle-check"></i>{{ app()->getLocale() === 'ar' ? 'دعم سريع لعروض الأسعار' : 'Fast Quotation Support' }}</span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'المقر الرئيسي في جدة' : 'Jeddah Head Office' }}</strong></span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'تغطية السوق السعودي' : 'Saudi Market Coverage' }}</strong></span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'فرق تحت الإشراف' : 'Supervised Teams' }}</strong></span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'صيانة المرافق' : 'Facility Maintenance' }}</strong></span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'توريد القوى العاملة' : 'Manpower Supply' }}</strong></span>
+                        <span><i class="fa-solid fa-circle-check"></i><strong class="hero-visual-stat-label">{{ app()->getLocale() === 'ar' ? 'دعم سريع لعروض الأسعار' : 'Fast Quotation Support' }}</strong></span>
                     </div>
                 </div>
             </div>
@@ -1157,10 +1433,10 @@
                                 <a href="{{ $googleBusinessProfileUrl }}" target="_blank" rel="noopener noreferrer" data-psfm-event="profile_click" data-psfm-cta="trust_google_profile">
                                     Google Profile <i class="fas fa-arrow-up-right-from-square"></i>
                                 </a>
-                                <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="trust_request_proposal">
+                                <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" data-psfm-event="quote_click" data-psfm-cta="trust_request_proposal">
                                     Request Proposal <i class="far fa-arrow-right"></i>
                                 </a>
-                                <a href="https://wa.me/966510502530" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="trust_whatsapp">
+                                <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="trust_whatsapp">
                                     WhatsApp <i class="fab fa-whatsapp"></i>
                                 </a>
                             </div>
@@ -1200,9 +1476,9 @@
                     @endforeach
                 </div>
                 <div class="jeddah-authority-links">
-                    <a href="{{ route('frontend_Locations_Single', 'facility-management-company-jeddah') }}">{{ app()->getLocale() === 'ar' ? 'إدارة مرافق في جدة' : 'Facility Management in Jeddah' }}</a>
-                    <a href="{{ route('frontend_Locations_Single', 'manpower-supply-company-jeddah') }}">{{ app()->getLocale() === 'ar' ? 'توريد قوى عاملة في جدة' : 'Manpower Supply in Jeddah' }}</a>
-                    <a href="{{ route('frontend_Locations_Single', 'cleaning-services-jeddah') }}">{{ app()->getLocale() === 'ar' ? 'خدمات تنظيف في جدة' : 'Cleaning Services in Jeddah' }}</a>
+                    <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah')) }}">{{ app()->getLocale() === 'ar' ? 'إدارة مرافق في جدة' : 'Facility Management in Jeddah' }}</a>
+                    <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'manpower-supply-company-jeddah')) }}">{{ app()->getLocale() === 'ar' ? 'توريد قوى عاملة في جدة' : 'Manpower Supply in Jeddah' }}</a>
+                    <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'cleaning-services-jeddah')) }}">{{ app()->getLocale() === 'ar' ? 'خدمات تنظيف في جدة' : 'Cleaning Services in Jeddah' }}</a>
                     <a href="https://www.psfmbd.com/" target="_blank" rel="noopener noreferrer">{{ app()->getLocale() === 'ar' ? 'دعم استقدام العمالة من بنغلاديش' : 'Bangladesh manpower recruitment support' }}</a>
                 </div>
             </div>
@@ -1245,13 +1521,13 @@
                     @endforeach
                 </div>
                 <div class="procurement-actions">
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="procurement_request_quote">
+                    <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="procurement_request_quote">
                         {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                     </a>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="procurement_whatsapp">
                         {{ __('site.buttons.whatsapp_now') }} <i class="fab fa-whatsapp"></i>
                     </a>
-                    <a href="{{ route('frontend_Service_Index') }}" class="procurement-text-link">
+                    <a href="{{ $localizedUrl(route('frontend_Service_Index')) }}" class="procurement-text-link">
                         {{ app()->getLocale() === 'ar' ? 'استعرض الخدمات' : 'Review service options' }} <i class="far fa-arrow-right"></i>
                     </a>
                 </div>
@@ -1270,7 +1546,7 @@
             @if (($serviceCategories ?? collect())->isNotEmpty())
                 <div class="service-category-grid">
                     @foreach ($serviceCategories->take(4) as $category)
-                        <a href="{{ url($category['url']) }}" class="service-category-card">
+                        <a href="{{ $localizedUrl(url($category['url'])) }}" class="service-category-card">
                             <span class="service-category-icon"><i class="fa-solid {{ $category['icon'] ?? 'fa-building-circle-check' }}"></i></span>
                             <strong>{{ $category['title'] }}</strong>
                             <span>{{ $category['description'] }}</span>
@@ -1291,7 +1567,7 @@
                             @php
                                 $clusterUrl = config('psfm_seo.internal_link_canonicals.' . $cluster['url'], $cluster['url']);
                             @endphp
-                            <a href="{{ url($clusterUrl) }}" class="service-cluster-card">
+                            <a href="{{ $localizedUrl(url($clusterUrl)) }}" class="service-cluster-card">
                                 <span class="service-cluster-sector">{{ $cluster['sector'] }}</span>
                                 <h4>{{ $cluster['title'] }}</h4>
                                 <p>{{ $cluster['description'] }}</p>
@@ -1309,8 +1585,8 @@
                 @foreach ($featuredServiceCards->take(4) as $pillar)
                     @php
                         $targetUrl = $pillar['service']
-                            ? route('frontend_Service_Single', $pillar['service']->slug)
-                            : route('frontend_Contact_Index');
+                            ? $localizedUrl(route('frontend_Service_Single', $pillar['service']->slug))
+                            : $localizedUrl(route('frontend_Contact_Index'));
                         $benefitCopy = [
                             'facilities-management' => [
                                 'en' => 'Integrated FM coordination for offices, hospitality, industrial, and project sites.',
@@ -1370,7 +1646,7 @@
                         </div>
                         <div class="pillar-actions">
                             <a href="{{ $targetUrl }}" data-psfm-event="service_card_cta_click" data-psfm-cta="home_pillar_learn_{{ $pillarSlug }}" data-psfm-service="{{ $pillarSlug }}" aria-label="{{ __('site.buttons.learn_more') }} - {{ $pillar['title'] }}">{{ __('site.buttons.learn_more') }}: {{ $pillar['title'] }}</a>
-                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="home_pillar_quote_{{ $pillarSlug }}" data-psfm-service="{{ $pillarSlug }}" aria-label="{{ __('site.buttons.request_quote') }} - {{ $pillar['title'] }}">{{ __('site.buttons.request_quote') }}</a>
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" data-psfm-event="quote_click" data-psfm-cta="home_pillar_quote_{{ $pillarSlug }}" data-psfm-service="{{ $pillarSlug }}" aria-label="{{ __('site.buttons.request_quote') }} - {{ $pillar['title'] }}">{{ __('site.buttons.request_quote') }}</a>
                         </div>
                     </article>
                 @endforeach
@@ -1394,7 +1670,7 @@
                     </div>
                     <div class="priority-service-city-list">
                         @foreach ($priorityServiceCities as $city)
-                            <a href="{{ route('frontend_Locations_Single', $city['slug']) }}">
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', $city['slug'])) }}">
                                 <strong>{{ $city['label'] }}</strong>
                                 <span>{{ $city['note'] }}</span>
                             </a>
@@ -1414,7 +1690,7 @@
                             </div>
                             <div class="city-region-links">
                                 @foreach ($group['locations'] as $location)
-                                    <a href="{{ route('frontend_Locations_Single', $location['slug']) }}">
+                                    <a href="{{ $localizedUrl(route('frontend_Locations_Single', $location['slug'])) }}">
                                         {{ $location['title'] }} <i class="far fa-arrow-right"></i>
                                     </a>
                                 @endforeach
@@ -1431,7 +1707,7 @@
                         </div>
                         <div class="city-priority-links">
                             @foreach ($localSeoPages as $localSlug => $landingPage)
-                                <a href="{{ route('frontend_Locations_Single', $localSlug) }}">
+                                <a href="{{ $localizedUrl(route('frontend_Locations_Single', $localSlug)) }}">
                                     <i class="fas fa-link"></i>{{ $landingPage['headline'] }}
                                 </a>
                             @endforeach
@@ -1488,6 +1764,10 @@
                                 <span class="d-block">{{ $contact['phone_display'] }}</span>
                             </a>
                         </span>
+                    </div>
+                    <div class="operational-snapshot-link psfm-contact-support-standalone" role="note">
+                        <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                        <span>{{ __('site.contact.support_line') }}</span>
                     </div>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_operational_snapshot_whatsapp">
                         <i class="fab fa-whatsapp"></i>
@@ -1587,7 +1867,7 @@
                 @endif
 
                 <div class="mid-cta-actions">
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_mid_cta_quote">
+                    <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_mid_cta_quote">
                         {{ app()->getLocale() === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote' }} <i class="far fa-arrow-right"></i>
                     </a>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_mid_cta_whatsapp">
@@ -1682,7 +1962,7 @@
                                     : 'Review service confidence signals for facility management, responsiveness, supervision, and operating standards across Saudi Arabia.' }}
                             </p>
                         </div>
-                        <a href="{{ route('frontend_Contact_Index') }}" class="review-head-cta" data-psfm-event="quote_click" data-psfm-cta="review_request_quote">
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="review-head-cta" data-psfm-event="quote_click" data-psfm-cta="review_request_quote">
                             {{ app()->getLocale() === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote' }} <i class="far fa-arrow-right"></i>
                         </a>
                     </div>
@@ -1761,9 +2041,9 @@
                             <span><i class="fa-solid fa-location-dot"></i> {{ app()->getLocale() === 'ar' ? 'تغطية مدن السعودية' : 'KSA city coverage' }}</span>
                         </div>
                         <div class="review-confidence-actions">
-                            <a href="https://wa.me/966510502530" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_review_confidence_whatsapp">{{ app()->getLocale() === 'ar' ? 'واتساب PSFM' : 'WhatsApp PSFM' }} <i class="fab fa-whatsapp"></i></a>
+                            <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="home_review_confidence_whatsapp">{{ app()->getLocale() === 'ar' ? 'واتساب PSFM' : 'WhatsApp PSFM' }} <i class="fab fa-whatsapp"></i></a>
                             <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_review_confidence_call">{{ app()->getLocale() === 'ar' ? 'اتصل الآن' : 'Call Now' }} <i class="fas fa-phone-alt"></i></a>
-                            <a href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="home_review_confidence_quote">{{ app()->getLocale() === 'ar' ? 'طلب عرض' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" data-psfm-event="quote_click" data-psfm-cta="home_review_confidence_quote">{{ app()->getLocale() === 'ar' ? 'طلب عرض' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
                         </div>
                     </div>
                 </div>
@@ -1807,6 +2087,7 @@
                         <span class="psfm-phone-support-stack">
                             <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="home_client_trust_contact_call">{{ $contact['phone_display'] }}</a>
                         </span>
+                        <span class="psfm-contact-support-standalone" role="note"><i class="fa-solid fa-headset" aria-hidden="true"></i>{{ __('site.contact.support_line') }}</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'واتساب الأعمال - ' : 'Business WhatsApp - ' }}{{ $contact['whatsapp_display'] }}</span>
                         <span>{{ app()->getLocale() === 'ar' ? 'البريد الإلكتروني: ' : 'Email Address: ' }}{{ $contact['email'] ?? config('psfm.contact.email', 'info@premium-sa.com') }}</span>
                         @if (!empty($contact['secondary_email']))
@@ -1823,7 +2104,7 @@
                         <i class="fas fa-phone-alt"></i>
                     </a>
                     <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_client_trust_whatsapp">{{ app()->getLocale() === 'ar' ? 'واتساب ' : 'WhatsApp ' }}{{ $contact['whatsapp_display'] }} <i class="fab fa-whatsapp"></i></a>
-                    <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_client_trust_quote">{{ app()->getLocale() === 'ar' ? 'اطلب عرضاً' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
+                    <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_client_trust_quote">{{ app()->getLocale() === 'ar' ? 'اطلب عرضاً' : 'Get a Proposal' }} <i class="far fa-arrow-right"></i></a>
                 </div>
             </div>
         </div>
@@ -1911,7 +2192,7 @@
                                 ?: \Illuminate\Support\Str::limit(strip_tags(\App\Support\PublicBlogContent::stripAdminReviewMarkers($blog->localized('description')) ?? ''), 130);
                         @endphp
                         <article class="homepage-insight-card">
-                            <a class="homepage-insight-media" href="{{ route('frontend_Blog_Single', $blog->slug) }}" aria-label="{{ app()->getLocale() === 'ar' ? 'قراءة المقال: ' : 'Read article: ' }}{{ $blogTitle }}">
+                            <a class="homepage-insight-media" href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}" aria-label="{{ app()->getLocale() === 'ar' ? 'قراءة المقال: ' : 'Read article: ' }}{{ $blogTitle }}">
                                 @include('frontend.component.optimized-image', [
                                     'directory' => 'blog',
                                     'filename' => $blog->image,
@@ -1926,9 +2207,9 @@
                             </a>
                             <div class="homepage-insight-body">
                                 <span>{{ $homeLabels['blog_card_label'] ?? 'PSFM Insight' }}</span>
-                                <h3><a href="{{ route('frontend_Blog_Single', $blog->slug) }}">{{ $blogTitle }}</a></h3>
+                                <h3><a href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}">{{ $blogTitle }}</a></h3>
                                 <p>{{ $blogSummary }}</p>
-                                <a class="homepage-text-link" href="{{ route('frontend_Blog_Single', $blog->slug) }}">
+                                <a class="homepage-text-link" href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}">
                                     {{ app()->getLocale() === 'ar' ? 'اقرأ المقال' : 'Read the Article' }}
                                     <i class="far fa-arrow-right"></i>
                                 </a>
@@ -1972,7 +2253,7 @@
                     </div>
                     <div class="col-lg-5">
                         <div class="hero-actions">
-                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_final_cta_quote">
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn psfm-cta-pill" data-psfm-event="quote_click" data-psfm-cta="home_final_cta_quote">
                                 {{ app()->getLocale() === 'ar' ? 'اطلب عرض سعر' : 'Request a Quote' }} <i class="far fa-arrow-right"></i>
                             </a>
                             <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn psfm-cta-pill" data-psfm-event="whatsapp_click" data-psfm-cta="home_final_cta_whatsapp">

@@ -9,6 +9,7 @@
 @php
     $locale = app()->getLocale();
     $contact = config('psfm.contact', []);
+    $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
     $sections = $vendorSections ?? collect();
 
     $sectionPayload = function (string $key, string $fallbackTitle, string $fallbackBody = '', array $fallbackItems = []) use ($sections, $locale) {
@@ -788,7 +789,7 @@
                 <div class="container">
                     <h2 class="breadcrumb-title">{{ __('site.vendor_registration.breadcrumb_title') }}</h2>
                     <ul class="breadcrumb-menu">
-                        <li><a href="{{ url('/') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                        <li><a href="{{ $localizedUrl(url('/')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                         <li class="active">{{ __('site.vendor_registration.breadcrumb_title') }}</li>
                     </ul>
                     <p class="psfm-breadcrumb-summary">{{ __('site.vendor_registration.meta_description') }}</p>
@@ -975,6 +976,10 @@
                                     <a href="tel:{{ config('psfm.contact.phone_href', '+966126969308') }}" data-psfm-event="call_click" data-psfm-cta="vendor_info_panel_call">{{ config('psfm.contact.phone_display', '+966 12 696 9308') }}</a>
                                 </span>
                             </li>
+                            <li class="psfm-contact-support-standalone">
+                                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                <span>{{ __('site.contact.support_line') }}</span>
+                            </li>
                             <li>
                                 <i class="fab fa-whatsapp"></i>
                                 <span><a href="https://wa.me/{{ config('psfm.contact.whatsapp_href', '966510502530') }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="vendor_info_panel_whatsapp">{{ config('psfm.contact.whatsapp_display', '+966 51 050 2530') }}</a></span>
@@ -989,7 +994,7 @@
 
                         <form action="{{ route('frontend_Vendor_Registration_Store') }}" method="POST" enctype="multipart/form-data" data-psfm-event="vendor_registration_submit" data-psfm-cta="vendor_registration_form" novalidate>
                             @csrf
-                            <input type="hidden" name="source_page" value="{{ route('frontend_Vendor_Registration_Create') }}">
+                            <input type="hidden" name="source_page" value="{{ request()->fullUrl() }}">
                             <input type="text" name="_psfm_vendor_website" value="" tabindex="-1" autocomplete="off" style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;clip-path:inset(50%);" aria-hidden="true">
 
                             <div class="vendor-form-group-title">{{ __('site.vendor_registration.company_details') }}</div>
@@ -1135,9 +1140,9 @@
                             <div class="row g-3">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="company_profile_file">{{ __('site.vendor_registration.fields.company_profile_file') }}</label>
-                                        <input id="company_profile_file" class="form-control @error('company_profile_file') is-invalid @enderror" type="file" name="company_profile_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
-                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note') }}</span>
+                                        <label for="company_profile_file">{{ __('site.vendor_registration.fields.company_profile_file') }} *</label>
+                                        <input id="company_profile_file" class="form-control @error('company_profile_file') is-invalid @enderror" type="file" name="company_profile_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" required>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_required') }}</span>
                                         @error('company_profile_file')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -1145,10 +1150,40 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label for="cr_certificate_file">{{ __('site.vendor_registration.fields.cr_certificate_file') }}</label>
-                                        <input id="cr_certificate_file" class="form-control @error('cr_certificate_file') is-invalid @enderror" type="file" name="cr_certificate_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
-                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note') }}</span>
+                                        <label for="cr_certificate_file">{{ __('site.vendor_registration.fields.cr_certificate_file') }} *</label>
+                                        <input id="cr_certificate_file" class="form-control @error('cr_certificate_file') is-invalid @enderror" type="file" name="cr_certificate_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" required>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_required') }}</span>
                                         @error('cr_certificate_file')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="bank_account_file">{{ __('site.vendor_registration.fields.bank_account_file') }} *</label>
+                                        <input id="bank_account_file" class="form-control @error('bank_account_file') is-invalid @enderror" type="file" name="bank_account_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" required>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_required') }}</span>
+                                        @error('bank_account_file')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="saudization_certificate_file">{{ __('site.vendor_registration.fields.saudization_certificate_file') }} *</label>
+                                        <input id="saudization_certificate_file" class="form-control @error('saudization_certificate_file') is-invalid @enderror" type="file" name="saudization_certificate_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" required>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_required') }}</span>
+                                        @error('saudization_certificate_file')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="owner_id_file">{{ __('site.vendor_registration.fields.owner_id_file') }} *</label>
+                                        <input id="owner_id_file" class="form-control @error('owner_id_file') is-invalid @enderror" type="file" name="owner_id_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" required>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_required') }}</span>
+                                        @error('owner_id_file')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
@@ -1157,7 +1192,7 @@
                                     <div class="form-group">
                                         <label for="vat_certificate_file">{{ __('site.vendor_registration.fields.vat_certificate_file') }}</label>
                                         <input id="vat_certificate_file" class="form-control @error('vat_certificate_file') is-invalid @enderror" type="file" name="vat_certificate_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
-                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note') }}</span>
+                                        <span class="vendor-file-note">{{ __('site.vendor_registration.file_note_optional') }}</span>
                                         @error('vat_certificate_file')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -1201,7 +1236,7 @@
                     <p>{{ $ctaSection['body'] }}</p>
                     <div class="vendor-final-actions">
                         <a class="vendor-btn vendor-btn-primary" href="#vendor-registration-form" data-psfm-event="vendor_registration_cta_click" data-psfm-cta="vendor_final_start">{{ __('site.vendor_registration.start_cta') }}</a>
-                        <a class="vendor-btn vendor-btn-light" href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="vendor_final_contact">{{ __('site.vendor_registration.contact_psfm') }}</a>
+                        <a class="vendor-btn vendor-btn-light" href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" data-psfm-event="quote_click" data-psfm-cta="vendor_final_contact">{{ __('site.vendor_registration.contact_psfm') }}</a>
                         <a class="vendor-btn vendor-btn-light" href="mailto:{{ config('psfm.contact.email', 'info@premium-sa.com') }}" data-psfm-event="email_click" data-psfm-cta="vendor_final_email">{{ config('psfm.contact.email', 'info@premium-sa.com') }}</a>
                     </div>
                 </section>

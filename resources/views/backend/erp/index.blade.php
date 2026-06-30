@@ -2,7 +2,8 @@
 @section('content')
     @php
         $currentAdmin = \Illuminate\Support\Facades\Auth::guard('admin')->user();
-        $canManage = \App\Support\AdminPermissions::can($currentAdmin, $config['manage_permission']);
+        $isReadOnly = !empty($config['read_only']);
+        $canManage = !$isReadOnly && \App\Support\AdminPermissions::can($currentAdmin, $config['manage_permission']);
         $editing = isset($record);
         $columnLabel = fn (string $column): string => $config['fields'][$column]['label'] ?? \Illuminate\Support\Str::headline($column);
         $displayValue = function (string $column, mixed $value) use ($config): string {
@@ -76,8 +77,8 @@
             <div class="col-xl-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white">
-                        <h2 class="h5 mb-1">{{ $editing ? 'Update ' . $config['singular'] : 'Add ' . $config['singular'] }}</h2>
-                        <small class="text-muted">Additive ERP records only. Existing website records are not modified.</small>
+                        <h2 class="h5 mb-1">{{ $isReadOnly ? 'Review ' . $config['singular'] : ($editing ? 'Update ' . $config['singular'] : 'Add ' . $config['singular']) }}</h2>
+                        <small class="text-muted">{{ $isReadOnly ? 'Read-only ERP visibility. Existing website records are not modified here.' : 'Additive ERP records only. Existing website records are not modified.' }}</small>
                     </div>
                     <div class="card-body">
                         @if ($canManage)
@@ -102,15 +103,26 @@
                                                     class="form-control @error($field) is-invalid @enderror"
                                                     id="{{ $field }}"
                                                     name="{{ $field }}"
+                                                    @if ($field === 'employee_code' && !empty($employeeLookup)) list="erpEmployeeIdOptions" data-erp-employee-code="1" @endif
                                                     value="{{ old($field, $editing ? optional($record->{$field})->format('Y-m-d') ?? $record->{$field} : null) }}"
                                                     @if (!empty($meta['required'])) required @endif>
                                             @endif
                                             @error($field)
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
+                                            @if ($field === 'employee_code' && !empty($employeeLookup))
+                                                <small class="text-muted">Select or enter an Employee ID to auto-fill approved employee details.</small>
+                                            @endif
                                         </div>
                                     @endforeach
                                 </div>
+                                @if (!empty($employeeLookup))
+                                    <datalist id="erpEmployeeIdOptions">
+                                        @foreach ($employeeLookup as $employeeCode => $employee)
+                                            <option value="{{ $employeeCode }}">{{ $employee['employee_name'] ?? $employeeCode }}</option>
+                                        @endforeach
+                                    </datalist>
+                                @endif
                                 <div class="d-flex flex-wrap gap-2 mt-3">
                                     <button type="submit" class="btn btn-primary">
                                         <i class="fa-solid fa-floppy-disk me-2"></i>{{ $editing ? 'Update Record' : 'Save Record' }}
@@ -120,6 +132,13 @@
                                     @endif
                                 </div>
                             </form>
+                        @elseif ($isReadOnly)
+                            <div class="alert alert-light border mb-3">{{ $config['read_only_note'] ?? 'This ERP module is read-only.' }}</div>
+                            @if (\Illuminate\Support\Facades\Route::has('backend_Project_Index') && \App\Support\AdminPermissions::can($currentAdmin, 'projects.view'))
+                                <a href="{{ route('backend_Project_Index') }}" class="btn btn-outline-primary">
+                                    <i class="fa-solid fa-diagram-project me-2"></i>Open Projects Admin
+                                </a>
+                            @endif
                         @else
                             <div class="alert alert-light border mb-0">Your role can view this module. Management changes require elevated ERP permission.</div>
                         @endif
@@ -312,4 +331,45 @@
             </div>
         </div>
     </section>
+    @if (!empty($employeeLookup))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const employeeLookup = @json($employeeLookup);
+                const employeeCode = document.querySelector('[data-erp-employee-code="1"]');
+
+                if (!employeeCode) {
+                    return;
+                }
+
+                const fillField = function (name, value) {
+                    const field = document.getElementById(name);
+
+                    if (!field || value === null || value === undefined || value === '') {
+                        return;
+                    }
+
+                    if (!field.value || field.dataset.erpAutoFilled === '1') {
+                        field.value = value;
+                        field.dataset.erpAutoFilled = '1';
+                    }
+                };
+
+                const applyEmployee = function () {
+                    const employee = employeeLookup[employeeCode.value.trim()];
+
+                    if (!employee) {
+                        return;
+                    }
+
+                    fillField('employee_name', employee.employee_name);
+                    fillField('department', employee.department);
+                    fillField('location', employee.location);
+                    fillField('basic_salary', employee.basic_salary);
+                };
+
+                employeeCode.addEventListener('change', applyEmployee);
+                employeeCode.addEventListener('blur', applyEmployee);
+            });
+        </script>
+    @endif
 @endsection

@@ -80,6 +80,7 @@ class AdminBlogsController extends Controller
             : 0;
         $blogContentIntelligence = $this->blogContentIntelligence($blog, $active_blogs, $pending_blogs, $draft_blogs, $scheduled_blogs);
         $blogContentOptions = $this->blogContentOptions($pending_blogs, $draft_blogs);
+        $draftMediaReadiness = $this->draftMediaReadiness();
 
         return view('backend.blogs.index', compact(
             'blogs',
@@ -89,7 +90,8 @@ class AdminBlogsController extends Controller
             'draft_blogs',
             'scheduled_blogs',
             'blogContentIntelligence',
-            'blogContentOptions'
+            'blogContentOptions',
+            'draftMediaReadiness'
         ));
     }
 
@@ -113,6 +115,10 @@ class AdminBlogsController extends Controller
             // 'categories' => ['required', 'min:1', 'max:255'],
 
         ]);
+
+        if ($request->input('blog_submit_action') === 'schedule_publish' && ! $request->filled('scheduled_publish_at')) {
+            return redirect()->back()->withInput()->with('error_message', 'Select a scheduled publish date before using Schedule Publish.');
+        }
 
         // if ($image = $request->file('image')) {
         //     $imgPath = 'media/blog/';
@@ -151,6 +157,24 @@ class AdminBlogsController extends Controller
         }
 
         $status = $this->resolvedStatus($request);
+
+        if (in_array($request->input('blog_submit_action'), ['publish_now', 'schedule_publish'], true) || $status === 1) {
+            $publishPreview = new Blog([
+                'image' => $databadgeImagePath,
+                'title' => $request->title,
+                'categories' => $request->categories,
+                'focus_keyword' => $request->focus_keyword,
+                'secondary_keywords' => $request->secondary_keywords,
+                'image_alt' => $request->image_alt,
+            ]);
+            $publishIssues = $this->blogMediaPublishIssues($publishPreview, $databadgeImagePath, $request->input('image_alt'));
+
+            if (!empty($publishIssues)) {
+                File::delete(base_path('media/blog/' . $databadgeImagePath));
+
+                return redirect()->back()->withInput()->with('error_message', 'Blog cannot be published or scheduled until media readiness is complete: ' . implode(', ', $publishIssues) . '.');
+            }
+        }
 
         $blog = Blog::create(array_merge([
             'image' => $databadgeImagePath ?? null,
@@ -217,6 +241,10 @@ class AdminBlogsController extends Controller
                 // 'status' => ['required', 'min:1', 'max:255'],
             ]);
 
+            if ($request->input('blog_submit_action') === 'schedule_publish' && ! $request->filled('scheduled_publish_at')) {
+                return redirect()->back()->withInput()->with('error_message', 'Select a scheduled publish date before using Schedule Publish.');
+            }
+
             $imageName = $blog->image;
 
             if ($image = $request->file('image')) {
@@ -228,6 +256,14 @@ class AdminBlogsController extends Controller
             }
 
             $status = $this->resolvedStatus($request, $blog);
+
+            if (in_array($request->input('blog_submit_action'), ['publish_now', 'schedule_publish'], true) || $status === 1) {
+                $publishIssues = $this->blogMediaPublishIssues($blog, $imageName, $request->input('image_alt'));
+
+                if (!empty($publishIssues)) {
+                    return redirect()->back()->with('error_message', 'Blog cannot be published or scheduled until media readiness is complete: ' . implode(', ', $publishIssues) . '.');
+                }
+            }
 
             $dataToUpdate = array_merge([
                 'image' => $imageName,
@@ -273,11 +309,37 @@ class AdminBlogsController extends Controller
         }
     }
 
+    public function backend_Blogs_Publish_Now(Request $request, Blog $blog)
+    {
+        $issues = $this->publishReadinessIssues($blog);
+
+        if (!empty($issues)) {
+            return redirect()->back()->with('error_message', 'Blog cannot be published now until readiness is complete: ' . implode(', ', $issues) . '.');
+        }
+
+        $blog->update($this->publishedBlogData('published_now'));
+
+        return redirect()->back()->with('success_message', 'Blog published successfully. Schedule date cleared and public SEO indexing enabled.');
+    }
+
     public function backend_Blogs_Status(Request $request, $id)
     {
         $status = $request->input('status');
         # Perform validation to ensure $status is a valid value (e.g., 1, 2, or 3)
         $blog = Blog::findOrFail($id);
+
+        if ((int) $status === 1) {
+            $publishIssues = $this->publishReadinessIssues($blog);
+
+            if (!empty($publishIssues)) {
+                return redirect()->back()->with('error_message', 'Blog cannot be activated until media readiness is complete: ' . implode(', ', $publishIssues) . '.');
+            }
+
+            $blog->update($this->publishedBlogData('published_from_status_menu'));
+
+            return redirect()->back()->with('success_message', 'Blog published successfully. Schedule date cleared and public SEO indexing enabled.');
+        }
+
         $metaRobots = ((int) $status === 1) ? ($blog->meta_robots ?: 'index,follow') : 'noindex,follow';
 
         $data = [
@@ -344,9 +406,20 @@ class AdminBlogsController extends Controller
     private function scheduleFields(Request $request): array
     {
         $scheduledAt = $request->input('scheduled_publish_at');
+        $scheduleStatus = $scheduledAt ? 'draft_scheduled_for_review' : null;
+
+        if ($request->input('blog_submit_action') === 'publish_now') {
+            $scheduledAt = null;
+            $scheduleStatus = 'published_now';
+        }
+
+        if ($request->input('blog_submit_action') === 'schedule_publish') {
+            $scheduleStatus = 'scheduled_for_publish';
+        }
+
         $fields = [
             'scheduled_publish_at' => $scheduledAt ?: null,
-            'schedule_status' => $scheduledAt ? 'draft_scheduled_for_review' : null,
+            'schedule_status' => $scheduleStatus,
             'schedule_note' => $request->input('schedule_note'),
         ];
 
@@ -358,6 +431,18 @@ class AdminBlogsController extends Controller
     private function resolvedStatus(Request $request, ?Blog $blog = null): int
     {
         $status = (int) $request->input('status', $blog?->status ?? 0);
+
+        if ($request->input('blog_submit_action') === 'publish_now') {
+            return 1;
+        }
+
+        if ($request->input('blog_submit_action') === 'review') {
+            return 2;
+        }
+
+        if ($request->input('blog_submit_action') === 'schedule_publish' && $request->filled('scheduled_publish_at')) {
+            return 2;
+        }
 
         if ($request->filled('scheduled_publish_at') && $status === 1) {
             return 2;
@@ -377,6 +462,288 @@ class AdminBlogsController extends Controller
         }
 
         return $blog?->meta_robots ?: 'index,follow';
+    }
+
+    private function publishReadinessIssues(Blog $blog): array
+    {
+        return $this->blogMediaPublishIssues($blog);
+    }
+
+    private function publishedBlogData(string $scheduleStatus): array
+    {
+        $data = [
+            'status' => 1,
+        ];
+
+        if (Schema::hasColumn('blogs', 'meta_robots')) {
+            $data['meta_robots'] = 'index,follow';
+        }
+
+        if (Schema::hasColumn('blogs', 'scheduled_publish_at')) {
+            $data['scheduled_publish_at'] = null;
+        }
+
+        if (Schema::hasColumn('blogs', 'schedule_status')) {
+            $data['schedule_status'] = $scheduleStatus;
+        }
+
+        return $data;
+    }
+
+    private function draftMediaReadiness(): array
+    {
+        $select = collect(['id', 'title', 'slug', 'image', 'categories', 'focus_keyword', 'secondary_keywords', 'image_alt'])
+            ->filter(fn (string $column) => Schema::hasColumn('blogs', $column))
+            ->values()
+            ->all();
+
+        $drafts = Blog::where('status', 0)->latest('id')->get($select);
+        $imageCounts = $drafts
+            ->map(fn (Blog $blog) => basename(trim((string) ($blog->image ?? ''))))
+            ->filter()
+            ->countBy();
+
+        $summary = [
+            'total' => $drafts->count(),
+            'ready' => 0,
+            'missing_image' => 0,
+            'missing_file' => 0,
+            'generic_image' => 0,
+            'duplicate_image' => 0,
+            'missing_alt' => 0,
+            'low_relevance' => 0,
+        ];
+        $issues = [];
+
+        foreach ($drafts as $draft) {
+            $filename = basename(trim((string) ($draft->image ?? '')));
+            $flags = $this->blogMediaPublishIssues($draft);
+
+            if (in_array('Missing image', $flags, true)) {
+                $summary['missing_image']++;
+            }
+
+            if (in_array('Generic placeholder image', $flags, true)) {
+                $summary['generic_image']++;
+            }
+
+            if (in_array('Image file not found', $flags, true)) {
+                $summary['missing_file']++;
+            }
+
+            if ($filename !== '' && ($imageCounts[$filename] ?? 0) > 1 && ! in_array('Duplicate blog image already used', $flags, true)) {
+                $flags[] = 'Duplicate blog image already used';
+            }
+
+            if (in_array('Duplicate blog image already used', $flags, true)) {
+                $summary['duplicate_image']++;
+            }
+
+            if (in_array('Missing image alt text', $flags, true)) {
+                $summary['missing_alt']++;
+            }
+
+            if (in_array('Review topic-image relevance', $flags, true)) {
+                $summary['low_relevance']++;
+            }
+
+            if (empty($flags)) {
+                $summary['ready']++;
+                continue;
+            }
+
+            if (count($issues) < 8) {
+                $issues[] = [
+                    'title' => $draft->title ?: 'Untitled draft',
+                    'image' => $filename ?: 'No image',
+                    'flags' => $flags,
+                    'suggested_image' => $this->suggestedBlogImage($draft),
+                    'edit_url' => route('backend_Blogs_Edit', $draft->id),
+                ];
+            }
+        }
+
+        $issueTotal = array_sum(collect($summary)->except(['total', 'ready'])->all());
+
+        return [
+            'summary' => $summary,
+            'issues' => $issues,
+            'issue_total' => $issueTotal,
+            'tone' => $issueTotal > 0 ? 'warning text-dark' : 'success',
+            'status' => $issueTotal > 0 ? 'Needs media review' : ($summary['total'] > 0 ? 'Ready for review' : 'No local drafts'),
+        ];
+    }
+
+    private function blogMediaPublishIssues(Blog $blog, ?string $imageName = null, ?string $imageAlt = null): array
+    {
+        $filename = basename(trim((string) ($imageName ?? $blog->image ?? '')));
+        $flags = [];
+
+        if ($filename === '') {
+            $flags[] = 'Missing image';
+        } elseif (in_array(Str::lower($filename), ['default.png', 'banner.png', 'logo.png'], true)) {
+            $flags[] = 'Generic placeholder image';
+        }
+
+        if ($filename !== '' && ! File::exists(base_path('media/blog/' . $filename))) {
+            $flags[] = 'Image file not found';
+        }
+
+        if ($filename !== '' && $this->blogImageAlreadyAssigned($blog, $filename)) {
+            $flags[] = 'Duplicate blog image already used';
+        }
+
+        $effectiveAlt = $imageAlt ?? ($blog->image_alt ?? null);
+
+        if (Schema::hasColumn('blogs', 'image_alt') && blank($effectiveAlt)) {
+            $flags[] = 'Missing image alt text';
+        }
+
+        if ($filename !== '' && ! $this->blogImageLooksRelevant($blog, $filename)) {
+            $flags[] = 'Review topic-image relevance';
+        }
+
+        return $flags;
+    }
+
+    private function blogImageAlreadyAssigned(Blog $blog, string $filename): bool
+    {
+        if (! Schema::hasColumn('blogs', 'image')) {
+            return false;
+        }
+
+        $normalized = Str::lower(basename(str_replace('\\', '/', trim($filename))));
+
+        if ($normalized === '') {
+            return false;
+        }
+
+        return Blog::query()
+            ->when($blog->exists, fn ($query) => $query->whereKeyNot($blog->getKey()))
+            ->whereNotNull('image')
+            ->pluck('image')
+            ->map(fn ($image) => Str::lower(basename(str_replace('\\', '/', trim((string) $image)))))
+            ->contains($normalized);
+    }
+
+    private function suggestedBlogImage(Blog $blog): string
+    {
+        $topic = Str::lower(implode(' ', array_filter([
+            $blog->title ?? null,
+            $blog->slug ?? null,
+            $blog->categories ?? null,
+            $blog->focus_keyword ?? null,
+            $blog->secondary_keywords ?? null,
+        ])));
+
+        $suggestions = [
+            ['terms' => ['cleaning', 'housekeeping', 'janitorial', 'washroom'], 'images' => [
+                'psfm-cleaning-commercial-site.webp',
+                'psfm-commercial-office-cleaning.webp',
+                'psfm-office-desk-cleaning-saudi-businesses-202606.webp',
+                'psfm-office-glass-cleaning-saudi-arabia-202606.webp',
+            ]],
+            ['terms' => ['manpower', 'staffing', 'labour', 'worker', 'recruitment'], 'images' => [
+                'psfm-manpower-supply-warehouse-team.webp',
+                'psfm-manpower-site-support-saudi-arabia-202606.webp',
+                'professional-manpower-supply-services-in-ksa-premium-sa.com.webp',
+            ]],
+            ['terms' => ['hvac', 'ac maintenance', 'air conditioning'], 'images' => [
+                'psfm-worker-blog-jeddah-summer-hvac-20260505.webp',
+                'technical-maintenance-services-in-saudi-arabia-premium-sa.com.webp',
+                'best-maintenance-operation-services-in-saudi-arabia-premium-sa.com.webp',
+            ]],
+            ['terms' => ['maintenance', 'mep', 'electrical', 'plumbing'], 'images' => [
+                'psfm-mep-electrical-team-preparation.webp',
+                'psfm-maintenance-mep-active-retail-sites.webp',
+                'electrical-technician-services-in-saudi-arabia-premium-sa.com.webp',
+            ]],
+            ['terms' => ['civil', 'construction', 'project'], 'images' => [
+                'psfm-civil-works-parking-support.webp',
+                'psfm-civil-repair-fit-out-commercial-premises.webp',
+                'psfm-project-site-logistics-control.webp',
+            ]],
+            ['terms' => ['warehouse', 'logistics'], 'images' => [
+                'psfm-warehouse-logistics-support.webp',
+                'psfm-industrial-container-logistics.webp',
+                'warehouse-manpower-saudi-arabia-premium-sa.com.webp',
+            ]],
+            ['terms' => ['retail', 'mall', 'showroom'], 'images' => [
+                'psfm-retail-mall-facility-management-riyadh-jeddah.webp',
+                'psfm-retail-cleaning-support.webp',
+                'psfm-retail-showroom-cleaning-saudi-arabia.webp',
+            ]],
+            ['terms' => ['hospitality', 'pantry', 'barista'], 'images' => [
+                'psfm-hospitality-front-desk-cleaning.webp',
+                'psfm-showroom-hospitality-lounge-housekeeping.webp',
+                'psfm-restaurant-facility-support.webp',
+            ]],
+            ['terms' => ['facility', 'facilities', 'fm'], 'images' => [
+                'psfm-facility-management-team-saudi-arabia-202606.webp',
+                'psfm-facility-management-technical-team.webp',
+                'best-facility-management-company-saudi-arabia-premium-sa.com.webp',
+            ]],
+        ];
+
+        foreach ($suggestions as $suggestion) {
+            $matches = collect($suggestion['terms'])->contains(fn (string $term) => Str::contains($topic, $term));
+
+            if ($matches) {
+                return $this->firstUnusedSuggestedBlogImage($blog, $suggestion['images']);
+            }
+        }
+
+        return $this->firstUnusedSuggestedBlogImage($blog, [
+            'psfm-facility-management-team-saudi-arabia-202606.webp',
+            'psfm-facility-management-technical-team.webp',
+            'best-facility-management-company-saudi-arabia-premium-sa.com.webp',
+        ]);
+    }
+
+    private function firstUnusedSuggestedBlogImage(Blog $blog, array $filenames): string
+    {
+        $existing = collect($filenames)
+            ->map(fn ($filename) => basename(str_replace('\\', '/', trim((string) $filename))))
+            ->filter(fn (string $filename) => $filename !== '' && File::exists(base_path('media/blog/' . $filename)))
+            ->unique()
+            ->values();
+
+        return (string) ($existing->first(fn (string $filename) => ! $this->blogImageAlreadyAssigned($blog, $filename)) ?? '');
+    }
+
+    private function blogImageLooksRelevant(Blog $blog, string $filename): bool
+    {
+        $topic = Str::lower(implode(' ', array_filter([
+            $blog->title ?? null,
+            $blog->categories ?? null,
+            $blog->focus_keyword ?? null,
+            $blog->secondary_keywords ?? null,
+        ])));
+        $image = Str::lower(str_replace(['-', '_', '.webp', '.jpg', '.jpeg', '.png'], ' ', $filename));
+
+        $topicGroups = [
+            ['topic' => ['cleaning', 'housekeeping', 'janitorial', 'washroom'], 'image' => ['cleaning', 'housekeeping', 'janitorial', 'washroom', 'mopping', 'desk']],
+            ['topic' => ['manpower', 'staffing', 'labour', 'worker', 'recruitment'], 'image' => ['manpower', 'staffing', 'labour', 'worker', 'recruitment', 'team']],
+            ['topic' => ['hvac', 'ac maintenance', 'air conditioning'], 'image' => ['hvac', 'ac', 'mep', 'mechanical', 'maintenance']],
+            ['topic' => ['maintenance', 'mep', 'electrical', 'plumbing'], 'image' => ['maintenance', 'mep', 'electrical', 'plumbing', 'technician']],
+            ['topic' => ['facility', 'facilities', 'fm'], 'image' => ['facility', 'facilities', 'fm', 'site', 'operations']],
+            ['topic' => ['civil', 'construction', 'project'], 'image' => ['civil', 'construction', 'project', 'site']],
+            ['topic' => ['warehouse', 'logistics'], 'image' => ['warehouse', 'logistics']],
+            ['topic' => ['retail', 'mall', 'showroom'], 'image' => ['retail', 'mall', 'showroom']],
+            ['topic' => ['hospitality', 'pantry', 'barista'], 'image' => ['hospitality', 'pantry', 'barista', 'restaurant']],
+        ];
+
+        foreach ($topicGroups as $group) {
+            $topicMatches = collect($group['topic'])->contains(fn (string $term) => Str::contains($topic, $term));
+
+            if (! $topicMatches) {
+                continue;
+            }
+
+            return collect($group['image'])->contains(fn (string $term) => Str::contains($image, $term));
+        }
+
+        return true;
     }
 
     private function blogContentIntelligence(int $total, int $active, int $pending, int $draft, int $scheduled): array

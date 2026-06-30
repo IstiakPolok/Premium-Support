@@ -13,7 +13,9 @@
     const messages = root.querySelector('.psfm-ai-messages');
     const inputForm = root.querySelector('.psfm-ai-input-row');
     const input = inputForm.querySelector('textarea[name="message"]');
+    const sendButton = inputForm.querySelector('button[type="submit"]');
     const leadForm = root.querySelector('.psfm-ai-lead-form');
+    const leadSubmitButton = leadForm.querySelector('button[type="submit"]');
     const quickServicesWrap = root.querySelector('.psfm-ai-quick-actions-wrap');
     const quickServicesToggle = root.querySelector('.psfm-ai-quick-actions-toggle');
     const quickServices = root.querySelector('.psfm-ai-quick-actions');
@@ -24,9 +26,14 @@
     const mobileCompactQuery = window.matchMedia('(max-width: 575.98px)');
     const firstViewportQuery = window.matchMedia('(max-width: 991.98px)');
     const quickServicesIdleDelay = 1600;
+    const configuredRequestTimeout = Number.parseInt(root.dataset.requestTimeout || '14000', 10);
+    const requestTimeout = Number.isFinite(configuredRequestTimeout)
+        ? Math.max(4000, configuredRequestTimeout)
+        : 14000;
     let userClosed = false;
     let isUserTyping = false;
     let isAssistantReplying = false;
+    let isLeadSubmitting = false;
     let manualQuickServicesHidden = false;
     let quickServicesIdleTimer = null;
     let suppressNextInputFocusHide = false;
@@ -49,6 +56,15 @@
         index: 0,
         data: {},
     };
+    const optionalLeadFields = new Set([
+        'email',
+        'site_type',
+        'manpower_quantity_or_scope',
+        'duty_hours',
+        'expected_start_date',
+        'contract_duration',
+        'special_requirements',
+    ]);
 
     if (normalizedPath === '/') {
         root.classList.add('is-home-page');
@@ -86,6 +102,29 @@
         return root.classList.contains('is-mobile-compact-page') && mobileCompactQuery.matches;
     }
 
+    function syncAssistantInputState() {
+        const busy = Boolean(isAssistantReplying);
+
+        input.disabled = busy;
+        inputForm.setAttribute('aria-busy', String(busy));
+
+        if (sendButton) {
+            sendButton.disabled = busy;
+            sendButton.setAttribute('aria-disabled', String(busy));
+        }
+    }
+
+    function syncLeadSubmitState() {
+        const busy = Boolean(isLeadSubmitting);
+
+        leadForm.setAttribute('aria-busy', String(busy));
+
+        if (leadSubmitButton) {
+            leadSubmitButton.disabled = busy;
+            leadSubmitButton.setAttribute('aria-disabled', String(busy));
+        }
+    }
+
     function togglePanel(force) {
         const open = typeof force === 'boolean' ? force : panel.hidden;
         panel.hidden = !open;
@@ -99,6 +138,8 @@
             window.setTimeout(() => {
                 suppressNextInputFocusHide = false;
             }, 220);
+        } else if (document.activeElement && root.contains(document.activeElement)) {
+            launcher.focus({ preventScroll: true });
         }
     }
 
@@ -160,6 +201,7 @@
             isAssistantReplying = true;
         }
 
+        syncAssistantInputState();
         setQuickServicesVisible(false);
 
         if (options.typing && !options.assistant) {
@@ -172,6 +214,7 @@
         isUserTyping = false;
         isAssistantReplying = false;
         manualQuickServicesHidden = false;
+        syncAssistantInputState();
         setQuickServicesVisible(true);
     }
 
@@ -298,11 +341,27 @@
 
         const key = leadStepKeys[leadFlow.index];
         if (key) {
-            leadFlow.data[key] = message.slice(0, key === 'special_requirements' ? 1200 : 700);
+            const normalized = normalizeLeadStepAnswer(key, message);
+
+            if (normalized !== '') {
+                leadFlow.data[key] = normalized.slice(0, key === 'special_requirements' ? 1200 : 700);
+            }
+
             leadFlow.index += 1;
         }
 
         askNextLeadQuestion();
+    }
+
+    function normalizeLeadStepAnswer(key, value) {
+        const text = String(value || '').trim();
+        const skipPattern = /^(skip|none|n\/a|na|not available|not applicable|no email|no|تخطي|لا يوجد|غير متوفر|غير متاحة|غير منطبق)$/i;
+
+        if (optionalLeadFields.has(key) && skipPattern.test(text)) {
+            return '';
+        }
+
+        return text;
     }
 
     function buildLeadSummary() {
@@ -328,6 +387,12 @@
     }
 
     async function submitLeadFlow() {
+        if (isAssistantReplying) {
+            return;
+        }
+
+        isAssistantReplying = true;
+        syncAssistantInputState();
         const status = addTypingIndicator();
         const payload = {
             ...leadFlow.data,
@@ -364,20 +429,51 @@
             conversation.push({ role: 'assistant', text: fallback });
             leadFlow.active = false;
             showFollowups(buildLeadSummary());
+        } finally {
+            isAssistantReplying = false;
+            syncAssistantInputState();
+            scheduleQuickServicesReturn();
         }
     }
 
-    async function postJson(url, payload) {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrf,
-            },
-            body: JSON.stringify(payload),
-        });
+    async function postJson(url, payload, options = {}) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const configuredTimeout = Number.parseInt(options.timeout || requestTimeout, 10);
+        const timeoutMs = Number.isFinite(configuredTimeout)
+            ? Math.max(1000, configuredTimeout)
+            : requestTimeout;
+        const timeout = controller
+            ? window.setTimeout(() => controller.abort(), timeoutMs)
+            : null;
 
+        let response;
+
+        try {
+            response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify(payload),
+                signal: controller ? controller.signal : undefined,
+            });
+        } catch (error) {
+            if (timeout) {
+                window.clearTimeout(timeout);
+            }
+
+            if (error && error.name === 'AbortError') {
+                throw new Error(labels.fallback || labels.error || 'PSFM could not prepare a reply right now.');
+            }
+
+            throw error;
+        }
+
+        if (timeout) {
+            window.clearTimeout(timeout);
+        }
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
@@ -385,6 +481,18 @@
         }
 
         return data;
+    }
+
+    function openWhatsAppOrContact() {
+        const whatsappUrl = String(root.dataset.whatsappUrl || '').trim();
+        const contactUrl = String(root.dataset.contactUrl || '/contact').trim() || '/contact';
+
+        if (whatsappUrl) {
+            window.open(whatsappUrl, '_blank', 'noopener');
+            return;
+        }
+
+        window.location.href = contactUrl;
     }
 
     function showFollowups(seed) {
@@ -408,13 +516,13 @@
                 label: labels.followupWhatsApp || labels.whatsapp || 'Open WhatsApp',
                 event: 'whatsapp_click',
                 cta: 'ai_followup_whatsapp',
-                action: () => window.open(root.dataset.whatsappUrl || '#', '_blank', 'noopener'),
+                action: openWhatsAppOrContact,
             },
             {
                 label: labels.followupTeam || 'Talk to PSFM Team',
                 event: 'whatsapp_click',
                 cta: 'ai_followup_team_whatsapp',
-                action: () => window.open(root.dataset.whatsappUrl || '#', '_blank', 'noopener'),
+                action: openWhatsAppOrContact,
             },
         ];
 
@@ -444,6 +552,10 @@
     }
 
     async function sendMessage(text) {
+        if (isAssistantReplying) {
+            return;
+        }
+
         const message = text.trim();
 
         if (!message) {
@@ -485,6 +597,7 @@
             showFollowups(message);
         } finally {
             isAssistantReplying = false;
+            syncAssistantInputState();
             scheduleQuickServicesReturn();
         }
     }
@@ -499,6 +612,15 @@
         togglePanel();
     });
     close.addEventListener('click', () => {
+        userClosed = true;
+        clearQuickServicesIdleTimer();
+        togglePanel(false);
+    });
+    root.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || panel.hidden) {
+            return;
+        }
+
         userClosed = true;
         clearQuickServicesIdleTimer();
         togglePanel(false);
@@ -527,6 +649,10 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.aiPrompt = match.label;
+        button.dataset.psfmEvent = 'assistant_context_quick_action_click';
+        button.dataset.psfmCta = 'ai_context_quick_action';
+        button.dataset.psfmService = 'ai-assistant';
+        button.dataset.psfmTrackOnly = '1';
         button.textContent = match.label;
         button.addEventListener('click', () => sendMessage(match.label));
         quickActions.insertBefore(button, firstButton);
@@ -538,7 +664,7 @@
             const prompt = button.dataset.aiPrompt || button.textContent || '';
 
             if (/whatsapp|واتساب/i.test(prompt)) {
-                window.open(root.dataset.whatsappUrl || '#', '_blank', 'noopener');
+                openWhatsAppOrContact();
                 return;
             }
 
@@ -558,7 +684,6 @@
                 return;
             }
 
-            hideQuickServicesForActivity({ assistant: true });
             sendMessage(prompt);
         });
     });
@@ -566,7 +691,6 @@
     inputForm.addEventListener('submit', (event) => {
         event.preventDefault();
         isUserTyping = false;
-        hideQuickServicesForActivity({ assistant: true });
         sendMessage(input.value);
     });
 
@@ -598,7 +722,14 @@
 
     leadForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const submit = leadForm.querySelector('button[type="submit"]');
+
+        if (isLeadSubmitting) {
+            return;
+        }
+
+        isLeadSubmitting = true;
+        syncLeadSubmitState();
+
         const formData = new FormData(leadForm);
         const payload = Object.fromEntries(formData.entries());
 
@@ -618,8 +749,6 @@
             delete payload.preferred_start_date;
         }
 
-        submit.disabled = true;
-
         try {
             const data = await postJson(root.dataset.leadUrl, payload);
             addMessage(data.message || labels.saved, 'bot');
@@ -631,7 +760,8 @@
         } catch (error) {
             addMessage(error.message || labels.error, 'bot');
         } finally {
-            submit.disabled = false;
+            isLeadSubmitting = false;
+            syncLeadSubmitState();
         }
     });
 

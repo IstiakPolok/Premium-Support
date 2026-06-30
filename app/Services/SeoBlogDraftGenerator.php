@@ -442,13 +442,56 @@ HTML;
 
     private function firstExistingBlogImage(array $filenames): string
     {
-        foreach ($filenames as $filename) {
-            if (is_file(base_path('media/blog/' . $filename))) {
-                return $filename;
+        $existing = collect($filenames)
+            ->map(fn ($filename) => $this->normalizeBlogImageFilename((string) $filename))
+            ->filter(fn (string $filename) => $filename !== '' && is_file(base_path('media/blog/' . $filename)))
+            ->unique()
+            ->values();
+
+        if ($existing->isEmpty()) {
+            return 'default.png';
+        }
+
+        if (!Schema::hasColumn('blogs', 'image')) {
+            return (string) $existing->first();
+        }
+
+        $candidateLookup = $existing->flip();
+        $usage = Blog::query()
+            ->whereNotNull('image')
+            ->pluck('image')
+            ->map(fn ($image) => $this->normalizeBlogImageFilename((string) $image))
+            ->filter(fn (string $filename) => $filename !== '' && $candidateLookup->has($filename))
+            ->countBy();
+
+        $selected = (string) $existing->first();
+        $selectedCount = PHP_INT_MAX;
+
+        foreach ($existing as $filename) {
+            $count = (int) ($usage[$filename] ?? 0);
+
+            if ($count < $selectedCount) {
+                $selected = (string) $filename;
+                $selectedCount = $count;
+
+                if ($count === 0) {
+                    break;
+                }
             }
         }
 
-        return 'default.png';
+        return $selected;
+    }
+
+    private function normalizeBlogImageFilename(string $filename): string
+    {
+        $filename = trim($filename);
+
+        if ($filename === '') {
+            return '';
+        }
+
+        return basename(str_replace('\\', '/', $filename));
     }
 
     private function log(string $action, string $status, string $message, array $context = []): array

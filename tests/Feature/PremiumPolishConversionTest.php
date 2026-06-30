@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Logo;
+use App\Models\Blog;
 use App\Models\Faq;
 use App\Models\Review;
 use App\Models\Service;
@@ -55,7 +56,10 @@ class PremiumPolishConversionTest extends TestCase
             ->assertSee('mobile_strip_whatsapp', false)
             ->assertSee(route('frontend_Rfq_Index'), false)
             ->assertSee(route('frontend_Tenders_Index'), false)
-            ->assertSee(route('frontend_Case_Studies_Index'), false);
+            ->assertSee(route('frontend_Case_Studies_Index'), false)
+            ->assertSee('id="psfm-site-search" name="search"', false)
+            ->assertSee('aria-label="Search PSFM services and insights"', false)
+            ->assertSee('autocomplete="off" enterkeyhint="search" required', false);
 
         $this->assertDoesNotMatchRegularExpression(
             '/@media\s*\(max-width:\s*575\.98px\)[\s\S]*?\.psfm-mobile-action-strip[\s\S]*?display:\s*none\s*!important/i',
@@ -117,6 +121,23 @@ class PremiumPolishConversionTest extends TestCase
                 "Expected one H1 on the {$serviceSlug} service page."
             );
         }
+    }
+
+    public function test_service_detail_inquiry_form_uses_accessible_mobile_friendly_inputs(): void
+    {
+        $response = $this->get(route('frontend_Service_Single', 'facilities-management'));
+
+        $response
+            ->assertOk()
+            ->assertSee('name="name" placeholder="Enter your full name" autocomplete="name" required', false)
+            ->assertSee('name="company_name" placeholder="Enter your company name" autocomplete="organization"', false)
+            ->assertSee('name="number" placeholder="Enter your contact number" autocomplete="tel" inputmode="tel" required', false)
+            ->assertSee('name="email" placeholder="Enter your business email" autocomplete="email" required', false)
+            ->assertSee('id="service_market" name="service_market" autocomplete="off" required', false)
+            ->assertSee('name="service_required"', false)
+            ->assertSee('autocomplete="off" readonly required', false)
+            ->assertSee('name="location" placeholder="City, district, or facility location" autocomplete="address-level2" minlength="8" required', false)
+            ->assertSee('name="project_scope" rows="4" minlength="20" placeholder="Describe the service scope, workforce requirement, maintenance issue, or site support need" autocomplete="off" required', false);
     }
 
     public function test_service_index_links_canonical_local_seo_cards_without_internal_redirects(): void
@@ -203,6 +224,48 @@ class PremiumPolishConversionTest extends TestCase
     {
         $this->assertSame(url('/blog'), route('frontend_Blog_Index'));
         $this->assertSame(url('/blog/protected-seo-slug'), route('frontend_Blog_Single', 'protected-seo-slug'));
+    }
+
+    public function test_active_seo_origin_blog_keeps_public_feature_image_without_draft_wording(): void
+    {
+        $image = 'psfm-cleaning-commercial-site.webp';
+        $this->assertFileExists(base_path('media/blog/' . $image));
+
+        $blog = Blog::create([
+            'title' => 'QA Active Cleaning Media Insight',
+            'slug' => 'qa-active-cleaning-media-insight',
+            'sort_description' => 'PSFM cleaning media readiness proof for an approved public article.',
+            'description' => '<p>PSFM supports Saudi commercial facilities with cleaning, supervision, and service planning.</p>',
+            'categories' => 'Cleaning Services',
+            'status' => 1,
+            'image' => $image,
+            'image_alt' => 'PSFM commercial cleaning team supporting a Saudi facility',
+            'is_generated_draft' => true,
+            'language_mode' => 'en',
+            'generated_by' => 'seo:manual-review',
+            'meta_title' => 'QA Active Cleaning Media Insight | PSFM',
+            'meta_description' => 'PSFM cleaning media readiness proof for an approved public article.',
+            'meta_robots' => 'index,follow',
+        ]);
+
+        $bufferLevel = ob_get_level();
+
+        try {
+            $response = $this->get(route('frontend_Blog_Single', $blog->slug));
+
+            $response
+                ->assertOk()
+                ->assertSee('blog-detail-image', false)
+                ->assertSee($image, false)
+                ->assertSee('PSFM commercial cleaning team supporting a Saudi facility', false)
+                ->assertDontSee('Draft', false)
+                ->assertDontSee('Generated', false)
+                ->assertDontSee('seo:manual-review', false);
+        } finally {
+            while (ob_get_level() > $bufferLevel) {
+                ob_end_clean();
+            }
+        }
     }
 
     public function test_arabic_rfq_page_uses_arabic_metadata_and_labels(): void

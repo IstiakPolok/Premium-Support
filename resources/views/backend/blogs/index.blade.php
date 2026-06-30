@@ -22,7 +22,6 @@
                     </div>
                     <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Blogs_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add Blog
                         </a>
@@ -83,6 +82,89 @@
                     </div>
                 </div>
             </div>
+
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <h2 class="h5 mb-1 fw-bold">Draft Blog Media Readiness</h2>
+                            <p class="mb-0 text-muted">Checks draft posts for missing, duplicate, placeholder, broken, or weakly matched service images before any manual publish decision.</p>
+                        </div>
+                        <span class="badge bg-{{ $draftMediaReadiness['tone'] }}">{{ $draftMediaReadiness['status'] }}</span>
+                    </div>
+                    <div class="card-body pt-0">
+                        <div class="row g-3 mb-3">
+                            @foreach ([
+                                'Drafts' => $draftMediaReadiness['summary']['total'],
+                                'Image Ready' => $draftMediaReadiness['summary']['ready'],
+                                'Missing/Broken' => $draftMediaReadiness['summary']['missing_image'] + $draftMediaReadiness['summary']['missing_file'],
+                                'Needs Editorial Review' => $draftMediaReadiness['issue_total'],
+                            ] as $label => $value)
+                                <div class="col-xl-3 col-md-6">
+                                    <div class="admin-report-card h-100">
+                                        <small class="text-uppercase fw-bold">{{ $label }}</small>
+                                        <strong>{{ $value }}</strong>
+                                        <small>{{ $label === 'Needs Editorial Review' ? 'Resolve before publishing draft posts.' : 'Current local database count.' }}</small>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if (!empty($draftMediaReadiness['issues']))
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Draft</th>
+                                            <th>Image</th>
+                                            <th>Suggested PSFM Image</th>
+                                            <th>Media Checks</th>
+                                            <th class="text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($draftMediaReadiness['issues'] as $issue)
+                                            <tr>
+                                                <td class="text-wrap">{{ $issue['title'] }}</td>
+                                                <td class="text-wrap"><code>{{ $issue['image'] }}</code></td>
+                                                <td class="text-wrap">
+                                                    @if (!empty($issue['suggested_image']))
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <img src="{{ asset('/media/blog/' . $issue['suggested_image']) }}"
+                                                                alt="Suggested PSFM blog image"
+                                                                class="rounded object-fit-cover"
+                                                                style="width: 64px; height: 42px;">
+                                                            <code>{{ $issue['suggested_image'] }}</code>
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted">Manual image selection required</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-wrap">
+                                                    @foreach ($issue['flags'] as $flag)
+                                                        <span class="badge bg-warning text-dark me-1 mb-1">{{ $flag }}</span>
+                                                    @endforeach
+                                                </td>
+                                                <td class="text-end">
+                                                    <a class="btn btn-sm btn-outline-primary" href="{{ $issue['edit_url'] }}">
+                                                        <i class="fe fe-edit me-1"></i> Edit
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @else
+                            <div class="alert alert-light border mb-0">
+                                {{ $draftMediaReadiness['summary']['total'] > 0
+                                    ? 'All local draft blog images passed the current readiness checks.'
+                                    : 'No draft blog records are available in this local database. When drafts are added, this panel will check image coverage before publishing.' }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="row">
             <div class="col-lg-12 col-md-12 col-12">
@@ -115,7 +197,7 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Blogs_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
+                            class="d-flex align-items-center gap-2 col-12 col-md-8 col-lg-12">
                             <span class="pt-2 position-absolute ps-3 search-icon">
                                 <i class="fe fe-search"></i>
                             </span>
@@ -142,64 +224,94 @@
                                             <label class="form-check-label" for="checkAll"></label>
                                         </div>
                                     </th>
-                                    <th>Products</th>
+                                    <th>Blog Article</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- Table body -->
                                 @foreach ($blogs as $key => $item)
+                                    @php
+                                        $blogImageFilename = \App\Support\PublicMedia::safeFilename($item->image ?? null);
+                                        $blogImagePath = $blogImageFilename ? base_path('media/blog/' . $blogImageFilename) : null;
+                                        $blogImageUrl = $blogImagePath && file_exists($blogImagePath)
+                                            ? asset('/media/blog/' . $blogImageFilename)
+                                            : asset('frontend/assets/img/gallery/01.jpg');
+                                        $blogImageAlt = $item->image_alt ?: ($item->title ?: 'PSFM blog article image');
+                                        $blogTitle = $item->title ?: 'Untitled blog draft';
+                                        $blogCheckboxId = 'blog-check-' . $item->id;
+                                        $blogDropdownId = 'blog-status-menu-' . $item->id;
+                                    @endphp
                                     <tr>
                                         <td>
                                             <div class="form-check">
-                                                <input type="checkbox" class="form-check-input" id="productOne">
-                                                <label class="form-check-label" for="productOne"></label>
+                                                <input type="checkbox" class="form-check-input" id="{{ $blogCheckboxId }}">
+                                                <label class="form-check-label" for="{{ $blogCheckboxId }}"></label>
                                             </div>
                                         </td>
                                         <td>
-                                            <a href="#" class="text-inherit">
-                                                <div class="d-flex align-items-center">
-                                                    <div>
-                                                        <img src="{{ asset('/media/blog') . '/' . $item->image }}"
-                                                            alt="1" class="rounded img-4by3-md">
-                                                    </div>
-                                                    <div class="ms-3">
-                                                        <h5 class="mb-0 text-primary-hover">
-                                                            {{ $item->title }}
-                                                        </h5>
-                                                        <b>Category : </b> {{ $item->categories ?? 'N/A' }}
-                                                        @if (!empty($item->scheduled_publish_at))
-                                                            <br>
-                                                            <b>Scheduled Review : </b>
-                                                            {{ \Illuminate\Support\Carbon::parse($item->scheduled_publish_at)->format('M d, Y h:i A') }}
-                                                        @endif
-                                                        <br>
-
-                                                        <a class="btn btn-sm btn-outline-danger me-1 mt-1"
-                                                            href="{{ route('backend_Blogs_Destory', $item->id) }}"
-                                                            onclick="return confirm('Are You Sure ( {{ $item->title }} ) delete ?')"
-                                                            onclick="event.preventDefault();
-                                                                document.getElementById('delete-form'{{ $item->id }}).submit();">
-                                                            <i class="fe fe-trash"></i>
-                                                            Delete
-                                                        </a>
-
-                                                        <a class="btn btn-sm btn-outline-warning me-1 mt-1"
-                                                            href="{{ route('backend_Blogs_Edit', $item->id) }}">
-                                                            <i class="fe fe-edit me-1"></i> Edit
-                                                        </a>
-                                                        <a class="btn btn-sm btn-outline-dark me-1 mt-1"
-                                                            href="{{ route('backend_Blogs_Edit', $item->id) }}">
-                                                            <i class="fe fe-eye me-1"></i> View
-                                                        </a>
-
-                                                    </div>
+                                            <div class="d-flex align-items-center">
+                                                <div>
+                                                    <img src="{{ $blogImageUrl }}" alt="{{ $blogImageAlt }}"
+                                                        class="rounded img-4by3-md">
                                                 </div>
-                                            </a>
+                                                <div class="ms-3">
+                                                    <h5 class="mb-0 text-primary-hover text-wrap">
+                                                        <a href="{{ route('backend_Blogs_Edit', $item->id) }}" class="text-inherit">
+                                                            {{ $blogTitle }}
+                                                        </a>
+                                                    </h5>
+                                                    <b>Category:</b> {{ $item->categories ?? 'N/A' }}
+                                                    @if (!empty($item->scheduled_publish_at))
+                                                        <br>
+                                                        <b>{{ ($item->schedule_status ?? null) === 'scheduled_for_publish' ? 'Scheduled Publish:' : 'Scheduled Review:' }}</b>
+                                                        {{ \Illuminate\Support\Carbon::parse($item->scheduled_publish_at)->format('M d, Y h:i A') }}
+                                                    @endif
+                                                    <br>
+
+                                                    <a class="btn btn-sm btn-outline-danger me-1 mt-1"
+                                                        href="{{ route('backend_Blogs_Destory', $item->id) }}"
+                                                        onclick="return confirm(@js('Delete this blog permanently? ' . $blogTitle))">
+                                                        <i class="fe fe-trash"></i>
+                                                        Delete
+                                                    </a>
+
+                                                    <a class="btn btn-sm btn-outline-warning me-1 mt-1"
+                                                        href="{{ route('backend_Blogs_Edit', $item->id) }}">
+                                                        <i class="fe fe-edit me-1"></i> Edit
+                                                    </a>
+                                                    <a class="btn btn-sm btn-outline-dark me-1 mt-1"
+                                                        href="{{ route('backend_Blogs_Edit', $item->id) }}">
+                                                        <i class="fe fe-eye me-1"></i> View
+                                                    </a>
+                                                    @if ($item->status != 2)
+                                                        <a class="btn btn-sm btn-outline-warning me-1 mt-1"
+                                                            href="{{ route('backend_Blogs_Status', ['blog' => $item->id, 'status' => 2]) }}"
+                                                            onclick="return confirm(@js('Move this blog to review queue? ' . $blogTitle))">
+                                                            <i class="fe fe-clock me-1"></i> Review
+                                                        </a>
+                                                    @endif
+                                                    <a class="btn btn-sm btn-outline-info me-1 mt-1"
+                                                        href="{{ route('backend_Blogs_Edit', $item->id) }}#scheduled_publish_at">
+                                                        <i class="fe fe-calendar me-1"></i> Schedule
+                                                    </a>
+                                                    @if ($item->status != 1)
+                                                        <form action="{{ route('backend_Blogs_Publish_Now', $item->id) }}" method="POST" class="d-inline">
+                                                            @csrf
+                                                            <button class="btn btn-sm btn-success me-1 mt-1" type="submit"
+                                                                onclick="return confirm(@js('Publish this blog now? This clears any scheduled date and enables index,follow if media checks pass: ' . $blogTitle))">
+                                                                <i class="fe fe-upload-cloud me-1"></i> Publish Now
+                                                            </button>
+                                                        </form>
+                                                    @endif
+
+                                                </div>
+                                            </div>
                                         </td>
                                         <td>
                                             @if (!empty($item->scheduled_publish_at) && $item->status != 1)
-                                                <span class="badge bg-info badge-dot me-1"></span> Scheduled Review
+                                                <span class="badge bg-info badge-dot me-1"></span>
+                                                {{ ($item->schedule_status ?? null) === 'scheduled_for_publish' ? 'Scheduled Publish' : 'Scheduled Review' }}
                                             @elseif ($item->status == 1)
                                                 <span class="badge bg-success badge-dot me-1"></span> Active
                                             @elseif ($item->status == 2)
@@ -210,12 +322,12 @@
                                                 null
                                             @endif
                                             <span class="dropdown dropstart">
-                                                <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                    role="button" id="productDropdown1" data-bs-toggle="dropdown"
+                                                <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                    id="{{ $blogDropdownId }}" data-bs-toggle="dropdown"
                                                     data-bs-offset="-20,20" aria-expanded="false">
                                                     <i class="fe fe-more-vertical"></i>
-                                                </a>
-                                                <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                </button>
+                                                <span class="dropdown-menu" aria-labelledby="{{ $blogDropdownId }}"
                                                     style="">
                                                     <span class="dropdown-header">Status</span>
                                                     <a class="dropdown-item"

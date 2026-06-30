@@ -1,6 +1,6 @@
 @extends('frontend.layouts.master')
 @section('content')
-@section('title', 'Login')
+@section('title', 'Set New Portal Password')
 @php
     $authFrontLogoUrl = \App\Support\AdminBrandAssets::frontLogoUrl();
 @endphp
@@ -14,10 +14,10 @@
                     <div class="mb-4 text-center">
                         <a href="{{ route('home_Index') }}">
                             <img style="height: 45px" src="{{ $authFrontLogoUrl }}"
-                                class="mb-2" alt="logo-icon">
+                                class="mb-2" alt="PSFM logo">
                         </a>
-                        <h1 class="mb-1 fw-bold">Sign in</h1>
-                        <span>Approved client access only.
+                        <h1 class="mb-1 fw-bold">Set New Portal Password</h1>
+                        <span>Create a secure password for your approved PSFM portal account.
                             <a href="{{ route('frontend_Contact_Index') }}" class="ms-1">Contact PSFM</a>
                         </span>
                     </div>
@@ -54,7 +54,7 @@
                         <div class="mb-2">
                             <label for="email" class="form-label">Email</label>
                             <input type="text" id="email" class="form-control" name="email"
-                                {{-- disabled --}} value="{{ old('email', $request->email) }}" required="">
+                                value="{{ old('email', $request->email) }}" autocomplete="username" required>
                         </div>
 
 
@@ -64,7 +64,7 @@
                                 Password <span class="text-danger">*</span>
                             </label>
                             <input type="password" id="myPassword" class="form-control" name="password"
-                                value="{{ old('password') }}" placeholder="">
+                                placeholder="Create a secure password" autocomplete="new-password" required>
                         </div>
 
                         <!-- Password -->
@@ -73,7 +73,7 @@
                                 Confirm Password <span class="text-danger">*</span>
                             </label>
                             <input type="password" id="myPasswordConfirm" class="form-control"
-                                value="{{ old('password_confirmation') }}" name="password_confirmation" placeholder="">
+                                name="password_confirmation" placeholder="Confirm your secure password" autocomplete="new-password" required>
                         </div>
 
                         <div class="mb-3 col-lg-6">
@@ -109,7 +109,7 @@
                             </div>
                             <div class="d-grid mt-3 d-flex">
                                 <a href="{{ route('login') }}" class="btn btn-success w-100 me-2">
-                                    Login
+                                    Back to Login
                                 </a>
                                 <a href="{{ route('frontend_Contact_Index') }}" class="btn btn-danger w-100">
                                     Contact PSFM

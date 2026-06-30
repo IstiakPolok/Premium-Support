@@ -7,6 +7,7 @@ use App\Models\ProgrammaticSeoPage;
 use App\Models\SeoAutomationSetting;
 use App\Models\SeoGenerationLog;
 use App\Models\SeoTopicQueue;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -401,7 +402,17 @@ class PsfmSeoAiAssistService
             return [];
         }
 
+        $cacheKey = $this->snapshotCacheKey('seo_ai_recommendations', $snapshot);
+        if ($cacheKey !== null) {
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $response = $this->openAi->create([
+            'model' => config('psfm_ai.models.seo', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
             'input' => [
                 [
                     'role' => 'system',
@@ -456,7 +467,11 @@ class PsfmSeoAiAssistService
                 'required' => ['executive_summary', 'next_actions', 'content_opportunities', 'risk_notes'],
             ]),
             'max_output_tokens' => min(900, (int) config('psfm_ai.max_output_tokens', 420) + 300),
-        ], (string) config('psfm_ai.reasoning_effort', 'low'));
+        ], (string) config('psfm_ai.reasoning_effort', 'low'), [
+            'workflow' => 'seo_ai_recommendations',
+            'timeout' => config('psfm_ai.structured.timeout', config('psfm_ai.timeout', 12)),
+            'prompt_cache_key' => 'psfm-seo-ai-recommendations-v1',
+        ]);
 
         $structured = is_array($response) ? $this->openAi->structuredOutput($response) : null;
 
@@ -464,12 +479,27 @@ class PsfmSeoAiAssistService
             return [];
         }
 
-        return [
+        $result = [
             'executive_summary' => Str::limit((string) ($structured['executive_summary'] ?? ''), 500, ''),
             'next_actions' => array_slice(array_values(array_filter((array) ($structured['next_actions'] ?? []), 'is_string')), 0, 6),
             'content_opportunities' => array_slice(array_values(array_filter((array) ($structured['content_opportunities'] ?? []), 'is_array')), 0, 8),
             'risk_notes' => array_slice(array_values(array_filter((array) ($structured['risk_notes'] ?? []), 'is_string')), 0, 5),
         ];
+
+        if ($cacheKey !== null) {
+            Cache::put($cacheKey, $result, now()->addSeconds(max(60, (int) config('psfm_ai.cache.ttl_seconds', 3600))));
+        }
+
+        return $result;
+    }
+
+    private function snapshotCacheKey(string $prefix, array $snapshot): ?string
+    {
+        if (!config('psfm_ai.cache.enabled', true)) {
+            return null;
+        }
+
+        return 'psfm_ai:' . $prefix . ':' . hash('sha256', json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
 
     private function latestAiRecommendation(): ?array

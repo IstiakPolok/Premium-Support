@@ -43,20 +43,65 @@ class VendorRegistrationSubmissionTest extends TestCase
             ->get(route('frontend_Vendor_Registration_Create'))
             ->assertOk()
             ->assertSee('Accepted formats: PDF, DOC, DOCX, JPG, PNG, and WebP up to 5MB per file.')
+            ->assertSee('Required for supplier prequalification')
+            ->assertSee('PSFM compliance review and qualification requirements')
+            ->assertDontSee('internal review')
             ->assertSee('name="company_profile_file"', false)
+            ->assertSee('name="cr_certificate_file"', false)
+            ->assertSee('name="bank_account_file"', false)
+            ->assertSee('name="saudization_certificate_file"', false)
+            ->assertSee('name="owner_id_file"', false)
+            ->assertSee('name="vat_certificate_file"', false)
+            ->assertSee('Bank Account / IBAN Letter')
+            ->assertSee('Saudization Certificate')
+            ->assertSee('Owner ID')
+            ->assertSee('VAT certificate is optional')
+            ->assertSee('required>', false)
             ->assertSee('accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"', false);
 
         $this
             ->get(route('frontend_Vendor_Registration_Create', ['lang' => 'ar']))
             ->assertOk()
             ->assertSee('الصيغ المقبولة')
+            ->assertSee('مطلوب للتأهيل الأولي للمورد')
+            ->assertSee('مراجعة الامتثال والتأهيل لدى PSFM')
+            ->assertSee('خطاب الحساب البنكي')
+            ->assertSee('شهادة السعودة')
+            ->assertSee('هوية المالك')
+            ->assertDontSee('المراجعة الداخلية')
             ->assertSee('dir="rtl"', false);
+    }
+
+    public function test_vendor_registration_requires_medium_level_saudi_business_documents(): void
+    {
+        $payload = $this->validPayload();
+
+        $this
+            ->from(route('frontend_Vendor_Registration_Create'))
+            ->post(route('frontend_Vendor_Registration_Store'), $payload)
+            ->assertRedirect(route('frontend_Vendor_Registration_Create'))
+            ->assertSessionHasErrors([
+                'company_profile_file',
+                'cr_certificate_file',
+                'bank_account_file',
+                'saudization_certificate_file',
+                'owner_id_file',
+            ])
+            ->assertSessionDoesntHaveErrors(['vat_certificate_file']);
+
+        $this->assertDatabaseMissing('vendor_registrations', [
+            'email' => $payload['email'],
+        ]);
     }
 
     public function test_vendor_registration_rejects_invalid_document_type(): void
     {
         $payload = $this->validPayload([
             'company_profile_file' => UploadedFile::fake()->create('blocked-script.exe', 4, 'application/x-msdownload'),
+            'cr_certificate_file' => $this->validPngUpload('cr-certificate.png'),
+            'bank_account_file' => UploadedFile::fake()->create('bank-account.pdf', 90, 'application/pdf'),
+            'saudization_certificate_file' => UploadedFile::fake()->create('saudization-certificate.pdf', 90, 'application/pdf'),
+            'owner_id_file' => $this->validPngUpload('owner-id.png'),
         ]);
 
         $this
@@ -73,7 +118,11 @@ class VendorRegistrationSubmissionTest extends TestCase
     public function test_vendor_registration_rejects_oversized_document(): void
     {
         $payload = $this->validPayload([
+            'company_profile_file' => UploadedFile::fake()->create('company-profile.pdf', 120, 'application/pdf'),
             'cr_certificate_file' => UploadedFile::fake()->create('large-cr-certificate.pdf', 5201, 'application/pdf'),
+            'bank_account_file' => UploadedFile::fake()->create('bank-account.pdf', 90, 'application/pdf'),
+            'saudization_certificate_file' => UploadedFile::fake()->create('saudization-certificate.pdf', 90, 'application/pdf'),
+            'owner_id_file' => $this->validPngUpload('owner-id.png'),
         ]);
 
         $this
@@ -92,6 +141,9 @@ class VendorRegistrationSubmissionTest extends TestCase
         $payload = $this->validPayload([
             'company_profile_file' => UploadedFile::fake()->create('company-profile.pdf', 120, 'application/pdf'),
             'cr_certificate_file' => $this->validPngUpload('cr-certificate.png'),
+            'bank_account_file' => UploadedFile::fake()->create('bank-account.pdf', 90, 'application/pdf'),
+            'saudization_certificate_file' => UploadedFile::fake()->create('saudization-certificate.pdf', 90, 'application/pdf'),
+            'owner_id_file' => $this->validPngUpload('owner-id.png'),
         ]);
 
         $this
@@ -104,13 +156,25 @@ class VendorRegistrationSubmissionTest extends TestCase
 
         $this->assertNotEmpty($registration->company_profile_file);
         $this->assertNotEmpty($registration->cr_certificate_file);
+        $this->assertNotEmpty($registration->bank_account_file);
+        $this->assertNotEmpty($registration->saudization_certificate_file);
+        $this->assertNotEmpty($registration->owner_id_file);
+        $this->assertEmpty($registration->vat_certificate_file);
         $this->assertFileExists(base_path('media/vendor-registration/' . $registration->company_profile_file));
         $this->assertFileExists(base_path('media/vendor-registration/' . $registration->cr_certificate_file));
+        $this->assertFileExists(base_path('media/vendor-registration/' . $registration->bank_account_file));
+        $this->assertFileExists(base_path('media/vendor-registration/' . $registration->saudization_certificate_file));
+        $this->assertFileExists(base_path('media/vendor-registration/' . $registration->owner_id_file));
 
         $repeatPayload = $this->validPayload([
             'email' => $payload['email'],
             'phone' => $payload['phone'],
             'company_name' => $payload['company_name'],
+            'company_profile_file' => UploadedFile::fake()->create('repeat-company-profile.pdf', 90, 'application/pdf'),
+            'cr_certificate_file' => $this->validPngUpload('repeat-cr-certificate.png'),
+            'bank_account_file' => UploadedFile::fake()->create('repeat-bank-account.pdf', 90, 'application/pdf'),
+            'saudization_certificate_file' => UploadedFile::fake()->create('repeat-saudization.pdf', 90, 'application/pdf'),
+            'owner_id_file' => $this->validPngUpload('repeat-owner-id.png'),
         ]);
 
         $this

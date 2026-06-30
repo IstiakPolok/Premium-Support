@@ -46,20 +46,20 @@ $priorityMarketClusters = static function (): array {
 $authorityProofBlocks = static function (): array {
     return [
         [
-            'title' => 'Supervised Workforce and Site Routines',
-            'description' => 'PSFM plans manpower, cleaning, housekeeping, maintenance, and project support around site routines, attendance discipline, supervisor communication, escalation paths, and practical client reporting.',
+            'title' => 'Supervised Workforce and Site Control',
+            'description' => 'PSFM plans manpower, cleaning, housekeeping, maintenance, and project support around site routines, attendance discipline, supervisor communication, escalation paths, toolbox talks, and practical client reporting.',
         ],
         [
-            'title' => 'Jeddah-First Saudi Service Coordination',
-            'description' => 'Each enquiry is reviewed around Jeddah head-office coordination, city coverage, facility type, access requirements, operating hours, safety needs, response expectations, and the client procurement process before quotation.',
+            'title' => 'Saudi Compliance and Document Readiness',
+            'description' => 'Enquiries can be reviewed with CR, VAT, Chamber, workforce documentation, site access, safety requirements, and client-requested credentials so procurement teams have a clearer path before quotation.',
         ],
         [
             'title' => 'Integrated Hard FM, Soft FM, and Manpower Support',
-            'description' => 'Clients can combine facility management, manpower supply, commercial cleaning, housekeeping, HVAC, MEP, electrical, plumbing, civil works, minor renovation, and contracting support under one PSFM coordination path.',
+            'description' => 'Clients can consolidate facility management, manpower supply, commercial cleaning, housekeeping, HVAC, MEP, electrical, plumbing, civil works, minor renovation, and contracting support under one PSFM coordination path.',
         ],
         [
-            'title' => 'Monthly and Project-Based Contracts',
-            'description' => 'PSFM supports recurring monthly contracts, AMC-style maintenance planning, one-time scopes, urgent requirements where operationally possible, and project-based mobilization for commercial and site environments.',
+            'title' => 'Quality Assurance and Corrective Action',
+            'description' => 'PSFM aligns scope confirmation, team allocation, mobilization, daily supervision, inspection, client feedback, and corrective action so service delivery remains accountable after deployment.',
         ],
     ];
 };
@@ -69,17 +69,17 @@ $conversionPaths = static function (string $serviceType = 'Facility Management S
         [
             'label' => 'Request Monthly Contract Quote',
             'purpose' => 'monthly-contract',
-            'description' => "For recurring {$serviceType} requirements, manpower plans, cleaning routines, or maintenance support across Saudi facilities.",
+            'description' => "For recurring {$serviceType} requirements, manpower plans, cleaning routines, preventive maintenance, supervision, and reporting across Saudi facilities.",
         ],
         [
-            'label' => 'Request Site Visit',
+            'label' => 'Request Scope Review or Site Visit',
             'purpose' => 'site-visit',
-            'description' => 'For clients that need PSFM to review facility condition, site access, manpower levels, service frequency, or project readiness before proposal.',
+            'description' => 'For clients that need PSFM to review facility condition, site access, manpower levels, HSE requirements, service frequency, or project readiness before proposal.',
         ],
         [
             'label' => 'Emergency Maintenance Request',
             'purpose' => 'urgent-maintenance',
-            'description' => 'For urgent AC/HVAC, MEP, electrical, plumbing, cleaning, manpower, or site-support requirements that need fast coordination review.',
+            'description' => 'For urgent AC/HVAC, MEP, electrical, plumbing, cleaning, manpower, or site-support requirements that need rapid coordination review where operationally practical.',
         ],
     ];
 };

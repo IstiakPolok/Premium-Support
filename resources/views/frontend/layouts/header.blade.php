@@ -658,6 +658,21 @@
             padding: 16px !important;
         }
 
+        body > header.header .header-menu-list > .dropdown > .header-dropdown-more {
+            left: auto !important;
+            right: 0 !important;
+        }
+
+        html[dir="rtl"] body > header.header .header-menu-list > .dropdown > .header-dropdown-more {
+            left: 0 !important;
+            right: auto !important;
+        }
+
+        html[dir="rtl"] body > header.header .header-menu-list > .dropdown > .header-dropdown-services {
+            left: auto !important;
+            right: 0 !important;
+        }
+
         body > header.header .header-dropdown-services,
         body > header.header .header-dropdown-more,
         html[dir="rtl"] body > header.header .header-dropdown-services,

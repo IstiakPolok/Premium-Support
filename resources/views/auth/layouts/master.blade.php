@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="">
     <meta name="keywords" content="">
-    <meta name="author" content="Codescandy">
+    <meta name="author" content="Premium Support Facility Management Company Ltd">
     <!-- Favicon icon-->
     @php
         $websiteInFo = App\Models\WebsiteInfo::first();

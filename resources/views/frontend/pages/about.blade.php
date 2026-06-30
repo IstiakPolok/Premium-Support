@@ -13,6 +13,7 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $pageSections = $pageSections ?? collect();
         $aboutHeroSection = $pageSections->get('hero');
         $aboutOverviewSection = $pageSections->get('overview');
@@ -84,7 +85,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ __('site.navigation.about') }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ __('site.navigation.about') }}</li>
                 </ul>
                 <p class="about-breadcrumb-summary">{{ __('site.about.intro') }}</p>
@@ -106,7 +107,7 @@
                     <p>{{ $aboutIntro }}</p>
 
                     <div class="hero-actions mt-4">
-                        <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn">
                             {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                         </a>
                         <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="about_hero_whatsapp">
@@ -278,7 +279,7 @@
                         <h2>{{ $aboutCtaTitle }}</h2>
                         <p>{{ $aboutCtaBody }}</p>
                         <div class="hero-actions mt-4">
-                            <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn">
+                            <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn">
                                 {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                             </a>
                             <a href="tel:{{ $contact['phone_href'] }}" class="theme-btn-white" data-psfm-event="call_click" data-psfm-cta="about_call_cta">

@@ -1,6 +1,7 @@
 @extends('frontend.layouts.master')
 @section('title', 'Page Not Found | PSFM')
 @section('meta_robots', 'noindex,follow')
+@section('suppress_seo_identity_links', '1')
 @section('meta_description', 'The requested PSFM page could not be found. Use the main navigation or contact PSFM for facility management support in Saudi Arabia.')
 @section('content')
     @php

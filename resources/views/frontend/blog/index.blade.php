@@ -302,6 +302,69 @@
             color: #5b6778;
         }
 
+        .psfm-blog-empty-state {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+            gap: 24px;
+            align-items: center;
+            width: 100%;
+            margin: 6px 0 clamp(28px, 4vw, 42px);
+            padding: clamp(24px, 4vw, 38px);
+            border: 1px solid rgba(9, 21, 38, 0.08);
+            border-radius: 24px;
+            background:
+                linear-gradient(135deg, rgba(9, 21, 38, 0.94), rgba(16, 32, 56, 0.88)),
+                url("{{ \App\Support\PsfmMedia::websiteHeroImage() }}");
+            background-size: cover;
+            background-position: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .psfm-blog-empty-state h2 {
+            margin-bottom: 10px;
+            color: #ffffff;
+            font-size: clamp(1.35rem, 2.3vw, 2rem);
+            line-height: 1.2;
+        }
+
+        .psfm-blog-empty-state p {
+            margin-bottom: 0;
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.7;
+        }
+
+        .psfm-blog-empty-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .psfm-blog-empty-actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            padding: 11px 16px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #102038;
+            font-weight: 900;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .psfm-blog-empty-actions a:first-child {
+            background: #e21f26;
+            color: #ffffff;
+        }
+
+        html[dir="rtl"] .psfm-blog-empty-actions {
+            justify-content: flex-start;
+        }
+
         @media (max-width: 575.98px) {
             .psfm-blog-card {
                 border-radius: 20px;
@@ -323,6 +386,17 @@
             .psfm-blog-support {
                 padding: 24px 18px;
             }
+
+            .psfm-blog-empty-state {
+                grid-template-columns: 1fr;
+                border-radius: 20px;
+            }
+
+            .psfm-blog-empty-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+                justify-content: stretch;
+            }
         }
     </style>
 @endpush
@@ -330,22 +404,23 @@
     @php
         $locale = app()->getLocale();
         $isArabic = app()->getLocale() === 'ar';
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $jeddahGuideLinks = $isArabic
             ? [
-                ['title' => 'دليل إدارة المرافق في جدة', 'summary' => 'نقاط عملية للشركات التي تحتاج إلى تشغيل موثوق ودعم محلي من PSFM في جدة.', 'icon' => 'fa-building-circle-check', 'route' => route('frontend_Locations_Single', 'facility-management-company-jeddah')],
-                ['title' => 'توريد القوى العاملة في جدة', 'summary' => 'كيفية تحديد الأدوار والعدد والمدة قبل طلب عرض سعر لتوريد القوى العاملة.', 'icon' => 'fa-users-gear', 'route' => route('frontend_Locations_Single', 'manpower-supply-company-jeddah')],
-                ['title' => 'التنظيف التجاري في جدة', 'summary' => 'إرشادات لاختيار نطاق تنظيف مناسب للمكاتب والفنادق والمجمعات والمرافق التجارية.', 'icon' => 'fa-broom', 'route' => route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah')],
-                ['title' => 'صيانة المباني وMEP', 'summary' => 'نقاط مراجعة للتكييف والكهرباء والسباكة والصيانة التصحيحية قبل اعتماد نطاق العمل.', 'icon' => 'fa-screwdriver-wrench', 'route' => route('frontend_Service_Single', 'maintenance-operation-services')],
-                ['title' => 'إدارة المرافق المتكاملة', 'summary' => 'ربط الخدمات الصلبة والناعمة والقوى العاملة والتنظيف ضمن مسار تشغيل واحد قابل للمراجعة.', 'icon' => 'fa-layer-group', 'route' => route('frontend_Service_Single', 'facilities-management')],
-                ['title' => 'طلب عرض سعر واضح', 'summary' => 'حدد المدينة ونوع المنشأة والعدد والمدة والجدول حتى يستلم فريق PSFM طلباً قابلاً للتسعير.', 'icon' => 'fa-file-signature', 'route' => route('frontend_Contact_Index')],
+                ['title' => 'دليل إدارة المرافق في جدة', 'summary' => 'نقاط عملية للشركات التي تحتاج إلى تشغيل موثوق ودعم محلي من PSFM في جدة.', 'icon' => 'fa-building-circle-check', 'route' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah'))],
+                ['title' => 'توريد القوى العاملة في جدة', 'summary' => 'كيفية تحديد الأدوار والعدد والمدة قبل طلب عرض سعر لتوريد القوى العاملة.', 'icon' => 'fa-users-gear', 'route' => $localizedUrl(route('frontend_Locations_Single', 'manpower-supply-company-jeddah'))],
+                ['title' => 'التنظيف التجاري في جدة', 'summary' => 'إرشادات لاختيار نطاق تنظيف مناسب للمكاتب والفنادق والمجمعات والمرافق التجارية.', 'icon' => 'fa-broom', 'route' => $localizedUrl(route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah'))],
+                ['title' => 'صيانة المباني وMEP', 'summary' => 'نقاط مراجعة للتكييف والكهرباء والسباكة والصيانة التصحيحية قبل اعتماد نطاق العمل.', 'icon' => 'fa-screwdriver-wrench', 'route' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+                ['title' => 'إدارة المرافق المتكاملة', 'summary' => 'ربط الخدمات الصلبة والناعمة والقوى العاملة والتنظيف ضمن مسار تشغيل واحد قابل للمراجعة.', 'icon' => 'fa-layer-group', 'route' => $localizedUrl(route('frontend_Service_Single', 'facilities-management'))],
+                ['title' => 'طلب عرض سعر واضح', 'summary' => 'حدد المدينة ونوع المنشأة والعدد والمدة والجدول حتى يستلم فريق PSFM طلباً قابلاً للتسعير.', 'icon' => 'fa-file-signature', 'route' => $localizedUrl(route('frontend_Contact_Index'))],
             ]
             : [
-                ['title' => 'Jeddah Facility Management Guide', 'summary' => 'Practical points for businesses that need reliable operations and local PSFM support in Jeddah.', 'icon' => 'fa-building-circle-check', 'route' => route('frontend_Locations_Single', 'facility-management-company-jeddah')],
-                ['title' => 'Manpower Supply in Jeddah', 'summary' => 'How to define roles, quantity, schedule, and contract duration before requesting manpower support.', 'icon' => 'fa-users-gear', 'route' => route('frontend_Locations_Single', 'manpower-supply-company-jeddah')],
-                ['title' => 'Commercial Cleaning in Jeddah', 'summary' => 'Guidance for choosing the right cleaning scope for offices, hotels, compounds, and commercial facilities.', 'icon' => 'fa-broom', 'route' => route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah')],
-                ['title' => 'Building Maintenance and MEP', 'summary' => 'Checklist points for HVAC, electrical, plumbing, and corrective maintenance before approving a scope.', 'icon' => 'fa-screwdriver-wrench', 'route' => route('frontend_Service_Single', 'maintenance-operation-services')],
-                ['title' => 'Integrated Facility Support', 'summary' => 'Connect hard FM, soft FM, manpower, and cleaning requirements through one reviewable operating path.', 'icon' => 'fa-layer-group', 'route' => route('frontend_Service_Single', 'facilities-management')],
-                ['title' => 'Prepare a Clear Quotation Request', 'summary' => 'Share the city, facility type, headcount, duration, and schedule so PSFM can review a quote-ready enquiry.', 'icon' => 'fa-file-signature', 'route' => route('frontend_Contact_Index')],
+                ['title' => 'Jeddah Facility Management Guide', 'summary' => 'Practical points for businesses that need reliable operations and local PSFM support in Jeddah.', 'icon' => 'fa-building-circle-check', 'route' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah'))],
+                ['title' => 'Manpower Supply in Jeddah', 'summary' => 'How to define roles, quantity, schedule, and contract duration before requesting manpower support.', 'icon' => 'fa-users-gear', 'route' => $localizedUrl(route('frontend_Locations_Single', 'manpower-supply-company-jeddah'))],
+                ['title' => 'Commercial Cleaning in Jeddah', 'summary' => 'Guidance for choosing the right cleaning scope for offices, hotels, compounds, and commercial facilities.', 'icon' => 'fa-broom', 'route' => $localizedUrl(route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah'))],
+                ['title' => 'Building Maintenance and MEP', 'summary' => 'Checklist points for HVAC, electrical, plumbing, and corrective maintenance before approving a scope.', 'icon' => 'fa-screwdriver-wrench', 'route' => $localizedUrl(route('frontend_Service_Single', 'maintenance-operation-services'))],
+                ['title' => 'Integrated Facility Support', 'summary' => 'Connect hard FM, soft FM, manpower, and cleaning requirements through one reviewable operating path.', 'icon' => 'fa-layer-group', 'route' => $localizedUrl(route('frontend_Service_Single', 'facilities-management'))],
+                ['title' => 'Prepare a Clear Quotation Request', 'summary' => 'Share the city, facility type, headcount, duration, and schedule so PSFM can review a quote-ready enquiry.', 'icon' => 'fa-file-signature', 'route' => $localizedUrl(route('frontend_Contact_Index'))],
             ];
         $blogIndexFaqs = $blogIndexFaqs ?? ($isArabic
             ? [
@@ -360,14 +435,14 @@
             ]);
         $blogQuickPaths = $isArabic
             ? [
-                ['title' => 'راجع نطاق الخدمات', 'summary' => 'ابدأ من خطوط خدمات PSFM لاختيار إدارة المرافق أو القوى العاملة أو التنظيف أو الصيانة.', 'icon' => 'fa-layer-group', 'route' => route('frontend_Service_Index')],
-                ['title' => 'جهز طلب عرض سعر', 'summary' => 'أرسل المدينة ونوع الموقع والعدد والمدة والجدول ليصل الطلب إلى فريق المبيعات بشكل واضح.', 'icon' => 'fa-file-signature', 'route' => route('frontend_Rfq_Index')],
-                ['title' => 'تحدث مع الفريق', 'summary' => 'للاستفسارات العاجلة أو نطاق العمل غير المكتمل، تواصل مع PSFM مباشرة.', 'icon' => 'fa-headset', 'route' => route('frontend_Contact_Index')],
+                ['title' => 'راجع نطاق الخدمات', 'summary' => 'ابدأ من خطوط خدمات PSFM لاختيار إدارة المرافق أو القوى العاملة أو التنظيف أو الصيانة.', 'icon' => 'fa-layer-group', 'route' => $localizedUrl(route('frontend_Service_Index'))],
+                ['title' => 'جهز طلب عرض سعر', 'summary' => 'أرسل المدينة ونوع الموقع والعدد والمدة والجدول ليصل الطلب إلى فريق المبيعات بشكل واضح.', 'icon' => 'fa-file-signature', 'route' => $localizedUrl(route('frontend_Rfq_Index'))],
+                ['title' => 'تحدث مع الفريق', 'summary' => 'للاستفسارات العاجلة أو نطاق العمل غير المكتمل، تواصل مع PSFM مباشرة.', 'icon' => 'fa-headset', 'route' => $localizedUrl(route('frontend_Contact_Index'))],
             ]
             : [
-                ['title' => 'Review Service Scope', 'summary' => 'Start with PSFM service lines to choose facility management, manpower, cleaning, or maintenance support.', 'icon' => 'fa-layer-group', 'route' => route('frontend_Service_Index')],
-                ['title' => 'Prepare an RFQ', 'summary' => 'Share city, site type, headcount, duration, and schedule so the sales team receives a quote-ready request.', 'icon' => 'fa-file-signature', 'route' => route('frontend_Rfq_Index')],
-                ['title' => 'Speak With PSFM', 'summary' => 'For urgent enquiries or incomplete scopes, contact PSFM directly and our team will guide the next step.', 'icon' => 'fa-headset', 'route' => route('frontend_Contact_Index')],
+                ['title' => 'Review Service Scope', 'summary' => 'Start with PSFM service lines to choose facility management, manpower, cleaning, or maintenance support.', 'icon' => 'fa-layer-group', 'route' => $localizedUrl(route('frontend_Service_Index'))],
+                ['title' => 'Prepare an RFQ', 'summary' => 'Share city, site type, headcount, duration, and schedule so the sales team receives a quote-ready request.', 'icon' => 'fa-file-signature', 'route' => $localizedUrl(route('frontend_Rfq_Index'))],
+                ['title' => 'Speak With PSFM', 'summary' => 'For urgent enquiries or incomplete scopes, contact PSFM directly and our team will guide the next step.', 'icon' => 'fa-headset', 'route' => $localizedUrl(route('frontend_Contact_Index'))],
             ];
     @endphp
 
@@ -376,9 +451,9 @@
         <div class="site-breadcrumb-wrapper"
              style="--psfm-breadcrumb-bg: url({{ \App\Support\PsfmMedia::websiteHeroImage() }})">
             <div class="container">
-                <h2 class="breadcrumb-title">{{ $isArabic ? 'الرؤى والتحديثات' : 'Insights & Updates' }}</h2>
+                <h1 class="breadcrumb-title">{{ $isArabic ? 'الرؤى والتحديثات' : 'Insights & Updates' }}</h1>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ $isArabic ? 'الرئيسية' : 'Home' }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ $isArabic ? 'الرئيسية' : 'Home' }}</a></li>
                     <li class="active">{{ $isArabic ? 'المدونة' : 'Blog' }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">
@@ -403,9 +478,9 @@
                 <div class="col-lg-6 mx-auto">
                     <div class="site-heading text-center">
                         <span class="site-title-tagline">{{ $isArabic ? 'الرؤى والتحديثات' : 'Insights & Updates' }}</span>
-                        <h1 class="site-title">
+                        <h2 class="site-title">
                             {!! $isArabic ? 'رؤى تشغيلية و<span>تحديثات الخدمات</span>' : 'Operational Insights & <span>Service Updates</span>' !!}
-                        </h1>
+                        </h2>
                         <p>{{ $isArabic ? 'اقرأ مقالات وملاحظات عملية وتحديثات مرتبطة بإدارة المرافق ودعم القوى العاملة والعمليات الفنية.' : 'Read articles, service notes, and practical updates related to facility management, manpower support, and technical operations.' }}</p>
                     </div>
                 </div>
@@ -486,7 +561,7 @@
                                         {{ $isArabic ? 'اقرأ المقال' : 'Read the Article' }}
                                         <i class="far fa-arrow-right" aria-hidden="true"></i>
                                     </a>
-                                    <a class="blog-quote-link" href="{{ route('frontend_Contact_Index') }}" data-psfm-event="quote_click" data-psfm-cta="blog_index_card_quote">
+                                    <a class="blog-quote-link" href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" data-psfm-event="quote_click" data-psfm-cta="blog_index_card_quote">
                                         {{ $isArabic ? 'طلب عرض سعر' : 'Request quote' }}
                                         <i class="far fa-arrow-right" aria-hidden="true"></i>
                                     </a>
@@ -496,6 +571,31 @@
                     </div>
                 @endforeach
             </div>
+
+            @if ($blogs->isEmpty())
+                <section class="psfm-blog-empty-state" aria-labelledby="psfm-blog-empty-heading">
+                    <div>
+                        <h2 id="psfm-blog-empty-heading">
+                            {{ $isArabic ? 'رؤى PSFM قيد المراجعة التحريرية' : 'PSFM Insights Are Under Editorial Review' }}
+                        </h2>
+                        <p>
+                            {{ $isArabic
+                                ? 'لا توجد مقالات منشورة حالياً في قاعدة البيانات المحلية. يمكن للعملاء متابعة نطاق الخدمات أو إرسال طلب عرض سعر بينما يراجع فريق PSFM محتوى المدونة قبل النشر.'
+                                : 'No published articles are available in the current local database. Clients can continue to service scope or submit a quotation request while PSFM reviews blog content before publication.' }}
+                        </p>
+                    </div>
+                    <div class="psfm-blog-empty-actions">
+                        <a href="{{ $localizedUrl(route('frontend_Service_Index')) }}">
+                            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                            {{ $isArabic ? 'استعرض الخدمات' : 'Review Services' }}
+                        </a>
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}">
+                            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                            {{ $isArabic ? 'تواصل مع PSFM' : 'Contact PSFM' }}
+                        </a>
+                    </div>
+                </section>
+            @endif
 
             {{ $blogs->links('vendor.pagination.bootstrap-5') }}
 

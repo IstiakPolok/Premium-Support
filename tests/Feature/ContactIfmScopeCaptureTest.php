@@ -34,11 +34,15 @@ class ContactIfmScopeCaptureTest extends TestCase
 
     public function test_contact_form_captures_turnkey_ifm_scope_details(): void
     {
-        $response = $this->post('/contact', [
+        $email = 'procurement+' . str_replace('.', '', (string) microtime(true)) . '@premium-sa.com';
+        $phone = '+96651' . random_int(1000000, 9999999);
+        $clientIp = '198.51.' . random_int(1, 254) . '.' . random_int(1, 254);
+
+        $response = $this->withServerVariables(['REMOTE_ADDR' => $clientIp])->post('/contact', [
             'name' => 'Sindalah Procurement Team',
             'company_name' => 'Sindalah Operations Co',
-            'email' => 'procurement@premium-sa.com',
-            'phone' => '+966510502531',
+            'email' => $email,
+            'phone' => $phone,
             'service_market' => 'saudi-arabia',
             'address' => 'NEOM / Tabuk Region remote site',
             'purpose' => 'quotation',
@@ -52,12 +56,13 @@ class ContactIfmScopeCaptureTest extends TestCase
             'engagement_type' => 'Monthly Contract',
             'messages' => 'Please prepare a turnkey IFM quotation review and do not limit the scope to basic manpower only.',
             'source_page' => 'https://premium-sa.com/rfq',
+            'client_ip' => $clientIp,
         ]);
 
         $response->assertRedirect();
         $response->assertSessionHas('success_message');
 
-        $contact = Contact::where('email', 'procurement@premium-sa.com')->firstOrFail();
+        $contact = Contact::where('email', $email)->firstOrFail();
         $context = json_decode($contact->submitted_context, true);
 
         $this->assertSame('Integrated Facility Management (IFM)', $contact->reason);
@@ -71,7 +76,27 @@ class ContactIfmScopeCaptureTest extends TestCase
         $this->assertSame('Integrated Facility Management (IFM)', $lead->service_requested);
         $this->assertStringContainsString('remote site', $lead->district_site_location);
         $this->assertStringContainsString('equipment, consumables', $lead->message);
+        $this->assertSame($clientIp, $lead->ip_address);
 
         Queue::assertPushed(DeliverLeadNotification::class);
+    }
+
+    public function test_contact_form_renders_mobile_friendly_accessible_controls(): void
+    {
+        $response = $this->get(route('frontend_Contact_Index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('name="name" id="fname" placeholder="Full Name" autocomplete="name" required', false)
+            ->assertSee('name="company_name" id="company_name" placeholder="Company Name" autocomplete="organization"', false)
+            ->assertSee('type="email" name="email" id="email" placeholder="Email Address" autocomplete="email"', false)
+            ->assertSee('type="tel" name="phone" id="phone" placeholder="Phone Number" autocomplete="tel" inputmode="tel"', false)
+            ->assertSee('id="service_market" name="service_market" autocomplete="off" required', false)
+            ->assertSee('id="address" name="address"', false)
+            ->assertSee('autocomplete="address-level2" required', false)
+            ->assertSee('name="manpower_quantity" id="manpower_quantity"', false)
+            ->assertSee('autocomplete="off" inputmode="numeric"', false)
+            ->assertSee('name="ifm_scope_details" id="ifm_scope_details"', false)
+            ->assertSee('name="messages" id="messages" rows="3" minlength="15" placeholder="Message" autocomplete="off" required', false);
     }
 }

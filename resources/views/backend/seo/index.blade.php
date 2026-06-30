@@ -34,7 +34,7 @@
                 <div class="card rounded-3">
                     <!-- Tab -->
                     <div class="card-body">
-                        <img src="{{ asset('/media/about') . '/' . $seo->image }}" alt="1" class="rounded img-fluid"
+                        <img src="{{ asset('/media/about') . '/' . $seo->image }}" alt="{{ $seo->title ?? 'PSFM SEO image preview' }}" class="rounded img-fluid"
                             style="height: 150px">
                         <hr>
                         <b>Title</b><br>

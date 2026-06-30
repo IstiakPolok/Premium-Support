@@ -18,6 +18,12 @@
                 </a>
             </div>
         </div>
+        <div class="local-contact-row psfm-contact-support-standalone" role="note">
+            <i class="fa-solid fa-headset" aria-hidden="true"></i>
+            <div>
+                <span>{{ __('site.contact.support_line') }}</span>
+            </div>
+        </div>
         <div class="local-contact-row">
             <i class="fab fa-whatsapp"></i>
             <div>

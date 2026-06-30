@@ -99,6 +99,22 @@ class LocalSeoNapSchemaTest extends TestCase
         }
     }
 
+    public function test_404_page_is_noindex_without_canonical_hreflang_or_schema(): void
+    {
+        $response = $this->get('/missing-psfm-page-for-seo-safety-test');
+        $content = $response->getContent();
+
+        $response
+            ->assertNotFound()
+            ->assertSee('<meta name="robots" content="noindex,follow" />', false)
+            ->assertSee('Page Not Found | PSFM', false);
+
+        $this->assertDoesNotMatchRegularExpression('/<link[^>]+rel=["\']canonical["\']/i', $content);
+        $this->assertDoesNotMatchRegularExpression('/<link[^>]+hreflang=["\'](?:en|ar|x-default)/i', $content);
+        $this->assertDoesNotMatchRegularExpression('/<meta[^>]+property=["\']og:url["\']/i', $content);
+        $this->assertStringNotContainsString('application/ld+json', $content);
+    }
+
     private function localBusinessSchemaFrom(string $content): array
     {
         preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/is', $content, $matches);

@@ -10,7 +10,10 @@ class ProtectedMediaController extends Controller
 {
     private const DIRECTORIES = [
         'contact' => 'media/contact',
-        'job-application' => 'media/job-applie',
+        'job-application' => [
+            'media/career-applications',
+            'media/job-applie',
+        ],
         'vendor-registration' => 'media/vendor-registration',
     ];
 
@@ -21,10 +24,16 @@ class ProtectedMediaController extends Controller
         $safeFilename = basename($filename);
         abort_if($safeFilename === '' || $safeFilename !== $filename, 404);
 
-        $directory = base_path(self::DIRECTORIES[$category]);
-        $path = $directory . DIRECTORY_SEPARATOR . $safeFilename;
+        $path = null;
+        foreach ((array) self::DIRECTORIES[$category] as $directory) {
+            $candidate = base_path($directory) . DIRECTORY_SEPARATOR . $safeFilename;
+            if (File::isFile($candidate)) {
+                $path = $candidate;
+                break;
+            }
+        }
 
-        abort_unless(File::isFile($path), 404);
+        abort_unless($path, 404);
 
         $response = response()->file($path, [
             'X-Robots-Tag' => 'noindex, nofollow, noarchive',

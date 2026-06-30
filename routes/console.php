@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminSettings\SettingsSitemapController;
 use App\Models\AiApprovalHistory;
 use App\Models\AiApprovalItem;
 use App\Models\AiDecisionEvidence;
+use App\Models\Blog;
 use App\Models\Lead;
 use App\Models\ProgrammaticSeoPage;
 use App\Models\SeoGenerationLog;
@@ -15,14 +16,63 @@ use App\Support\PsfmMetaServicesCatalogueExporter;
 use App\Support\PublicSeoTitleAuditService;
 use App\Models\SeoAutomationSetting;
 use App\Services\PsfmSaudiBlogDraftBatchService;
+use App\Services\OpenAiResponsesClient;
 use App\Services\SeoBlogDraftGenerator;
 use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Schedule;
 use Symfony\Component\Process\Process;
+
+Artisan::command('psfm:ai-contract-smoke {--dry-run}', function (OpenAiResponsesClient $openAi) {
+    if (!$this->option('dry-run')) {
+        $this->warn('This smoke command is intentionally dry-run only. Re-run with --dry-run.');
+
+        return 1;
+    }
+
+    $payloads = [
+        'public_assistant' => [
+            'model' => config('psfm_ai.models.public', config('psfm_ai.model', 'gpt-5.5')),
+            'instructions' => 'PSFM public assistant contract smoke payload.',
+            'input' => 'Need a quotation for cleaning service in Jeddah.',
+            'max_output_tokens' => config('psfm_ai.public.max_output_tokens', config('psfm_ai.max_output_tokens', 420)),
+        ],
+        'structured_crm' => [
+            'model' => config('psfm_ai.models.crm', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
+            'instructions' => 'Return JSON only for internal PSFM review.',
+            'input' => [[
+                'role' => 'user',
+                'content' => json_encode(['lead_id' => 'dry-run', 'service' => 'Facility Management']),
+            ]],
+            'text' => $openAi->jsonSchemaTextFormat('psfm_ai_contract_smoke', [
+                'type' => 'object',
+                'additionalProperties' => false,
+                'properties' => [
+                    'summary' => ['type' => 'string'],
+                    'manual_review_required' => ['type' => 'boolean'],
+                ],
+                'required' => ['summary', 'manual_review_required'],
+            ]),
+        ],
+    ];
+
+    foreach ($payloads as $name => $payload) {
+        $this->line($name . ': ' . json_encode([
+            'model' => $payload['model'] ?? null,
+            'has_input' => array_key_exists('input', $payload),
+            'has_text_schema' => array_key_exists('text', $payload),
+            'max_output_tokens' => $payload['max_output_tokens'] ?? null,
+        ], JSON_UNESCAPED_SLASHES));
+    }
+
+    $this->info('PSFM AI contract smoke dry-run completed without calling OpenAI.');
+
+    return 0;
+})->purpose('Validate PSFM AI request payload contracts without calling OpenAI.');
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -114,6 +164,81 @@ Artisan::command('psfm:prepare-saudi-blog-drafts {--count=50} {--schedule-start=
 
     return 0;
 })->purpose('Prepare EN/AR Saudi service blog drafts for admin review without publishing or touching old SEO structure.');
+
+Artisan::command('psfm:publish-scheduled-blogs {--dry-run}', function () {
+    if (!Schema::hasTable('blogs') || !Schema::hasColumn('blogs', 'scheduled_publish_at')) {
+        $this->warn('Blog scheduling columns are not available.');
+
+        return 0;
+    }
+
+    $now = Carbon::now('Asia/Riyadh');
+    $query = Blog::query()
+        ->where('status', '!=', 1)
+        ->whereNotNull('scheduled_publish_at')
+        ->where('scheduled_publish_at', '<=', $now);
+
+    if (Schema::hasColumn('blogs', 'schedule_status')) {
+        $query->where('schedule_status', 'scheduled_for_publish');
+    }
+
+    $blogs = $query->orderBy('scheduled_publish_at')->limit(25)->get();
+
+    if ($blogs->isEmpty()) {
+        $this->info('No scheduled blogs are due for publishing.');
+
+        return 0;
+    }
+
+    foreach ($blogs as $blog) {
+        $this->line("Publishing scheduled blog: {$blog->id} - {$blog->title}");
+        $filename = basename(trim((string) ($blog->image ?? '')));
+        $issues = [];
+
+        if ($filename === '' || in_array(strtolower($filename), ['default.png', 'banner.png', 'logo.png'], true)) {
+            $issues[] = 'missing or placeholder image';
+        } elseif (!File::exists(base_path('media/blog/' . $filename))) {
+            $issues[] = 'image file not found';
+        }
+
+        if (Schema::hasColumn('blogs', 'image_alt') && blank($blog->image_alt ?? null)) {
+            $issues[] = 'missing image alt text';
+        }
+
+        if ($issues !== []) {
+            $this->warn("Blocked scheduled blog {$blog->id}: " . implode(', ', $issues));
+
+            if (! $this->option('dry-run') && Schema::hasColumn('blogs', 'schedule_status')) {
+                $blog->update(['schedule_status' => 'schedule_blocked_media_review']);
+            }
+
+            continue;
+        }
+
+        if ($this->option('dry-run')) {
+            continue;
+        }
+
+        $data = [
+            'status' => 1,
+            'scheduled_publish_at' => null,
+        ];
+
+        if (Schema::hasColumn('blogs', 'meta_robots')) {
+            $data['meta_robots'] = 'index,follow';
+        }
+
+        if (Schema::hasColumn('blogs', 'schedule_status')) {
+            $data['schedule_status'] = 'published_by_schedule';
+        }
+
+        $blog->update($data);
+    }
+
+    $this->info(($this->option('dry-run') ? 'Dry run checked' : 'Published') . ' scheduled blogs: ' . $blogs->count());
+
+    return 0;
+})->purpose('Publish approved blogs whose scheduled publish date is due.');
 
 Artisan::command('psfm:seo-safe-next-steps-review {--dry-run}', function () {
     foreach (['ai_approval_items', 'ai_approval_histories', 'ai_decision_evidence', 'seo_generation_logs'] as $table) {
@@ -540,6 +665,7 @@ Schedule::command('psfm:crm-sales-assist --limit=250')->dailyAt('03:10')->timezo
 Schedule::command('psfm:crm-followup-digest')->dailyAt('08:00')->timezone('Asia/Riyadh')->withoutOverlapping();
 Schedule::command('psfm:daily-operations-assistant')->dailyAt('08:30')->timezone('Asia/Riyadh')->withoutOverlapping();
 Schedule::command('psfm:media-speed-scan --type=scheduled')->weeklyOn(1, '05:40')->timezone('Asia/Riyadh')->withoutOverlapping();
+Schedule::command('psfm:publish-scheduled-blogs')->everyTenMinutes()->timezone('Asia/Riyadh')->withoutOverlapping();
 $seoGenerationTime = '09:00';
 try {
     if (Schema::hasTable('seo_automation_settings')) {

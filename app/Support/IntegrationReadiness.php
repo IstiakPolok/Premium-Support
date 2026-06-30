@@ -34,7 +34,8 @@ class IntegrationReadiness
         $presentCount = count($requiredEnv) - count($missingEnv);
 
         $status = match (true) {
-            count($requiredEnv) > 0 && count($missingEnv) === 0 => 'configured',
+            count($requiredEnv) === 0 => 'configured',
+            count($missingEnv) === 0 => 'configured',
             $presentCount > 0 && count($missingEnv) > 0 => 'error',
             default => 'missing',
         };
@@ -45,9 +46,9 @@ class IntegrationReadiness
             'category' => (string) ($tool['category'] ?? 'Business tool'),
             'status' => $status,
             'status_label' => match ($status) {
-                'configured' => 'Configured',
-                'error' => 'Partial / needs review',
-                default => 'Missing',
+                'configured' => count($requiredEnv) === 0 ? 'Review ready' : 'Configured',
+                'error' => 'Setup review',
+                default => 'Planning only',
             },
             'tone' => match ($status) {
                 'configured' => 'success',

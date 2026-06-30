@@ -116,6 +116,32 @@ class AiAssistantOpenAiTest extends TestCase
         });
     }
 
+    public function test_message_uses_arabic_interface_locale_for_neutral_input(): void
+    {
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::response([
+                'output_text' => 'يمكن لفريق PSFM مراجعة طلبك. يرجى مشاركة نوع الخدمة والمدينة.',
+            ], 200),
+        ]);
+
+        $this->postJson('/ai-assistant/message', [
+            'message' => '12345',
+            'locale' => 'ar',
+            'page_url' => 'https://premium-sa.com/contact',
+        ])
+            ->assertOk()
+            ->assertJson([
+                'fallback' => false,
+            ]);
+
+        Http::assertSent(function ($request) {
+            $data = $request->data();
+
+            return str_contains($data['instructions'], 'Use Arabic for this reply.')
+                && str_contains($data['instructions'], 'Current page URL context: https://premium-sa.com/contact.');
+        });
+    }
+
     public function test_message_falls_back_when_provider_returns_error(): void
     {
         Http::fake([

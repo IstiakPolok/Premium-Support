@@ -108,15 +108,16 @@
         $serviceScope = $landingPage['service_scope'] ?? [];
         $procurementChecklist = $landingPage['procurement_checklist'] ?? [];
         $landingContactUrl = \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index') . '?service=' . urlencode($landingPage['headline']) . '&location=' . urlencode($landingPage['city'] ?? 'Saudi Arabia'), app()->getLocale());
+        $localizedUrl = fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $isCanonicalManpowerLanding = in_array($slug, ['manpower-supply-company-riyadh', 'manpower-supply-company-jeddah'], true);
     @endphp
 
     <div class="site-breadcrumb psfm-corporate-breadcrumb {{ $isCanonicalManpowerLanding ? 'psfm-manpower-conversion-breadcrumb' : '' }}">
         <div class="site-breadcrumb-wrapper" style="--psfm-breadcrumb-bg: url({{ \App\Support\PsfmMedia::websiteHeroImage() }})">
             <div class="container">
-                <h2 class="breadcrumb-title">{{ $landingPage['headline'] }}</h2>
+                <h1 class="breadcrumb-title">{{ $landingPage['headline'] }}</h1>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li><a href="{{ $breadcrumbParentUrl }}">{{ $breadcrumbParentName }}</a></li>
                     <li class="active">{{ $landingPage['headline'] }}</li>
                 </ul>
@@ -147,7 +148,7 @@
                     <div class="col-lg-7">
                         <div class="seo-card seo-hero">
                             <span class="seo-kicker">{{ __('site.seo_landing.hero_kicker') }}</span>
-                            <h1>{{ $landingPage['headline'] }}</h1>
+                            <p class="seo-section-title mb-3">{{ $landingPage['headline'] }}</p>
                             <p>{{ $landingPage['summary'] }}</p>
                             @if (!empty($landingPage['arabic_support']))
                                 <p class="seo-arabic-support" dir="rtl">{{ $landingPage['arabic_support'] }}</p>
@@ -189,6 +190,7 @@
                 ? 'تساعد PSFM العملاء على تحويل متطلبات الخدمة المحلية إلى نطاق واضح يشمل نوع المنشأة، جدول التشغيل، القوى العاملة، الإشراف، السلامة، والاستجابة المطلوبة.'
                 : 'PSFM helps clients turn local service requirements into a clear scope covering facility type, operating schedule, manpower, supervision, safety, and required response.',
             'ctaUrl' => $landingContactUrl . '&purpose=scope-review',
+            'secondaryUrl' => $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah')),
         ])
 
         @if (str_contains(strtolower($slug), 'jeddah'))
@@ -231,9 +233,9 @@
                             @endforeach
                         </div>
                         <div class="jeddah-buyer-actions">
-                            <a href="{{ route('frontend_Locations_Single', 'facility-management-company-jeddah') }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_link">{{ app()->getLocale() === 'ar' ? 'شركة إدارة مرافق في جدة' : 'Facility Management Company in Jeddah' }}</a>
-                            <a href="{{ route('frontend_Locations_Single', 'manpower-supply-company-jeddah') }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_link">{{ app()->getLocale() === 'ar' ? 'توريد عمالة في جدة' : 'Manpower Supply Company in Jeddah' }}</a>
-                            <a href="{{ route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah') }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_link">{{ app()->getLocale() === 'ar' ? 'تنظيف تجاري في جدة' : 'Commercial Cleaning in Jeddah' }}</a>
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'facility-management-company-jeddah')) }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_facility_management">{{ app()->getLocale() === 'ar' ? 'شركة إدارة مرافق في جدة' : 'Facility Management Company in Jeddah' }}</a>
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'manpower-supply-company-jeddah')) }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_manpower_supply">{{ app()->getLocale() === 'ar' ? 'توريد عمالة في جدة' : 'Manpower Supply Company in Jeddah' }}</a>
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah')) }}" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_jeddah_buyer_commercial_cleaning">{{ app()->getLocale() === 'ar' ? 'تنظيف تجاري في جدة' : 'Commercial Cleaning in Jeddah' }}</a>
                             <a href="{{ $landingContactUrl . '&purpose=jeddah-quotation' }}" data-psfm-event="quote_click" data-psfm-cta="service_area_jeddah_quote">{{ app()->getLocale() === 'ar' ? 'اطلب عرض جدة' : 'Request Jeddah Quote' }}</a>
                         </div>
                     </div>
@@ -384,7 +386,7 @@
                                     @php
                                         $pathUrl = $landingContactUrl . '&purpose=' . urlencode($path['purpose'] ?? \Illuminate\Support\Str::slug($path['label']));
                                     @endphp
-                                    <a href="{{ $pathUrl }}" class="seo-link-card" data-psfm-event="conversion_path_click" data-psfm-cta="service_area_conversion_path">
+                                    <a href="{{ $pathUrl }}" class="seo-link-card" data-psfm-event="conversion_path_click" data-psfm-cta="service_area_conversion_path_{{ $loop->iteration }}">
                                         <h3>{{ $path['label'] }}</h3>
                                         <p>{{ $path['description'] }}</p>
                                     </a>
@@ -403,7 +405,7 @@
                         <h2 class="seo-section-title">{{ __('site.seo_landing.related_services') }}</h2>
                         <div class="seo-link-grid">
                             @foreach ($services as $service)
-                                <a href="{{ route('frontend_Service_Single', $service->slug) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="service_area_related_service" data-psfm-service="{{ $service->slug }}">
+                                <a href="{{ $localizedUrl(route('frontend_Service_Single', $service->slug)) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="service_area_related_service_{{ $service->slug }}" data-psfm-service="{{ $service->slug }}">
                                     <h3>{{ data_get($serviceNames, $service->slug, $service->title) }}</h3>
                                     <p>{{ \App\Support\PublicBlogContent::publicSummary(data_get($serviceSummaries, $service->slug, $service->sort_description)) }}</p>
                                 </a>
@@ -434,11 +436,11 @@
                 <div class="seo-card">
                     <h2 class="seo-section-title">{{ __('site.seo_landing.internal_links') }}</h2>
                     <div class="seo-link-grid">
-                        <a href="{{ route('home_Index') }}" class="seo-link-card">
+                        <a href="{{ $localizedUrl(route('home_Index')) }}" class="seo-link-card">
                             <h3>{{ __('site.navigation.home') }}</h3>
                             <p>{{ __('site.seo_landing.home_link_copy') }}</p>
                         </a>
-                        <a href="{{ route('frontend_Service_Index') }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="service_area_internal_services">
+                        <a href="{{ $localizedUrl(route('frontend_Service_Index')) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="service_area_internal_services">
                             <h3>{{ __('site.navigation.services') }}</h3>
                             <p>{{ __('site.seo_landing.services_link_copy') }}</p>
                         </a>
@@ -447,7 +449,7 @@
                             <p>{{ __('site.seo_landing.contact_link_copy') }}</p>
                         </a>
                         @foreach (($relatedLocationPages ?? collect())->take(3) as $relatedSlug => $relatedPage)
-                            <a href="{{ route('frontend_Locations_Single', ['location' => $relatedSlug]) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_related_location">
+                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', ['location' => $relatedSlug])) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="service_area_related_location_{{ $relatedSlug }}">
                                 <h3>{{ $relatedPage['headline'] }}</h3>
                                 <p>{{ $relatedPage['meta_description'] }}</p>
                             </a>

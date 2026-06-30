@@ -47,7 +47,14 @@ class AdminServiceBookingWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Service Booking')
             ->assertSee('QA TEST - DO NOT PUBLISH Service Booking')
-            ->assertSee('Quality 84/100');
+            ->assertSee('Quality 84/100')
+            ->assertSee('serviceBookingStatusDropdown' . $booking->id, false)
+            ->assertSee('aria-label="Change status for service booking ' . $booking->id . '"', false);
+
+        $content = (string) file_get_contents(resource_path('views/backend/services/booking.blade.php'));
+
+        $this->assertStringNotContainsString('href="#"', $content);
+        $this->assertStringContainsString('serviceBookingStatusDropdown{{ $item->id }}', $content);
 
         $this
             ->actingAs($this->admin(), 'admin')

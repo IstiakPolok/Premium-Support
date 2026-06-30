@@ -7,7 +7,7 @@
                 <!-- Page header -->
                 <div class="pb-3 mb-3 border-bottom d-md-flex align-items-center justify-content-between">
                     <div class="mb-2 mb-lg-0">
-                        <h1 class="mb-0 h2 fw-bold">countrys </h1>
+                        <h1 class="mb-0 h2 fw-bold">Countries</h1>
                         <!-- Breadcrumb -->
                         <nav aria-label="breadcrumb">
                             <ol class="breadcrumb">
@@ -15,14 +15,12 @@
                                     <a href="{{ route('backend_Home_Index') }}">Dashboard</a>
                                 </li>
                                 <li class="breadcrumb-item active" aria-current="page">
-                                    countrys
+                                    Countries
                                 </li>
                             </ol>
                         </nav>
                     </div>
-                    <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Country_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add Country
                         </a>
@@ -58,15 +56,18 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Country_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
-                            <span class="pt-2 position-absolute ps-3 search-icon">
-                                <i class="fe fe-search"></i>
-                            </span>
-                            <input type="search" name="search" class="form-control ps-6" placeholder="Filter Item">
-                            <button class="input-group-text btn btn-primary" type="submit">
+                            class="d-flex flex-column flex-md-row gap-2 align-items-stretch col-12">
+                            <div class="position-relative flex-grow-1">
+                                <span class="pt-2 position-absolute ps-3 search-icon">
+                                    <i class="fe fe-search"></i>
+                                </span>
+                                <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
+                                    placeholder="Search country name, code, or phone code" aria-label="Search country records">
+                            </div>
+                            <button class="btn btn-primary" type="submit" aria-label="Search country records">
                                 <i class="fa-solid fa-search"></i>
                             </button>
-                            <a href="{{ route('backend_Country_Index') }}" class="btn btn-dark">
+                            <a href="{{ route('backend_Country_Index') }}" class="btn btn-dark" aria-label="Reset country search">
                                 <i class="fa-solid fa-arrow-rotate-right"></i>
                             </a>
                         </form>
@@ -96,12 +97,12 @@
                                 </thead>
                                 <tbody>
                                     <!-- Table body -->
-                                    @foreach ($countries as $item)
+                                    @forelse ($countries as $item)
                                         <tr>
                                             <td>
                                                 <div class="form-check">
-                                                    <input type="checkbox" class="form-check-input" id="productOne">
-                                                    <label class="form-check-label" for="productOne"></label>
+                                                    <input type="checkbox" class="form-check-input" id="countryRow{{ $item->id }}">
+                                                    <label class="form-check-label" for="countryRow{{ $item->id }}"></label>
                                                 </div>
                                             </td>
                                             <td>
@@ -117,22 +118,22 @@
                                                 {{ $item->phonecode }}
                                             </td>
                                             <td>
-                                                @if ($item->status == 1)
+                                                @if ((int) $item->status === 1)
                                                     <span class="badge bg-success badge-dot me-1"></span> Active
-                                                @elseif ($item->status == 2)
+                                                @elseif ((int) $item->status === 2)
                                                     <span class="badge bg-info badge-dot me-1"></span> Pending
-                                                @elseif($item->status == 0)
+                                                @elseif ((int) $item->status === 0)
                                                     <span class="badge bg-warning badge-dot me-1"></span> Draft
                                                 @else
-                                                    null
+                                                    <span class="text-muted">Unclassified</span>
                                                 @endif
                                                 <span class="dropdown dropstart">
-                                                    <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                        role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                        data-bs-offset="-20,20" aria-expanded="false">
+                                                    <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                        id="countryStatusDropdown{{ $item->id }}" data-bs-toggle="dropdown"
+                                                        data-bs-offset="-20,20" aria-expanded="false" aria-label="Change {{ $item->country_name }} status">
                                                         <i class="fe fe-more-vertical"></i>
-                                                    </a>
-                                                    <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                    </button>
+                                                    <span class="dropdown-menu" aria-labelledby="countryStatusDropdown{{ $item->id }}"
                                                         style="">
                                                         <span class="dropdown-header">Status</span>
                                                         <a class="dropdown-item"
@@ -152,41 +153,36 @@
                                             </td>
                                             <td>
                                                 <span class="dropdown dropstart">
-                                                    <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                        role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                        data-bs-offset="-20,20" aria-expanded="false">
+                                                    <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                        id="countryActionDropdown{{ $item->id }}" data-bs-toggle="dropdown"
+                                                        data-bs-offset="-20,20" aria-expanded="false" aria-label="Open {{ $item->country_name }} actions">
                                                         <i class="fe fe-more-vertical"></i>
-                                                    </a>
-                                                    <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                    </button>
+                                                    <span class="dropdown-menu" aria-labelledby="countryActionDropdown{{ $item->id }}"
                                                         style="">
                                                         <span class="dropdown-header">Settings</span>
                                                         <a class="dropdown-item"
                                                             href="{{ route('backend_Country_Edit', $item->id) }}">
                                                             <i class="fe fe-edit dropdown-item-icon"></i> Edit
                                                         </a>
-                                                        <a class="dropdown-item" href="#"><i
-                                                                class="fe fe-mail dropdown-item-icon"></i>Invite</a>
 
                                                         <a class="dropdown-item"
                                                             href="{{ route('backend_Country_Destory', $item->id) }}"
-                                                            onclick="return confirm('Are You Sure ?')"
-                                                            onclick="event.preventDefault();
-                                                                    document.getElementById('delete-form'{{ $item->id }}).submit();">
+                                                            onclick="return confirm('Are you sure you want to delete {{ $item->country_name }}?')">
                                                             <i class="fe fe-trash dropdown-item-icon"></i>
                                                             Delete
                                                         </a>
-
-                                                        <form id="delete-form{{ $item->id }}"
-                                                            action="{{ route('backend_Country_Destory', $item->id) }}"
-                                                            method="POST">
-                                                            @csrf
-                                                            @method('delete')
-                                                        </form>
                                                     </span>
                                                 </span>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="py-4 text-center text-muted">
+                                                No country records match the current view.
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>

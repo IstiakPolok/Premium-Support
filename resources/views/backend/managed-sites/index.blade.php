@@ -57,7 +57,7 @@
                                 <div>
                                     <span class="badge bg-light text-dark border mb-2">{{ $site->site_type }}</span>
                                     <h2 class="h5 mb-1">{{ $site->label }}</h2>
-                                    <a href="{{ $site->canonical_url }}" target="_blank" rel="noopener" class="small">
+                                    <a href="{{ $site->canonical_url }}" target="_blank" rel="noopener noreferrer" class="small">
                                         {{ $site->domain }}
                                     </a>
                                 </div>

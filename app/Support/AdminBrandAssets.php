@@ -83,7 +83,8 @@ class AdminBrandAssets
 
     private static function logoExists(string $file): bool
     {
-        return is_file(base_path('media/logo/' . $file))
-            || is_file(public_path('media/logo/' . $file));
+        $path = public_path('media/logo/' . $file);
+
+        return is_file($path) && @getimagesize($path) !== false;
     }
 }

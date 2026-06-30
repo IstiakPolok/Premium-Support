@@ -132,6 +132,21 @@ class AdminContactController extends Controller
         return redirect()->back()->with('success_message', 'Contact enquiry status updated successfully.');
     }
 
+    public function backend_Contact_Update(Request $request)
+    {
+        $validated = $request->validate([
+            'contact_id' => ['required', 'integer', 'exists:contacts,id'],
+            'status' => ['required', Rule::in(array_keys(LeadStatus::contactLabels()))],
+        ]);
+
+        Contact::findOrFail($validated['contact_id'])->update([
+            'status' => $validated['status'],
+            'spam_status' => $validated['status'] === LeadStatus::CONTACT_SPAM ? 'spam' : 'clean',
+        ]);
+
+        return redirect()->back()->with('success_message', 'Contact enquiry updated successfully.');
+    }
+
 
     public function backend_Contact_Destory($id)
     {

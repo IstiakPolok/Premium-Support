@@ -1,6 +1,6 @@
 @extends('frontend.layouts.master')
 @section('content')
-@section('title', 'Login')
+@section('title', 'Reset Portal Password')
 @php
     $authFrontLogoUrl = \App\Support\AdminBrandAssets::frontLogoUrl();
 @endphp
@@ -14,10 +14,10 @@
                     <div class="mb-4 text-center">
                         <a href="{{ route('home_Index') }}">
                             <img style="height: 45px" src="{{ $authFrontLogoUrl }}"
-                                class="mb-2" alt="logo-icon">
+                                class="mb-2" alt="PSFM logo">
                         </a>
-                        <h1 class="mb-1 fw-bold">Sign in</h1>
-                        <span>Approved client access only.
+                        <h1 class="mb-1 fw-bold">Reset Portal Password</h1>
+                        <span>Enter the approved portal email address and PSFM will send a secure reset link.
                             <a href="{{ route('frontend_Contact_Index') }}" class="ms-1">Contact PSFM</a>
                         </span>
                     </div>
@@ -50,20 +50,22 @@
                         <!-- Username -->
                         <div class="mb-2">
                             <label for="email" class="form-label">Email</label>
-                            <input type="text" id="email" class="form-control" name="email" required="">
+                            <input type="email" id="email" class="form-control" name="email" value="{{ old('email') }}"
+                                placeholder="name@company.com" autocomplete="email" required>
+                            <div class="form-text">Use the email connected to your PSFM portal account.</div>
                         </div>
 
 
                         <div>
                             <!-- Button -->
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary ">Email Password Reset Link</button>
+                                <button type="submit" class="btn btn-primary">Send Password Reset Link</button>
                             </div>
                             <div class="d-grid mt-3 d-flex">
-                                <a href="{{ route('login') }}" class="btn btn-danger w-100 me-2">
-                                    Login
+                                <a href="{{ route('login') }}" class="btn btn-outline-secondary w-100 me-2">
+                                    Back to Login
                                 </a>
-                                <a href="{{ route('frontend_Contact_Index') }}" class="btn btn-danger w-100">
+                                <a href="{{ route('frontend_Contact_Index') }}" class="btn btn-outline-danger w-100">
                                     Contact PSFM
                                 </a>
                             </div>

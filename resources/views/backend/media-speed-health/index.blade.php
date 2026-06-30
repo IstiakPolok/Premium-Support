@@ -200,7 +200,7 @@
                                 </td>
                                 <td style="min-width:170px">
                                     @if ($asset->file_path)
-                                        <a class="btn btn-sm btn-outline-secondary mb-1" href="{{ asset($asset->file_path) }}" target="_blank" rel="noopener">
+                                        <a class="btn btn-sm btn-outline-secondary mb-1" href="{{ asset($asset->file_path) }}" target="_blank" rel="noopener noreferrer">
                                             View Asset
                                         </a>
                                     @endif
@@ -221,7 +221,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white">
+            <div class="card-footer bg-white media-health-pagination">
                 {{ $assets->links() }}
             </div>
         </div>
@@ -281,43 +281,43 @@
                 <h2 class="h5 mb-0">Speed & Image Issues</h2>
                 <small class="text-muted">No issue is deleted automatically. Cleanup, quarantine, reconnection, and replacements stay review-first.</small>
             </div>
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
+            <div class="table-responsive media-health-table-wrap">
+                <table class="table align-middle mb-0 media-health-issues-table">
                     <thead class="table-light">
                         <tr>
-                            <th>Page / Section</th>
-                            <th>Issue</th>
-                            <th>Impact</th>
-                            <th>Recommended Fix</th>
-                            <th>Reuse / Approval</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th class="media-health-page-col">Page / Section</th>
+                            <th class="media-health-issue-col">Issue</th>
+                            <th class="media-health-impact-col">Impact</th>
+                            <th class="media-health-fix-col">Recommended Fix</th>
+                            <th class="media-health-reuse-col">Reuse / Approval</th>
+                            <th class="media-health-status-col">Status</th>
+                            <th class="media-health-actions-col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($issues as $issue)
                             <tr>
-                                <td style="min-width:220px">
+                                <td class="media-health-page-col">
                                     <strong>{{ $issue->affected_section ?: 'Website' }}</strong>
                                     <div class="small text-muted text-break">{{ $issue->page_url ?: 'Internal media asset' }}</div>
                                 </td>
-                                <td>
-                                    <span class="badge bg-dark">{{ $issue->issue_type }}</span>
+                                <td class="media-health-issue-col">
+                                    <span class="badge bg-dark media-health-issue-badge">{{ $issue->issue_type }}</span>
                                     <div class="small text-muted mt-1">{{ $issue->current_problem }}</div>
-                                    <span class="badge {{ $issue->priority === 'High' || $issue->priority === 'Critical' ? 'bg-danger' : 'bg-light text-dark border' }}">{{ $issue->priority }}</span>
+                                    <span class="badge media-health-issue-badge {{ $issue->priority === 'High' || $issue->priority === 'Critical' ? 'bg-danger' : 'bg-light text-dark border' }}">{{ $issue->priority }}</span>
                                 </td>
-                                <td class="small" style="min-width:220px">
+                                <td class="small media-health-impact-col">
                                     <strong>Business:</strong> {{ $issue->business_impact }}<br>
                                     <strong>SEO:</strong> {{ $issue->seo_impact }}
                                 </td>
-                                <td class="small" style="min-width:240px">{{ $issue->recommended_fix }}</td>
-                                <td class="small" style="min-width:190px">
+                                <td class="small media-health-fix-col">{{ $issue->recommended_fix }}</td>
+                                <td class="small media-health-reuse-col">
                                     <strong>Reuse:</strong> {{ $issue->existing_asset_to_reuse ?: 'Review required' }}<br>
                                     <strong>New Asset:</strong> {{ $issue->new_asset_needed ? 'Yes' : 'No' }}<br>
                                     <strong>Duplicate Risk:</strong> {{ $issue->duplicate_risk }}<br>
                                     <strong>Approval:</strong> {{ $issue->approval_required ? 'Yes' : 'No' }}
                                 </td>
-                                <td style="min-width:180px">
+                                <td class="media-health-status-col">
                                     @if ($canManageMediaHealth)
                                         <form method="POST" action="{{ route('backend_Media_Speed_Health_Issue_Update', $issue) }}" class="d-grid gap-2">
                                             @csrf
@@ -347,15 +347,16 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td style="min-width:170px">
+                                <td class="media-health-actions-col">
+                                    <div class="media-health-action-stack">
                                     @if ($issue->asset)
-                                        <a class="btn btn-sm btn-outline-secondary mb-1" href="{{ asset($issue->asset->file_path) }}" target="_blank" rel="noopener">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ asset($issue->asset->file_path) }}" target="_blank" rel="noopener noreferrer">
                                             View Image Usage
                                         </a>
                                     @endif
                                     @if ($issue->issue_type === 'Duplicate File')
                                         @if ($canCleanupMediaHealth)
-                                            <form method="POST" action="{{ route('backend_Media_Speed_Health_Approve_Cleanup', $issue) }}" class="mb-1" onsubmit="return confirm('Approve this duplicate for controlled cleanup review? No file will be deleted automatically.');">
+                                            <form method="POST" action="{{ route('backend_Media_Speed_Health_Approve_Cleanup', $issue) }}" onsubmit="return confirm('Approve this duplicate for controlled cleanup review? No file will be deleted automatically.');">
                                                 @csrf
                                                 <button class="btn btn-sm btn-outline-success">Approve Cleanup</button>
                                             </form>
@@ -369,6 +370,7 @@
                                     @else
                                         <span class="badge bg-light text-dark border">Reuse / Replace via source module</span>
                                     @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -379,7 +381,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white">
+            <div class="card-footer bg-white media-health-pagination">
                 {{ $issues->links() }}
             </div>
         </div>

@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head> <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="keywords" content="">
-    <meta name="author" content="Codescandy">
+    <meta name="description" content="PSFM secure portal for employee, supplier, and client account actions.">
+    <meta name="keywords" content="PSFM portal, facility management portal, Saudi Arabia">
+    <meta name="author" content="Premium Support Facility Management Company Ltd">
     <!-- Favicon icon-->
     @php
         $logo = App\Models\Logo::first();
         $websiteInFo = App\Models\WebsiteInfo::first();
         $portalFaviconUrl = \App\Support\AdminBrandAssets::faviconUrl($logo);
         $portalBackLogoUrl = \App\Support\AdminBrandAssets::backLogoUrl($logo);
+        $portalWebsiteName = trim((string) ($websiteInFo->website_name ?? 'PSFM'));
+        $portalWebsiteName = $portalWebsiteName !== '' ? $portalWebsiteName : 'PSFM';
 
         $authUser = Illuminate\Support\Facades\Auth::user();
         $authUserImagePath = asset('/media/profile/default.png');
@@ -47,7 +49,7 @@
     @include('frontend.user.layouts.css')
 
 
-    <title>Dashboard </title>
+    <title>{{ $portalWebsiteName }} Portal Dashboard</title>
 
     <style>
         ::-webkit-scrollbar {

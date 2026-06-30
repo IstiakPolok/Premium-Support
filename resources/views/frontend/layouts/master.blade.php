@@ -35,6 +35,7 @@
             ? 'إدارة مرافق السعودية, توريد قوى عاملة السعودية, خدمات تنظيف جدة, صيانة مباني السعودية, صيانة تكييف السعودية, خدمات MEP السعودية, مقاولات وصيانة السعودية, PSFM'
             : 'facility management Saudi Arabia, manpower supply Saudi Arabia, cleaning services Jeddah, building maintenance KSA, HVAC maintenance Saudi Arabia, MEP services Saudi Arabia, contracting support KSA, PSFM';
         $pageKeywords = html_entity_decode(trim($__env->yieldContent('meta_keywords')) ?: $defaultMetaKeywords, ENT_QUOTES);
+        $suppressSeoIdentityLinks = filter_var(trim($__env->yieldContent('suppress_seo_identity_links')), FILTER_VALIDATE_BOOLEAN);
         $siteFaviconUrl = \App\Support\AdminBrandAssets::faviconUrl($logo);
         $siteLogoFile = \App\Support\AdminBrandAssets::logoFile($logo, 'frontlogo', ['frontlogo-optimized.png', 'frontlogo.png', 'backlogo.png']);
         $pageImage = trim($__env->yieldContent('meta_image')) ?: (optional($seo)->image ? \App\Support\PsfmMedia::assetIfExists('media/about', $seo->image, 'media/logo/' . $siteLogoFile) : asset('/media/logo/' . $siteLogoFile));
@@ -231,6 +232,7 @@
         $psfmBrandCssPath = $psfmAssetPath('frontend/assets/css/psfm-brand-refresh.css', 'frontend/assets/css/psfm-brand-refresh.min.css');
         $psfmAiAssistantCssPath = $psfmAssetPath('frontend/assets/css/psfm-ai-assistant.css');
         $psfmCorporateCssPath = $psfmAssetPath('frontend/assets/css/psfm-corporate-recovery.css', 'frontend/assets/css/psfm-corporate-recovery.min.css');
+        $psfmPublicPolishCssPath = $psfmAssetPath('frontend/assets/css/psfm-public-polish.css');
         $shouldPreloadBreadcrumbHero = request()->routeIs(
             'frontend_Service_Index',
             'frontend_ServiceArea_Single',
@@ -262,7 +264,7 @@
         $breadcrumbHeroVariantDirectory = trim($breadcrumbHeroImagePathInfo['dirname'] ?? '', '.');
         $breadcrumbHeroImageSizes = '100vw';
         $breadcrumbHeroPathResolver = static function (string $path): ?string {
-            foreach ([base_path($path), public_path($path)] as $candidate) {
+            foreach ([public_path($path)] as $candidate) {
                 if (file_exists($candidate)) {
                     return $candidate;
                 }
@@ -451,6 +453,7 @@
     </style>
     @stack('page-styles')
     <link rel="stylesheet" href="{{ asset($psfmCorporateCssPath) }}?v={{ $psfmAssetVersion($psfmCorporateCssPath) }}">
+    @stack('late-page-styles')
     <style>
         .footer-area .footer-contact .footer-support-line-contact-list,
         html[dir="rtl"] .footer-area .footer-contact .footer-support-line-contact-list {
@@ -515,6 +518,12 @@
             min-width: 0 !important;
         }
 
+        .psfm-contact-page .contact-info-content .psfm-phone-support-stack,
+        .vendor-info-panel .psfm-phone-support-stack {
+            display: block !important;
+            gap: 0 !important;
+        }
+
         .client-trust-contact .psfm-phone-support-stack {
             padding: 0 !important;
             border-radius: 0 !important;
@@ -527,20 +536,111 @@
         }
 
         .psfm-contact-support-final {
-            margin: 12px 0 0 !important;
-            margin-inline-start: 60px !important;
-            max-width: calc(100% - 60px) !important;
-            color: #5b6575 !important;
-            font-size: 0.98rem !important;
-            font-weight: 700 !important;
-            line-height: 1.45 !important;
+            display: flex !important;
+            align-items: flex-start !important;
+            justify-content: flex-start !important;
+            gap: 14px !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #102033 !important;
+            font-size: 0.95rem !important;
+            font-weight: 800 !important;
+            line-height: 1.35 !important;
             overflow-wrap: anywhere !important;
             text-align: start !important;
         }
 
+        .psfm-contact-support-final.contact-info {
+            padding: 15px 0 !important;
+            border-bottom: 1px solid rgba(16, 32, 56, 0.08) !important;
+        }
+
+        .psfm-contact-support-final .psfm-contact-support-icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 28px !important;
+            height: 28px !important;
+            flex: 0 0 28px !important;
+            margin: 0 !important;
+            border-radius: 999px !important;
+            background: rgba(226, 31, 38, 0.1) !important;
+            color: #ed1c24 !important;
+        }
+
+        .psfm-contact-support-final .psfm-contact-support-icon i {
+            line-height: 1 !important;
+        }
+
+        .psfm-contact-support-final .psfm-contact-support-copy {
+            display: block !important;
+            min-width: 0 !important;
+            color: #102033 !important;
+            font-weight: 800 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .psfm-phone-support-stack .psfm-contact-support-line {
+            display: none !important;
+        }
+
+        .psfm-contact-support-standalone {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            color: #102033 !important;
+            font-weight: 800 !important;
+            line-height: 1.35 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .psfm-contact-support-standalone > i {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            min-height: 28px !important;
+            flex: 0 0 28px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 999px !important;
+            background: rgba(226, 31, 38, 0.1) !important;
+            color: #ed1c24 !important;
+            font-size: 0.9rem !important;
+            line-height: 1 !important;
+        }
+
+        .psfm-contact-support-standalone > span,
+        .psfm-contact-support-standalone > div {
+            min-width: 0 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        .operational-snapshot-link.psfm-contact-support-standalone {
+            cursor: default !important;
+        }
+
         html[dir="rtl"] .psfm-contact-support-final {
-            margin-inline-start: 0 !important;
-            margin-inline-end: 60px !important;
+            flex-direction: row-reverse !important;
+            justify-content: flex-end !important;
+            text-align: right !important;
+        }
+
+        html[dir="rtl"] .psfm-contact-support-standalone {
+            flex-direction: row-reverse !important;
+            justify-content: flex-end !important;
+            text-align: right !important;
+        }
+
+        html[dir="rtl"] .psfm-contact-support-final .contact-info-content {
             text-align: right !important;
         }
 
@@ -855,6 +955,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset($psfmPublicPolishCssPath) }}?v={{ $psfmAssetVersion($psfmPublicPolishCssPath) }}">
     <!-- Sweet Alert JS -->
     @if ($hasFrontendAlert)
         <script src="{{ asset('backend') }}/assets/js/sweetalert2@11.js" defer></script>
@@ -863,17 +964,21 @@
     <meta name="keywords" content="{{ $pageKeywords }}" />
     <meta name="description" content="{{ $pageDescription }}" />
     <meta name="author" content="{{ $siteName }}">
-    <link rel="canonical" href="{{ $canonicalUrl }}" />
+    @unless ($suppressSeoIdentityLinks)
+        <link rel="canonical" href="{{ $canonicalUrl }}" />
+    @endunless
     <link rel="alternate" type="text/plain" title="PSFM LLMs.txt" href="{{ url('/llms.txt') }}" />
-    @if ($englishAlternateEnabled)
-        <link rel="alternate" hreflang="en-SA" href="{{ $englishAlternateUrl }}" />
-    @endif
-    @if ($arabicAlternateEnabled)
-        <link rel="alternate" hreflang="ar-SA" href="{{ $arabicAlternateUrl }}" />
-    @endif
-    @if ($englishAlternateEnabled || $arabicAlternateEnabled)
-        <link rel="alternate" hreflang="x-default" href="{{ $xDefaultAlternateUrl }}" />
-    @endif
+    @unless ($suppressSeoIdentityLinks)
+        @if ($englishAlternateEnabled)
+            <link rel="alternate" hreflang="en-SA" href="{{ $englishAlternateUrl }}" />
+        @endif
+        @if ($arabicAlternateEnabled)
+            <link rel="alternate" hreflang="ar-SA" href="{{ $arabicAlternateUrl }}" />
+        @endif
+        @if ($englishAlternateEnabled || $arabicAlternateEnabled)
+            <link rel="alternate" hreflang="x-default" href="{{ $xDefaultAlternateUrl }}" />
+        @endif
+    @endunless
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <meta name="robots" content="@yield('meta_robots', 'index,follow')" />
     @if (config('psfm.tracking.search_console_verification'))
@@ -882,7 +987,9 @@
 
     <meta property="og:title" content="{{ $pageTitle }}" />
     <meta property="og:description" content="{{ $pageDescription }}" />
-    <meta property="og:url" content="{{ $canonicalUrl }}">
+    @unless ($suppressSeoIdentityLinks)
+        <meta property="og:url" content="{{ $canonicalUrl }}">
+    @endunless
     <meta property="og:locale" content="{{ $ogLocale }}" />
     <meta property="og:locale:alternate" content="{{ $ogAlternateLocale }}" />
     <meta property="og:image" content="{{ $pageImage }}" />
@@ -905,8 +1012,10 @@
 
     <title>{{ $pageTitle }}</title>
 
-    <script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    @stack('structured-data')
+    @unless ($suppressSeoIdentityLinks)
+        <script type="application/ld+json">{!! json_encode($organizationSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @stack('structured-data')
+    @endunless
 
     @include('frontend.layouts.gtm')
 </head>
@@ -1002,7 +1111,7 @@
         </button>
         <form action="{{ route('home_Index_Search') }}" method="GET">
             <div class="form-group">
-                <input type="search" name="search" placeholder="{{ app()->getLocale() === 'ar' ? 'ابحث في خدمات PSFM ومقالاتها' : 'Search PSFM services and insights' }}" required>
+                <input type="search" id="psfm-site-search" name="search" placeholder="{{ app()->getLocale() === 'ar' ? 'ابحث في خدمات PSFM ومقالاتها' : 'Search PSFM services and insights' }}" aria-label="{{ app()->getLocale() === 'ar' ? 'ابحث في خدمات PSFM ومقالاتها' : 'Search PSFM services and insights' }}" autocomplete="off" enterkeyhint="search" required>
                 <button type="submit" aria-label="{{ app()->getLocale() === 'ar' ? 'بحث' : 'Search' }}">
                     <i class="far fa-search" aria-hidden="true"></i>
                 </button>
@@ -1126,7 +1235,7 @@
             var pendingOpen = false;
 
             function hasAssistant() {
-                return Boolean(d.querySelector('.psfm-ai-assistant'));
+                return Boolean(d.querySelector('.psfm-ai-assistant:not([data-assistant-mode="visual"])'));
             }
 
             function syncAssistantViewportBridge() {
@@ -1206,6 +1315,10 @@
             d.addEventListener('click', function(event) {
                 var launcher = event.target && event.target.closest ? event.target.closest('.psfm-ai-launcher') : null;
                 if (!launcher || loadFinished) {
+                    return;
+                }
+
+                if (launcher.closest('.psfm-ai-assistant[data-assistant-mode="visual"]')) {
                     return;
                 }
 

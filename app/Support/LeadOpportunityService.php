@@ -369,6 +369,7 @@ class LeadOpportunityService
 
         try {
             $payload = $this->openAi->create([
+                'model' => config('psfm_ai.models.crm', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
                 'max_output_tokens' => (int) config('psfm_ai.max_output_tokens', 420),
                 'instructions' => 'You write concise internal-only PSFM quotation drafts for Saudi facility management sales staff. Never write as if the quote has been approved, priced, or sent. Return only JSON matching the supplied schema.',
             'input' => [
@@ -395,9 +396,13 @@ class LeadOpportunityService
                         ],
                     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
                 ],
-            ],
+                ],
                 'text' => $this->openAi->jsonSchemaTextFormat('psfm_internal_quotation_draft', $this->quotationDraftSchema()),
-            ], (string) config('psfm_ai.sales_crm.reasoning_effort', 'medium'));
+            ], (string) config('psfm_ai.sales_crm.reasoning_effort', 'medium'), [
+                'workflow' => 'crm_quotation_draft',
+                'timeout' => config('psfm_ai.sales_crm.timeout', config('psfm_ai.structured.timeout', 10)),
+                'max_retries' => 0,
+            ]);
 
             if ($payload === null) {
                 return null;

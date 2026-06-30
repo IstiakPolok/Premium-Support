@@ -84,7 +84,7 @@
                         <!-- Card Header -->
                         <div class="card-body">
                             <!-- input -->
-                            <img src="{{ asset('/media/client') . '/' . $client->image }}" alt="1"
+                            <img src="{{ asset('/media/client') . '/' . $client->image }}" alt="PSFM client logo preview"
                                 class="rounded img-fluid">
                         </div>
                     </div>

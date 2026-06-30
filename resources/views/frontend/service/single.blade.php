@@ -17,20 +17,23 @@
     $serviceImagePathInfo = pathinfo($serviceImageFilename);
     $serviceImageWebpPath = "media/service/{$serviceImagePathInfo['filename']}.webp";
     $serviceImageFallbackPath = "media/service/{$serviceImageFilename}";
-    $serviceImageOptimized = file_exists(base_path($serviceImageWebpPath))
+    $serviceImageWebpPublicPath = public_path($serviceImageWebpPath);
+    $serviceImageFallbackPublicPath = public_path($serviceImageFallbackPath);
+    $serviceImageOptimized = file_exists($serviceImageWebpPublicPath)
         ? asset('/' . $serviceImageWebpPath)
         : asset('/media/service/' . $serviceImageFilename);
-    $serviceImageOptimizedVersion = file_exists(base_path($serviceImageWebpPath))
-        ? filemtime(base_path($serviceImageWebpPath))
-        : (file_exists(base_path($serviceImageFallbackPath)) ? filemtime(base_path($serviceImageFallbackPath)) : null);
+    $serviceImageOptimizedVersion = file_exists($serviceImageWebpPublicPath)
+        ? filemtime($serviceImageWebpPublicPath)
+        : (file_exists($serviceImageFallbackPublicPath) ? filemtime($serviceImageFallbackPublicPath) : null);
     $serviceImagePreload = $serviceImageOptimized . ($serviceImageOptimizedVersion ? '?v=' . $serviceImageOptimizedVersion : '');
     $serviceImageSizes = '(max-width: 575px) calc(100vw - 32px), (max-width: 991px) calc(100vw - 48px), 42vw';
     $serviceImagePreloadSrcset = collect([360, 640, 960, 1200])
         ->map(function ($width) use ($serviceImagePathInfo) {
             $variantPath = "media/service/{$serviceImagePathInfo['filename']}-{$width}w.webp";
+            $variantPublicPath = public_path($variantPath);
 
-            return file_exists(base_path($variantPath))
-                ? asset('/' . $variantPath) . '?v=' . filemtime(base_path($variantPath)) . " {$width}w"
+            return file_exists($variantPublicPath)
+                ? asset('/' . $variantPath) . '?v=' . filemtime($variantPublicPath) . " {$width}w"
                 : null;
         })
         ->filter()
@@ -165,6 +168,9 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
+        $localizedHomeUrl = $localizedUrl(route('home_Index'));
+        $localizedServiceIndexUrl = $localizedUrl(route('frontend_Service_Index'));
         $serviceUi = trans('site.service');
         $serviceMarketOptions = trans('site.contact.market_options');
         $serviceMarketOptions = is_array($serviceMarketOptions) ? $serviceMarketOptions : \App\Support\LeadMarket::marketOptions();
@@ -327,8 +333,8 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ $serviceHeadline }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
-                    <li><a href="{{ route('frontend_Service_Index') }}">{{ __('site.navigation.services') }}</a></li>
+                    <li><a href="{{ $localizedHomeUrl }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedServiceIndexUrl }}">{{ __('site.navigation.services') }}</a></li>
                     <li class="active">{{ $serviceHeadline }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">{{ $serviceSummary }}</p>
@@ -426,6 +432,10 @@
                                     </a>
                                 </span>
                             </div>
+                            <div class="contact-line psfm-contact-support-standalone" role="note">
+                                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                <span>{{ __('site.contact.support_line') }}</span>
+                            </div>
                             <div class="contact-line">
                                 <i class="fab fa-whatsapp"></i>
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="service_detail_panel_whatsapp" data-psfm-service="{{ $service->slug }}">{{ $contact['whatsapp_display'] }}</a>
@@ -462,32 +472,32 @@
                                 <input type="hidden" name="service_id" value="{{ $service->id }}">
                                 <input type="hidden" name="service_slug" value="{{ $service->slug }}">
                                 <input type="hidden" name="service_name" value="{{ $serviceHeadline }}">
-                                <input type="hidden" name="source_page" value="{{ url()->current() }}">
+                                <input type="hidden" name="source_page" value="{{ request()->fullUrl() }}">
 
                                 <div class="seo-form-grid">
                                     <div class="mb-3">
                                         <label for="name" class="form-label">{{ data_get($serviceUi, 'form.full_name') }}</label>
-                                        <input type="text" class="form-control" id="name" name="name" placeholder="{{ data_get($serviceUi, 'form.name_placeholder') }}" required>
+                                        <input type="text" class="form-control" id="name" name="name" placeholder="{{ data_get($serviceUi, 'form.name_placeholder') }}" autocomplete="name" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="company_name" class="form-label">{{ data_get($serviceUi, 'form.company_name') }}</label>
-                                        <input type="text" class="form-control" id="company_name" name="company_name" placeholder="{{ data_get($serviceUi, 'form.company_placeholder') }}">
+                                        <input type="text" class="form-control" id="company_name" name="company_name" placeholder="{{ data_get($serviceUi, 'form.company_placeholder') }}" autocomplete="organization">
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="number" class="form-label">{{ data_get($serviceUi, 'form.phone') }}</label>
-                                        <input type="tel" class="form-control" id="number" name="number" placeholder="{{ data_get($serviceUi, 'form.phone_placeholder') }}" required>
+                                        <input type="tel" class="form-control" id="number" name="number" placeholder="{{ data_get($serviceUi, 'form.phone_placeholder') }}" autocomplete="tel" inputmode="tel" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="email" class="form-label">{{ data_get($serviceUi, 'form.email') }}</label>
-                                        <input type="email" class="form-control" id="email" name="email" placeholder="{{ data_get($serviceUi, 'form.email_placeholder') }}" required>
+                                        <input type="email" class="form-control" id="email" name="email" placeholder="{{ data_get($serviceUi, 'form.email_placeholder') }}" autocomplete="email" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="service_market" class="form-label">{{ __('site.contact.service_market') }}</label>
-                                        <select class="form-select text-dark" id="service_market" name="service_market" required>
+                                        <select class="form-select text-dark" id="service_market" name="service_market" autocomplete="off" required>
                                             @foreach ($serviceMarketOptions as $marketKey => $marketLabel)
                                                 <option value="{{ $marketKey }}" @selected(old('service_market', 'saudi-arabia') === $marketKey)>{{ $marketLabel }}</option>
                                             @endforeach
@@ -498,17 +508,17 @@
 
                                 <div class="mb-3">
                                     <label for="service_required" class="form-label">{{ data_get($serviceUi, 'form.service_required') }}</label>
-                                    <input type="text" class="form-control" id="service_required" name="service_required" value="{{ $serviceHeadline }}" readonly required>
+                                    <input type="text" class="form-control" id="service_required" name="service_required" value="{{ $serviceHeadline }}" autocomplete="off" readonly required>
                                 </div>
 
                                 <div class="mb-3">
                                     <label for="location" class="form-label">{{ data_get($serviceUi, 'form.location') }}</label>
-                                    <input type="text" class="form-control" id="location" name="location" placeholder="{{ data_get($serviceUi, 'form.location_placeholder') }}" minlength="8" required>
+                                    <input type="text" class="form-control" id="location" name="location" placeholder="{{ data_get($serviceUi, 'form.location_placeholder') }}" autocomplete="address-level2" minlength="8" required>
                                 </div>
 
                                 <div class="mb-4">
                                     <label for="project_scope" class="form-label">{{ data_get($serviceUi, 'form.project_scope') }}</label>
-                                    <textarea class="form-control" id="project_scope" name="project_scope" rows="4" minlength="20" placeholder="{{ data_get($serviceUi, 'form.scope_placeholder') }}" required></textarea>
+                                    <textarea class="form-control" id="project_scope" name="project_scope" rows="4" minlength="20" placeholder="{{ data_get($serviceUi, 'form.scope_placeholder') }}" autocomplete="off" required></textarea>
                                 </div>
 
                                 <button type="submit" class="theme-btn w-100 justify-content-center" data-psfm-event="service_inquiry_submit" data-psfm-cta="service_detail_inquiry_submit" data-psfm-service="{{ $service->slug }}">
@@ -720,7 +730,7 @@
                                     @php
                                         $pathUrl = $serviceContactUrl . '&purpose=' . urlencode($path['purpose'] ?? \Illuminate\Support\Str::slug($path['label']));
                                     @endphp
-                                    <a href="{{ $pathUrl }}" class="seo-link-card" data-psfm-event="conversion_path_click" data-psfm-cta="service_detail_conversion_path" data-psfm-service="{{ $service->slug }}">
+                                    <a href="{{ $pathUrl }}" class="seo-link-card" data-psfm-event="conversion_path_click" data-psfm-cta="service_detail_conversion_path_{{ $loop->iteration }}" data-psfm-service="{{ $service->slug }}">
                                         <h3>{{ $path['label'] }}</h3>
                                         <p>{{ $path['description'] }}</p>
                                     </a>
@@ -818,7 +828,7 @@
                                     <h2 class="seo-section-title">{{ $serviceUi['related_services'] }}</h2>
                                     <div class="seo-link-grid">
                                         @foreach ($relatedServices as $relatedService)
-                                            <a href="{{ route('frontend_Service_Single', $relatedService->slug) }}" class="seo-link-card">
+                                            <a href="{{ $localizedUrl(route('frontend_Service_Single', $relatedService->slug)) }}" class="seo-link-card">
                                                 <h3>{{ data_get($serviceNameTranslations, $relatedService->slug, $relatedService->title) }}</h3>
                                                 <p>{{ \App\Support\PublicBlogContent::publicSummary(data_get($serviceSummaryTranslations, $relatedService->slug, $relatedService->sort_description)) }}</p>
                                             </a>
@@ -834,7 +844,7 @@
                                     <h2 class="seo-section-title">{{ $serviceUi['location_pages'] }}</h2>
                                     <div class="seo-link-grid">
                                         @foreach ($relatedLocations as $locationSlug => $location)
-                                            <a href="{{ route('frontend_Locations_Single', $locationSlug) }}" class="seo-link-card">
+                                            <a href="{{ $localizedUrl(route('frontend_Locations_Single', $locationSlug)) }}" class="seo-link-card">
                                                 <h3>{{ $location['headline'] }}</h3>
                                                 <p>{{ $location['summary'] }}</p>
                                             </a>
@@ -887,7 +897,7 @@
                         <p>{{ app()->getLocale() === 'ar' ? 'استعرض صفحات التغطية المحلية المرتبطة بهذه الخدمة لمقارنة نطاق العمل وطلب عرض سعر مناسب من PSFM.' : 'Use these curated city pages to review local coverage for this service scope and request a PSFM quotation with the right location context.' }}</p>
                         <div class="seo-link-grid city-service-link-grid mt-4">
                             @foreach ($relatedLocalSeoPages as $localSlug => $landingPage)
-                                <a href="{{ route('frontend_Locations_Single', $localSlug) }}" class="seo-link-card city-service-link">
+                                <a href="{{ $localizedUrl(route('frontend_Locations_Single', $localSlug)) }}" class="seo-link-card city-service-link">
                                     <h3>{{ $landingPage['headline'] }}</h3>
                                     <p>{{ $landingPage['summary'] }}</p>
                                 </a>
@@ -906,7 +916,7 @@
                         <h2 class="seo-section-title">{{ $serviceUi['insights_title'] }}</h2>
                         <div class="seo-blog-grid">
                             @foreach ($recentBlogs as $blog)
-                                <a href="{{ route('frontend_Blog_Single', $blog->slug) }}" class="seo-link-card">
+                                <a href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}" class="seo-link-card">
                                     <h3>{{ $blog->title }}</h3>
                                     <p>{{ \Illuminate\Support\Str::limit(strip_tags(\App\Support\PublicBlogContent::publicSummary($blog->sort_description) ?? $blog->meta_description ?? ''), 140) }}</p>
                                 </a>

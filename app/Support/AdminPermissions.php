@@ -63,6 +63,8 @@ class AdminPermissions
                     'erp_attendance.manage',
                     'erp_documents.manage',
                     'erp_notifications.manage',
+                    'erp_projects.view',
+                    'portal_requests.manage',
                     'reports.view',
                 ],
             ],
@@ -73,6 +75,8 @@ class AdminPermissions
                     'leads.view',
                     'leads.manage',
                     'leads.export',
+                    'ai_agents_hub.view',
+                    'ai_agents_hub.run',
                     'multi_site.view',
                     'contacts.view',
                     'contacts.manage',
@@ -81,6 +85,7 @@ class AdminPermissions
                     'service_bookings.view',
                     'service_bookings.manage',
                     'vendor_registrations.view',
+                    'portal_requests.view',
                     'reports.view',
                 ],
             ],
@@ -90,10 +95,13 @@ class AdminPermissions
                 'permissions' => [
                     'leads.view',
                     'leads.manage',
+                    'ai_agents_hub.view',
+                    'ai_agents_hub.run',
                     'multi_site.view',
                     'contacts.view',
                     'service_bookings.view',
                     'service_bookings.manage',
+                    'portal_requests.manage',
                     'reports.view',
                 ],
             ],
@@ -111,6 +119,7 @@ class AdminPermissions
                     'erp_payroll.view',
                     'erp_documents.manage',
                     'erp_notifications.view',
+                    'portal_requests.manage',
                 ],
             ],
             'employee' => [
@@ -144,6 +153,7 @@ class AdminPermissions
                     'dashboard.view',
                     'erp_dashboard.view',
                     'erp_clients.view',
+                    'erp_projects.view',
                     'erp_notifications.view',
                 ],
             ],
@@ -157,6 +167,8 @@ class AdminPermissions
                 'description' => 'View contacts and career applications only.',
                 'permissions' => [
                     'leads.view',
+                    'ai_agents_hub.view',
+                    'ai_agents_hub.run',
                     'contacts.view',
                     'job_applications.view',
                 ],
@@ -207,7 +219,14 @@ class AdminPermissions
                     'appearance.manage',
                     'seo.manage',
                     'automation_center.manage',
+                    'ai_agents_hub.view',
+                    'ai_agents_hub.run',
+                    'ai_agents_hub.connect',
+                    'ai_agents_hub.manage',
                     'website_health_agent.manage',
+                    'digital_growth_intelligence.manage',
+                    'digital_growth_intelligence.run',
+                    'digital_growth_intelligence.export',
                     'copyright_monitor.manage',
                     'qa_hub.view',
                     'qa_hub.manage',
@@ -322,6 +341,10 @@ class AdminPermissions
             return 'dashboard.view';
         }
 
+        if ($routeName === 'backend_WhatsApp_Agent_Index') {
+            return 'leads.view';
+        }
+
         foreach (AdminModuleRegistry::routeMap() as $prefix => $permissionBase) {
             if ($routeName === $prefix || str_starts_with($routeName, $prefix)) {
                 if (str_ends_with($routeName, 'Export')) {
@@ -340,12 +363,24 @@ class AdminPermissions
                     return 'seo_automation.manage';
                 }
 
-                if ($permissionBase === 'blogs' && str_ends_with($routeName, 'Status')) {
+                if ($permissionBase === 'blogs' && self::matchesAnySuffix($routeName, ['Status', 'Publish_Now'])) {
                     return 'blogs.publish';
                 }
 
                 if ($permissionBase === 'multi_site' && str_ends_with($routeName, 'Check')) {
                     return 'multi_site.health_check';
+                }
+
+                if ($permissionBase === 'digital_growth_intelligence' && str_ends_with($routeName, 'Run')) {
+                    return 'digital_growth_intelligence.run';
+                }
+
+                if ($permissionBase === 'ai_agents_hub' && str_ends_with($routeName, 'Draft')) {
+                    return 'ai_agents_hub.run';
+                }
+
+                if ($permissionBase === 'ai_agents_hub' && str_contains($routeName, 'Connection')) {
+                    return 'ai_agents_hub.connect';
                 }
 
                 if ($permissionBase === 'media_speed' && self::matchesAnySuffix($routeName, ['Speed_Scan', 'Missing_Scan', 'Duplicates'])) {
@@ -395,7 +430,7 @@ class AdminPermissions
             return true;
         }
 
-        foreach (['Index', 'Active', 'Pending', 'Drafts', 'Search', 'View', 'Show'] as $suffix) {
+        foreach (['Index', 'Active', 'Pending', 'Drafts', 'Search', 'View', 'Show', 'Queue', 'Download'] as $suffix) {
             if (str_ends_with($routeName, $suffix)) {
                 return true;
             }

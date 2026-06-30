@@ -20,9 +20,7 @@
                             </ol>
                         </nav>
                     </div>
-                    <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Project_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add Project
                         </a>
@@ -111,16 +109,18 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Project_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
-                            <span class="pt-2 position-absolute ps-3 search-icon">
-                                <i class="fe fe-search"></i>
-                            </span>
-                            <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
-                                placeholder="Filter">
-                            <button class="input-group-text btn btn-primary" type="submit">
+                            class="d-flex flex-column flex-md-row gap-2 align-items-stretch col-12">
+                            <div class="position-relative flex-grow-1">
+                                <span class="pt-2 position-absolute ps-3 search-icon">
+                                    <i class="fe fe-search"></i>
+                                </span>
+                                <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
+                                    placeholder="Search project title, category, or record ID" aria-label="Search project records">
+                            </div>
+                            <button class="btn btn-primary" type="submit" aria-label="Search project records">
                                 <i class="fa-solid fa-search"></i>
                             </button>
-                            <a href="{{ route('backend_Project_Index') }}" class="btn btn-dark">
+                            <a href="{{ route('backend_Project_Index') }}" class="btn btn-dark" aria-label="Reset project search">
                                 <i class="fa-solid fa-arrow-rotate-right"></i>
                             </a>
                         </form>
@@ -138,39 +138,49 @@
                                             <label class="form-check-label" for="checkAll"></label>
                                         </div>
                                     </th>
-                                    <th>Products</th>
+                                    <th>Project Proof</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <!-- Table body -->
-                                @foreach ($projects as $key => $item)
+                                @forelse ($projects as $item)
+                                    @php
+                                        $projectTitle = $item->title ?: 'Untitled PSFM project';
+                                        $projectImageFilename = \App\Support\PublicMedia::safeFilename($item->image ?? null);
+                                        $projectImagePath = $projectImageFilename ? base_path('media/project/' . $projectImageFilename) : null;
+                                        $projectImageUrl = $projectImagePath && file_exists($projectImagePath)
+                                            ? asset('/media/project/' . $projectImageFilename)
+                                            : asset('frontend/assets/img/gallery/01.jpg');
+                                        $projectCheckboxId = 'projectRow' . $item->id;
+                                        $projectDropdownId = 'projectStatusDropdown' . $item->id;
+                                    @endphp
                                     <tr>
                                         <td>
                                             <div class="form-check">
-                                                <input type="checkbox" class="form-check-input" id="productOne">
-                                                <label class="form-check-label" for="productOne"></label>
+                                                <input type="checkbox" class="form-check-input" id="{{ $projectCheckboxId }}">
+                                                <label class="form-check-label" for="{{ $projectCheckboxId }}"></label>
                                             </div>
                                         </td>
                                         <td>
-                                            <a href="#" class="text-inherit">
+                                            <div class="text-inherit">
                                                 <div class="d-flex align-items-center">
                                                     <div>
-                                                        <img src="{{ asset('/media/project') . '/' . $item->image }}"
-                                                            alt="1" class="rounded img-4by3-md">
+                                                        <img src="{{ $projectImageUrl }}"
+                                                            alt="{{ $projectTitle }} project image" class="rounded img-4by3-md">
                                                     </div>
                                                     <div class="ms-3">
                                                         <h5 class="mb-0 text-primary-hover">
-                                                            {{ $item->title }}
+                                                            <a href="{{ route('backend_Project_Edit', $item->id) }}" class="text-inherit">
+                                                                {{ $projectTitle }}
+                                                            </a>
                                                         </h5>
                                                         <b>Category : </b> {{ $item->categories ?? 'N/A' }}
                                                         <br>
 
                                                         <a class="btn btn-sm btn-outline-danger me-1 mt-1"
                                                             href="{{ route('backend_Project_Destory', $item->id) }}"
-                                                            onclick="return confirm('Are You Sure ( {{ $item->title }} ) delete ?')"
-                                                            onclick="event.preventDefault();
-                                                                document.getElementById('delete-form'{{ $item->id }}).submit();">
+                                                            onclick="return confirm({{ Js::from('Are you sure you want to delete ' . $projectTitle . '?') }})">
                                                             <i class="fe fe-trash"></i>
                                                             Delete
                                                         </a>
@@ -186,25 +196,25 @@
 
                                                     </div>
                                                 </div>
-                                            </a>
+                                            </div>
                                         </td>
                                         <td>
-                                            @if ($item->status == 1)
+                                            @if ((int) $item->status === 1)
                                                 <span class="badge bg-success badge-dot me-1"></span> Active
-                                            @elseif ($item->status == 2)
+                                            @elseif ((int) $item->status === 2)
                                                 <span class="badge bg-info badge-dot me-1"></span> Pending
-                                            @elseif($item->status == 0)
+                                            @elseif ((int) $item->status === 0)
                                                 <span class="badge bg-warning badge-dot me-1"></span> Draft
                                             @else
-                                                null
+                                                <span class="text-muted">Unclassified</span>
                                             @endif
                                             <span class="dropdown dropstart">
-                                                <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                    role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                    data-bs-offset="-20,20" aria-expanded="false">
+                                                <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                    id="{{ $projectDropdownId }}" data-bs-toggle="dropdown"
+                                                    data-bs-offset="-20,20" aria-expanded="false" aria-label="Change {{ $projectTitle }} status">
                                                     <i class="fe fe-more-vertical"></i>
-                                                </a>
-                                                <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                </button>
+                                                <span class="dropdown-menu" aria-labelledby="{{ $projectDropdownId }}"
                                                     style="">
                                                     <span class="dropdown-header">Status</span>
                                                     <a class="dropdown-item"
@@ -223,7 +233,13 @@
                                             </span>
                                         </td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="py-4 text-center text-muted">
+                                            No project records match the current view.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>

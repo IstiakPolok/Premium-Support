@@ -28,10 +28,15 @@ class PsfmAiAssistantService
 
         try {
             $payload = $this->openAi->create([
+                'model' => config('psfm_ai.models.public', config('psfm_ai.model', 'gpt-5.5')),
                 'instructions' => $this->systemPrompt($responseLocale, $pageUrl),
                 'input' => $message,
-                'max_output_tokens' => config('psfm_ai.max_output_tokens', 420),
-            ], (string) config('psfm_ai.reasoning_effort', 'low'));
+                'max_output_tokens' => config('psfm_ai.public.max_output_tokens', config('psfm_ai.max_output_tokens', 420)),
+            ], (string) config('psfm_ai.reasoning_effort', 'low'), [
+                'workflow' => 'public_ai_assistant',
+                'timeout' => config('psfm_ai.public.timeout', config('psfm_ai.timeout', 12)),
+                'prompt_cache_key' => 'psfm-public-assistant-v1-' . $responseLocale,
+            ]);
 
             if ($payload === null) {
                 return $this->fallbackReply($message, $responseLocale);
@@ -153,6 +158,8 @@ class PsfmAiAssistantService
 
     private function responseLocale(string $message, string $interfaceLocale): string
     {
+        $interfaceLocale = $interfaceLocale === 'ar' ? 'ar' : 'en';
+
         if (preg_match('/\p{Arabic}/u', $message) === 1) {
             return 'ar';
         }
@@ -161,7 +168,7 @@ class PsfmAiAssistantService
             return 'en';
         }
 
-        return 'en';
+        return $interfaceLocale;
     }
 
     private function isUnsupportedLanguage(string $message): bool

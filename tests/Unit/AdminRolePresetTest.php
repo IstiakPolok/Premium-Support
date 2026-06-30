@@ -63,9 +63,14 @@ class AdminRolePresetTest extends TestCase
         $this->assertSame('seo_automation.generate', AdminPermissions::routePermission('backend_Seo_Automation_Generate_Faqs'));
         $this->assertSame('website_health_agent.view', AdminPermissions::routePermission('backend_Website_Health_Agent_Index'));
         $this->assertSame('website_health_agent.manage', AdminPermissions::routePermission('backend_Website_Health_Agent_Run'));
+        $this->assertSame('digital_growth_intelligence.view', AdminPermissions::routePermission('backend_Digital_Growth_Intelligence_Index'));
+        $this->assertSame('digital_growth_intelligence.run', AdminPermissions::routePermission('backend_Digital_Growth_Intelligence_Run'));
         $this->assertSame('automation_center.view', AdminPermissions::routePermission('backend_Automation_Center_Index'));
         $this->assertSame('erp_vendors.view', AdminPermissions::routePermission('backend_Erp_Vendors_Export'));
         $this->assertSame('erp_employees.view', AdminPermissions::routePermission('backend_Erp_Employees_Export'));
+        $this->assertSame('erp_projects.view', AdminPermissions::routePermission('backend_Erp_Projects_Index'));
+        $this->assertSame('portal_requests.view', AdminPermissions::routePermission('backend_Portal_Requests_Index'));
+        $this->assertSame('portal_requests.manage', AdminPermissions::routePermission('backend_Portal_Requests_Update'));
         $this->assertSame('multi_site.view', AdminPermissions::routePermission('backend_Multi_Site_Index'));
         $this->assertSame('multi_site.view', AdminPermissions::routePermission('backend_Multi_Site_Show'));
         $this->assertSame('multi_site.health_check', AdminPermissions::routePermission('backend_Multi_Site_Check'));
@@ -87,10 +92,14 @@ class AdminRolePresetTest extends TestCase
         $this->assertContains('Automation Center', $adminPanelLabels);
         $this->assertContains('Website Health Agent', $adminPanelLabels);
         $this->assertContains('Multi-Site Control', $adminPanelLabels);
+        $this->assertContains('Portal Approvals', $adminPanelLabels);
         $this->assertArrayHasKey('multi_site.view', $permissions['Core Dashboard']);
+        $this->assertArrayHasKey('portal_requests.manage', $permissions['Sales & Inquiries']);
+        $this->assertArrayHasKey('erp_projects.view', $permissions['ERP Client & Vendor Operations']);
         $this->assertArrayHasKey('services.manage', $permissions['Website Content']);
         $this->assertArrayHasKey('seo_automation.generate', $permissions['SEO & Automation']);
         $this->assertArrayHasKey('website_health_agent.manage', $permissions['SEO & Automation']);
+        $this->assertArrayHasKey('digital_growth_intelligence.run', $permissions['SEO & Automation']);
         $this->assertArrayHasKey('email_failures.manage', $permissions['Administration & System']);
     }
 }

@@ -100,7 +100,7 @@
                         <!-- Card Header -->
                         <div class="card-header">
                             <!-- Input -->
-                            <img src="{{ asset('/media/bank') . '/' . $bank->account_logo }}" alt="1"
+                            <img src="{{ asset('/media/bank') . '/' . $bank->account_logo }}" alt="{{ ($bank->name ?? 'PSFM bank account') . ' logo preview' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

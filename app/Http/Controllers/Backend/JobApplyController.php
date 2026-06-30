@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\ApplyJob;
+use App\Models\CareerOpening;
 use App\Support\LeadFollowUp;
 use App\Support\LeadStatus;
 use Illuminate\Support\Facades\File;
@@ -12,6 +13,11 @@ use Illuminate\Validation\Rule;
 
 class JobApplyController extends Controller
 {
+    private const APPLICATION_FILE_DIRECTORIES = [
+        'media/career-applications',
+        'media/job-applie',
+    ];
+
     public function backend_Job_Apply_Index(Request $request)
     {
         return $this->renderApplicationIndex($this->applicationQuery($request));
@@ -37,6 +43,9 @@ class JobApplyController extends Controller
         $request->validate([
             'search' => 'nullable|string|max:255',
             'status' => ['nullable', Rule::in(array_merge(['all'], array_keys($this->applicationStatusLabels())))],
+            'career_opening_id' => ['nullable', 'string', 'max:50'],
+            'city' => ['nullable', 'string', 'max:150'],
+            'has_documents' => ['nullable', 'boolean'],
             'follow_up' => ['nullable', 'boolean'],
         ]);
 
@@ -77,7 +86,14 @@ class JobApplyController extends Controller
         $validated = $request->validate([
             'application_ids' => ['required', 'array', 'min:1'],
             'application_ids.*' => ['integer', 'exists:apply_jobs,id'],
-            'bulk_action' => ['required', Rule::in(['mark_spam', 'delete'])],
+            'bulk_action' => ['required', Rule::in([
+                'mark_pending',
+                'mark_contacted',
+                'mark_shortlisted',
+                'mark_not_selected',
+                'mark_spam',
+                'delete',
+            ])],
         ]);
 
         $applications = ApplyJob::whereIn('id', $validated['application_ids'])->get();
@@ -91,12 +107,15 @@ class JobApplyController extends Controller
             return redirect()->back()->with('success_message', $applications->count() . ' career application(s) deleted successfully.');
         }
 
+        $status = $this->bulkActionStatus($validated['bulk_action']);
         $count = ApplyJob::whereIn('id', $validated['application_ids'])->update([
-            'status' => '9',
-            'spam_status' => 'spam',
+            'status' => $status,
+            'spam_status' => $status === LeadStatus::STATUS_SPAM ? 'spam' : 'clean',
         ]);
 
-        return redirect()->back()->with('success_message', "{$count} career application(s) marked as spam.");
+        $statusLabel = $this->applicationStatusLabels()[$status] ?? 'updated';
+
+        return redirect()->back()->with('success_message', "{$count} career application(s) moved to {$statusLabel}.");
     }
 
     public function backend_Job_Apply_Destory($id)
@@ -114,26 +133,26 @@ class JobApplyController extends Controller
 
     private function deleteApplicationFiles(ApplyJob $jobApply): void
     {
-        if ($jobApply->photo && $jobApply->photo !== 'default.png') {
-            $photoPath = 'media/job-applie/' . $jobApply->photo;
-            if (File::exists($photoPath)) {
-                File::delete($photoPath);
-            }
+        $this->deleteApplicationFile($jobApply->photo);
+        $this->deleteApplicationFile($jobApply->resume_file);
+        $this->deleteApplicationFile($jobApply->additional_file);
+    }
+
+    private function deleteApplicationFile(?string $filename): void
+    {
+        if (!$filename || $filename === 'default.png') {
+            return;
         }
 
-        # Delete Resume File
-        if ($jobApply->resume_file) {
-            $resumePath = 'media/job-applie/' . $jobApply->resume_file;
-            if (File::exists($resumePath)) {
-                File::delete($resumePath);
-            }
+        $safeFilename = basename($filename);
+        if ($safeFilename === '' || $safeFilename !== $filename) {
+            return;
         }
 
-        # Delete Additional File
-        if ($jobApply->additional_file) {
-            $additionalPath = 'media/job-applie/' . $jobApply->additional_file;
-            if (File::exists($additionalPath)) {
-                File::delete($additionalPath);
+        foreach (self::APPLICATION_FILE_DIRECTORIES as $directory) {
+            $path = base_path($directory) . DIRECTORY_SEPARATOR . $safeFilename;
+            if (File::exists($path)) {
+                File::delete($path);
             }
         }
     }
@@ -151,6 +170,14 @@ class JobApplyController extends Controller
         $leadStatusCounts = collect($leadStatusLabels)
             ->mapWithKeys(fn ($label, $status) => [$status => ApplyJob::where('status', $status)->count()])
             ->all();
+        $careerOpenings = CareerOpening::orderBy('title')
+            ->get(['id', 'title', 'reference_code', 'department']);
+        $cityOptions = ApplyJob::whereNotNull('city')
+            ->where('city', '<>', '')
+            ->distinct()
+            ->orderBy('city')
+            ->limit(75)
+            ->pluck('city');
         $hrIntelligence = $this->hrIntelligence(
             $applicationCount,
             $pendingApplications,
@@ -174,6 +201,8 @@ class JobApplyController extends Controller
             'statusLabels',
             'leadStatusLabels',
             'leadStatusCounts',
+            'careerOpenings',
+            'cityOptions',
             'hrIntelligence',
             'hrAutomationOptions',
         ));
@@ -197,14 +226,43 @@ class JobApplyController extends Controller
 
             $query->where(function ($query) use ($search) {
                 $query->where('id', 'like', "%{$search}%")
+                    ->orWhere('uuid', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
                     ->orWhere('number', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%")
                     ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('country', 'like', "%{$search}%")
                     ->orWhere('job_id', 'like', "%{$search}%")
-                    ->orWhere('categories', 'like', "%{$search}%");
+                    ->orWhere('categories', 'like', "%{$search}%")
+                    ->orWhere('current_position', 'like', "%{$search}%")
+                    ->orWhere('current_company', 'like', "%{$search}%")
+                    ->orWhere('skills', 'like', "%{$search}%")
+                    ->orWhere('cover_letter', 'like', "%{$search}%")
+                    ->orWhere('resume_file', 'like', "%{$search}%")
+                    ->orWhereHas('careerOpening', function ($query) use ($search) {
+                        $query->where('title', 'like', "%{$search}%")
+                            ->orWhere('department', 'like', "%{$search}%")
+                            ->orWhere('reference_code', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($request->filled('career_opening_id') && $request->input('career_opening_id') !== 'all') {
+            $query->where('career_opening_id', $request->input('career_opening_id'));
+        }
+
+        if ($request->filled('city') && $request->input('city') !== 'all') {
+            $query->where('city', $request->input('city'));
+        }
+
+        if ($request->boolean('has_documents')) {
+            $query->where(function ($query) {
+                $query->whereNotNull('resume_file')
+                    ->orWhereNotNull('cv')
+                    ->orWhereNotNull('photo')
+                    ->orWhereNotNull('additional_file');
             });
         }
 
@@ -213,7 +271,28 @@ class JobApplyController extends Controller
 
     private function applicationStatusLabels(): array
     {
-        return LeadStatus::legacyNumericLabels();
+        return [
+            '0' => 'Draft / Incomplete',
+            '1' => 'Shortlisted / Active',
+            LeadStatus::STATUS_PENDING => 'Pending HR Review',
+            LeadStatus::STATUS_CONTACTED => 'Contacted',
+            LeadStatus::STATUS_QUOTED => 'Interview / Offer Review',
+            LeadStatus::STATUS_CONFIRMED => 'Selected',
+            LeadStatus::STATUS_COMPLETED => 'Closed / Hired',
+            LeadStatus::STATUS_CANCELLED => 'Not Selected',
+            LeadStatus::STATUS_SPAM => 'Spam / Invalid',
+        ];
+    }
+
+    private function bulkActionStatus(string $action): string
+    {
+        return match ($action) {
+            'mark_pending' => LeadStatus::STATUS_PENDING,
+            'mark_contacted' => LeadStatus::STATUS_CONTACTED,
+            'mark_shortlisted' => '1',
+            'mark_not_selected' => LeadStatus::STATUS_CANCELLED,
+            default => LeadStatus::STATUS_SPAM,
+        };
     }
 
     private function hrIntelligence(int $total, int $pending, int $followUp, int $spam): array

@@ -154,11 +154,14 @@
 
                     <div class="mb-4 card">
                         <!-- Card header -->
-                        <div class="card-header">
+                        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <h4 class="mb-0">
                                 <i class="fa-solid fa-circle-info me-2"></i>
                                 Meta Section
                             </h4>
+                            <button type="button" class="btn btn-sm btn-outline-success js-blog-auto-seo-fill">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Auto SEO Fill
+                            </button>
                         </div>
                         <!-- card body -->
                         <div class="card-body">
@@ -364,7 +367,7 @@
                                     <option value="2" {{ old("status", 0) == 2 ? 'selected' : '' }}>Pending Review</option>
                                     <option value="1" {{ old("status", 0) == 1 ? 'selected' : '' }}>Active</option>
                                 </select>
-                                <div class="form-text">Use Active only after final content, Arabic, image, and SEO checks.</div>
+                                <div class="form-text">The action buttons below control review, schedule, or immediate publishing.</div>
                             </div>
                             <div class="mb-3 col-md-12">
                                 <label class="form-label" for="scheduled_publish_at">
@@ -373,7 +376,7 @@
                                 <input type="datetime-local" name="scheduled_publish_at"
                                     value="{{ old('scheduled_publish_at') }}" class="form-control"
                                     id="scheduled_publish_at">
-                                <div class="form-text">Calendar only. A scheduled draft remains unpublished until admin approval.</div>
+                                <div class="form-text">Required only for Schedule Publish. Scheduled posts publish through Laravel scheduler after the selected date.</div>
                             </div>
                             <div class="mb-3 col-md-12">
                                 <label class="form-label" for="schedule_note">
@@ -386,11 +389,21 @@
 
                     <div class="">
                         <!-- List group -->
-                        <div class="d-flex justify-content-end">
+                        <div class="d-flex flex-wrap justify-content-end gap-2">
                             <!-- buttons -->
-                            <a href="{{ route('backend_Blogs_Index') }}" class="btn btn-outline-primary me-2">Cancel</a>
-                            <button class="btn btn-outline-danger me-2" type="reset">Reset</button>
-                            <button class="btn btn-primary" type="submit">Save for Review</button>
+                            <a href="{{ route('backend_Blogs_Index') }}" class="btn btn-outline-primary">Cancel</a>
+                            <button class="btn btn-outline-danger" type="reset">Reset</button>
+                            <button class="btn btn-outline-warning" type="submit" name="blog_submit_action" value="review">
+                                Save for Review
+                            </button>
+                            <button class="btn btn-outline-info" type="submit" name="blog_submit_action" value="schedule_publish"
+                                onclick="return confirm('Schedule this blog for future publishing? A scheduled date is required and media checks still apply before it goes live.')">
+                                Schedule Publish
+                            </button>
+                            <button class="btn btn-success" type="submit" name="blog_submit_action" value="publish_now"
+                                onclick="return confirm('Publish this blog now? This will make it Active, clear the schedule date, and enable index,follow if media checks pass.')">
+                                Publish Now
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -398,4 +411,5 @@
             </div>
         </form>
     </section>
+    @include('backend.blogs._auto_seo_fill')
 @endsection

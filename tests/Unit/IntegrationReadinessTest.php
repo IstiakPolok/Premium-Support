@@ -26,6 +26,11 @@ class IntegrationReadinessTest extends TestCase
                     'required_env' => ['PARTIAL_ONE', 'PARTIAL_TWO'],
                     'required_values' => ['PARTIAL_ONE' => 'present', 'PARTIAL_TWO' => null],
                 ],
+                'review_only_tool' => [
+                    'label' => 'Review Only Tool',
+                    'required_env' => [],
+                    'required_values' => [],
+                ],
             ],
         ]);
 
@@ -33,8 +38,13 @@ class IntegrationReadinessTest extends TestCase
 
         $this->assertSame('configured', $items[0]['status']);
         $this->assertSame('missing', $items[1]['status']);
+        $this->assertSame('Planning only', $items[1]['status_label']);
         $this->assertSame('error', $items[2]['status']);
+        $this->assertSame('Setup review', $items[2]['status_label']);
         $this->assertSame(['PARTIAL_TWO'], $items[2]['missing_env']);
+        $this->assertSame('configured', $items[3]['status']);
+        $this->assertSame('Review ready', $items[3]['status_label']);
+        $this->assertStringNotContainsString('Missing', implode(' ', array_column($items, 'status_label')));
         $this->assertStringNotContainsString('secret-value', json_encode($items, JSON_UNESCAPED_SLASHES));
     }
 }

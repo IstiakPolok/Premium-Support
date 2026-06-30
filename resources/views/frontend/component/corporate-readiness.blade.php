@@ -8,8 +8,8 @@
     $intro = $intro ?? ($isArabic
         ? 'تساعد PSFM فرق المشتريات والتشغيل على تحويل احتياج الخدمة إلى نطاق واضح يشمل الموقع، القوى العاملة، مستوى الإشراف، السلامة، وجدول الاستجابة قبل إعداد العرض.'
         : 'PSFM helps procurement and operations teams turn a service requirement into a clear scope covering site conditions, manpower, supervision, safety, and response expectations before quotation.');
-    $ctaUrl = $ctaUrl ?? route('frontend_Contact_Index');
-    $secondaryUrl = $secondaryUrl ?? route('frontend_Locations_Single', 'facility-management-company-jeddah');
+    $ctaUrl = $ctaUrl ?? \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale());
+    $secondaryUrl = $secondaryUrl ?? \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Locations_Single', 'facility-management-company-jeddah'), app()->getLocale());
     $showChecklist = $showChecklist ?? true;
     $eyebrow = $eyebrow ?? ($isArabic ? 'مسار مراجعة احترافي' : 'Professional Review Path');
 
@@ -51,10 +51,10 @@
             ['label' => 'تواصل مع PSFM', 'url' => \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), 'ar')],
         ]
         : [
-            ['label' => 'Facility Management in Jeddah', 'url' => route('frontend_Locations_Single', 'facility-management-company-jeddah')],
-            ['label' => 'Manpower Supply in Jeddah', 'url' => route('frontend_Locations_Single', 'manpower-supply-company-jeddah')],
-            ['label' => 'Commercial Cleaning in Jeddah', 'url' => route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah')],
-            ['label' => 'Contact PSFM', 'url' => route('frontend_Contact_Index')],
+            ['label' => 'Facility Management in Jeddah', 'url' => \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Locations_Single', 'facility-management-company-jeddah'), app()->getLocale())],
+            ['label' => 'Manpower Supply in Jeddah', 'url' => \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Locations_Single', 'manpower-supply-company-jeddah'), app()->getLocale())],
+            ['label' => 'Commercial Cleaning in Jeddah', 'url' => \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Locations_Single', 'commercial-cleaning-services-jeddah'), app()->getLocale())],
+            ['label' => 'Contact PSFM', 'url' => \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), app()->getLocale())],
         ]);
 @endphp
 
@@ -99,7 +99,7 @@
                             @php
                                 $linkEvent = str_contains($link['url'], 'contact') ? 'quote_click' : 'city_page_click';
                             @endphp
-                            <a href="{{ $link['url'] }}" data-psfm-event="{{ $linkEvent }}" @if ($linkEvent === 'city_page_click') data-psfm-track-only="1" @endif data-psfm-cta="corporate_readiness_related_link">{{ $link['label'] }}</a>
+                            <a href="{{ $link['url'] }}" data-psfm-event="{{ $linkEvent }}" @if ($linkEvent === 'city_page_click') data-psfm-track-only="1" @endif data-psfm-cta="corporate_readiness_related_link_{{ $loop->iteration }}">{{ $link['label'] }}</a>
                         @endforeach
                     </div>
                     <div class="psfm-corporate-cta-row">

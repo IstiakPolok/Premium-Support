@@ -102,9 +102,13 @@ class AiAssistantController extends Controller
             'special_requirements' => ['nullable', 'string', 'max:1200'],
             'message' => ['nullable', 'string', 'min:10', 'max:2500'],
             'locale' => ['nullable', Rule::in(['en', 'ar'])],
-            'source_page' => ['nullable', 'string', 'max:500'],
+            'source_page' => ['nullable', 'url:http,https', 'max:500'],
             'conversation_summary' => ['nullable', 'string', 'max:2500'],
         ]);
+
+        $sourcePage = $this->safeSourcePage($validated['source_page'] ?? $request->headers->get('referer'))
+            ?? url('/');
+        $validated['source_page'] = $sourcePage;
 
         $contactPerson = trim((string) ($validated['contact_person'] ?? $validated['name'] ?? ''));
         $companyName = trim((string) ($validated['company_name'] ?? ''));
@@ -149,7 +153,7 @@ class AiAssistantController extends Controller
             'address' => $projectLocation,
             'reason' => $requiredService,
             'message' => $message,
-            'source_page' => $validated['source_page'] ?? '',
+            'source_page' => $sourcePage,
             'conversation_summary' => $validated['conversation_summary'] ?? '',
         ], null, 'ai_assistant_lead_security', $recaptcha);
 
@@ -161,7 +165,7 @@ class AiAssistantController extends Controller
         $contact->purpose = 'quotation';
         $contact->reason = $requiredService;
         $contact->inquiry_category = 'Website AI Assistant Lead';
-        $contact->source_page = $validated['source_page'] ?? url()->previous();
+        $contact->source_page = $sourcePage;
         $contact->spam_status = $leadAssessment['spam_status'];
         $contact->status = ($leadAssessment['hold'] ?? false)
             ? LeadStatus::CONTACT_SPAM
@@ -261,5 +265,56 @@ class AiAssistantController extends Controller
             ->filter(fn ($value) => filled($value))
             ->map(fn ($value, $label) => $label . ': ' . $value)
             ->implode("\n");
+    }
+
+    private function safeSourcePage(?string $sourcePage): ?string
+    {
+        $sourcePage = trim((string) $sourcePage);
+
+        if ($sourcePage === '') {
+            return null;
+        }
+
+        $sourcePage = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $sourcePage) ?? '');
+        $sourcePage = Str::limit($sourcePage, 500, '');
+
+        if (!filter_var($sourcePage, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $parts = parse_url($sourcePage);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '' || !$this->isAllowedSourcePageHost($host)) {
+            return null;
+        }
+
+        $port = isset($parts['port']) ? ':' . $parts['port'] : '';
+        $path = (string) ($parts['path'] ?? '');
+        $clean = rtrim("{$scheme}://{$host}{$port}{$path}", '/');
+
+        return $clean !== '' ? $clean : "{$scheme}://{$host}{$port}";
+    }
+
+    private function isAllowedSourcePageHost(string $host): bool
+    {
+        $host = strtolower(preg_replace('/^www\./', '', $host) ?? $host);
+        $configuredHosts = collect(config('domain.allowed_domain', []))
+            ->merge([
+                parse_url((string) config('psfm.contact.primary_website_url'), PHP_URL_HOST),
+                parse_url((string) config('psfm.contact.secondary_website_url'), PHP_URL_HOST),
+                config('psfm.contact.website'),
+                'premium-sa.com',
+                'psfm-sa.com',
+                'localhost',
+                '127.0.0.1',
+            ])
+            ->filter()
+            ->map(fn ($candidate) => strtolower(preg_replace('/^www\./', '', (string) $candidate) ?? (string) $candidate))
+            ->unique()
+            ->values();
+
+        return $configuredHosts->contains($host);
     }
 }

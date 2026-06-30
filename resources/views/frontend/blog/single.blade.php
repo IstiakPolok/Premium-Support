@@ -62,7 +62,7 @@
     $isGeneratedBlog = (bool) ($blog->is_generated_draft ?? false)
         || filled($blog->language_mode)
         || \Illuminate\Support\Str::startsWith((string) ($blog->generated_by ?? ''), 'seo:');
-    $showBlogFeatureImage = ! $isGeneratedBlog;
+    $showBlogFeatureImage = $blogImageExists($blogImageFilename);
     $blogImage = filled($blog->og_image) && file_exists(base_path('media/blog/' . \App\Support\PublicMedia::safeFilename($blog->og_image)))
         ? asset('/media/blog') . '/' . \App\Support\PublicMedia::safeFilename($blog->og_image)
         : asset('/media/blog') . '/' . $blogImageFilename;
@@ -141,6 +141,37 @@
                 aspect-ratio: 16 / 9 !important;
                 max-height: 260px;
             }
+        }
+
+        .blog-share-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0;
+            margin: 12px 0 0;
+            list-style: none;
+        }
+
+        .blog-share-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid rgba(226, 31, 38, 0.14);
+            background: #fff;
+            color: #102033;
+            box-shadow: 0 8px 22px rgba(16, 32, 51, 0.08);
+            transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .blog-share-link:hover,
+        .blog-share-link:focus-visible {
+            border-color: rgba(226, 31, 38, 0.42);
+            color: #e21f26;
+            box-shadow: 0 12px 28px rgba(226, 31, 38, 0.16);
+            transform: translateY(-1px);
         }
     </style>
 @endpush
@@ -298,39 +329,42 @@
                     @endif
 
                     <div class="social-media mt-3">
-                        <style>
-                            #social-links ul {
-                                padding: 0px;
-                            }
-
-                            #social-links ul li {
-                                display: inline-block;
-                            }
-
-                            #social-links ul li {
-                                padding: 4px 15px;
-                                margin: 4px;
-                                font-size: 25px;
-                                color: #5A39FA;
-                                background-color: white;
-                                box-shadow: 2px 2px 10px #5A39FA;
-                                border-radius: 5px;
-                            }
-                        </style>
-
                         @php
-                            $shareButtons = \Share::page(
-                                $blogCanonical,
-                                $blogTitle,
-                            )
-                                ->facebook()
-                                ->twitter()
-                                ->linkedin()
-                                ->reddit()
-                                ->telegram()
-                                ->whatsapp();
-                            $shareButtonsHtml = preg_replace('/\s(?:target|rel)="[^"]*"/i', '', (string) $shareButtons);
-                            $shareButtonsHtml = preg_replace('/<a\s+/i', '<a target="_blank" rel="noopener noreferrer" ', $shareButtonsHtml);
+                            $encodedShareUrl = rawurlencode($blogCanonical);
+                            $encodedShareTitle = rawurlencode($blogTitle);
+                            $shareText = rawurlencode($blogTitle . ' - ' . $blogCanonical);
+                            $shareLinks = [
+                                [
+                                    'label' => 'Facebook',
+                                    'icon' => 'fab fa-facebook-f',
+                                    'url' => "https://www.facebook.com/sharer/sharer.php?u={$encodedShareUrl}",
+                                ],
+                                [
+                                    'label' => 'X',
+                                    'icon' => 'fab fa-twitter',
+                                    'url' => "https://twitter.com/intent/tweet?url={$encodedShareUrl}&text={$encodedShareTitle}",
+                                ],
+                                [
+                                    'label' => 'LinkedIn',
+                                    'icon' => 'fab fa-linkedin-in',
+                                    'url' => "https://www.linkedin.com/sharing/share-offsite/?url={$encodedShareUrl}",
+                                ],
+                                [
+                                    'label' => 'Reddit',
+                                    'icon' => 'fab fa-reddit-alien',
+                                    'url' => "https://www.reddit.com/submit?url={$encodedShareUrl}&title={$encodedShareTitle}",
+                                ],
+                                [
+                                    'label' => 'Telegram',
+                                    'icon' => 'fab fa-telegram-plane',
+                                    'url' => "https://t.me/share/url?url={$encodedShareUrl}&text={$encodedShareTitle}",
+                                ],
+                                [
+                                    'label' => 'WhatsApp',
+                                    'icon' => 'fab fa-whatsapp',
+                                    'url' => "https://wa.me/?text={$shareText}",
+                                ],
+                            ];
                         @endphp
 
                         <b class="">
@@ -338,8 +372,14 @@
                         </b>
 
                         <div class="mt-2" id="social-links">
-                            <ul>
-                                {!! $shareButtonsHtml !!}
+                            <ul class="blog-share-list">
+                                @foreach ($shareLinks as $shareLink)
+                                    <li>
+                                        <a class="blog-share-link" href="{{ $shareLink['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $isArabic ? 'مشاركة عبر ' : 'Share on ' }}{{ $shareLink['label'] }}">
+                                            <i class="{{ $shareLink['icon'] }}" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
+                                @endforeach
                             </ul>
                         </div>
 

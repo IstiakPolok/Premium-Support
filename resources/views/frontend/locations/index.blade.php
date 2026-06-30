@@ -38,6 +38,7 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $serviceNames = trans('site.service_names');
         $serviceSummaries = trans('site.service_summaries');
     @endphp
@@ -47,7 +48,7 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ $locationIndex['headline'] ?? 'Locations' }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
                     <li class="active">{{ __('site.navigation.locations') }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">{{ $locationIndex['summary'] ?? '' }}</p>
@@ -68,7 +69,7 @@
                     <h1>{{ $locationIndex['headline'] }}</h1>
                     <p>{{ $locationIndex['summary'] }}</p>
                     <div class="seo-cta-group">
-                        <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="locations_index_quote_top">
+                        <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="locations_index_quote_top">
                             {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                         </a>
                             <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="locations_index_whatsapp_top">
@@ -83,7 +84,7 @@
             <div class="container">
                 <div class="seo-location-grid">
                     @foreach ($locationPages as $slug => $locationPage)
-                        <a href="{{ route('frontend_Locations_Single', $slug) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="locations_index_city_card">
+                        <a href="{{ $localizedUrl(route('frontend_Locations_Single', $slug)) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="locations_index_city_card_{{ $slug }}">
                             <h3>{{ $locationPage['headline'] }}</h3>
                             <p>{{ $locationPage['summary'] }}</p>
                         </a>
@@ -99,7 +100,7 @@
                         <h2 class="seo-section-title">{{ __('site.seo_landing.priority_pages') }}</h2>
                         <div class="seo-link-grid">
                             @foreach ($localSeoPages as $slug => $landingPage)
-                                <a href="{{ route('frontend_Locations_Single', $slug) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="locations_index_priority_city_card">
+                                <a href="{{ $localizedUrl(route('frontend_Locations_Single', $slug)) }}" class="seo-link-card" data-psfm-event="city_page_click" data-psfm-track-only="1" data-psfm-cta="locations_index_priority_city_card_{{ $slug }}">
                                     <h3>{{ $landingPage['headline'] }}</h3>
                                     <p>{{ $landingPage['summary'] }}</p>
                                 </a>
@@ -118,7 +119,7 @@
                             <h2 class="seo-section-title">{{ __('site.locations.index_core_services') }}</h2>
                             <div class="seo-link-grid">
                                 @foreach ($services as $service)
-                                    <a href="{{ route('frontend_Service_Single', $service->slug) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="locations_index_service_card" data-psfm-service="{{ $service->slug }}">
+                                    <a href="{{ $localizedUrl(route('frontend_Service_Single', $service->slug)) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="locations_index_service_card" data-psfm-service="{{ $service->slug }}">
                                         <h3>{{ data_get($serviceNames, $service->slug, $service->title) }}</h3>
                                         <p>{{ \App\Support\PublicBlogContent::publicSummary(data_get($serviceSummaries, $service->slug, $service->sort_description)) }}</p>
                                     </a>
@@ -135,6 +136,10 @@
                                 <span class="psfm-phone-support-stack">
                                     <a href="tel:{{ $contact['phone_href'] }}" data-psfm-event="call_click" data-psfm-cta="locations_index_contact_call">{{ $contact['phone_display'] }}</a>
                                 </span>
+                            </div>
+                            <div class="contact-line psfm-contact-support-standalone" role="note">
+                                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                                <span>{{ __('site.contact.support_line') }}</span>
                             </div>
                             <div class="contact-line">
                                 <i class="fab fa-whatsapp"></i>
@@ -167,7 +172,7 @@
                         <h2 class="seo-section-title">{{ __('site.locations.insights_title') }}</h2>
                         <div class="seo-blog-grid">
                             @foreach ($blogs as $blog)
-                                <a href="{{ route('frontend_Blog_Single', $blog->slug) }}" class="seo-link-card" data-psfm-event="blog_cta_click" data-psfm-track-only="1" data-psfm-cta="locations_index_related_blog">
+                                <a href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}" class="seo-link-card" data-psfm-event="blog_cta_click" data-psfm-track-only="1" data-psfm-cta="locations_index_related_blog">
                                     <h3>{{ $blog->title }}</h3>
                                     <p>{{ \Illuminate\Support\Str::limit(strip_tags(\App\Support\PublicBlogContent::publicSummary($blog->sort_description) ?? $blog->meta_description ?? ''), 140) }}</p>
                                 </a>

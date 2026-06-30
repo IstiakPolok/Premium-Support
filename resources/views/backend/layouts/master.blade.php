@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="">
     <meta name="keywords" content="">
-    <meta name="author" content="Codescandy">
+    <meta name="author" content="Premium Support Facility Management Company Ltd">
     <meta name="robots" content="noindex,nofollow">
     <!-- Favicon icon-->
     @php
@@ -15,24 +15,28 @@
         $adminFaviconUrl = \App\Support\AdminBrandAssets::faviconUrl($logo);
         $adminBackLogoUrl = \App\Support\AdminBrandAssets::backLogoUrl($logo);
         $adminAvatarUrl = \App\Support\AdminBrandAssets::adminAvatarUrl($admin);
+        $backendAssetVersion = \Illuminate\Support\Facades\File::exists(base_path('backend/assets/css/theme.min.css'))
+            ? \Illuminate\Support\Facades\File::lastModified(base_path('backend/assets/css/theme.min.css'))
+            : time();
+        $backendAsset = fn (string $path): string => asset('backend/assets/' . ltrim($path, '/')) . '?v=' . $backendAssetVersion;
     @endphp
     <link rel="shortcut icon" type="image/x-icon" href="{{ $adminFaviconUrl }}">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
     <!-- Libs CSS -->
-    <link href="{{ asset('backend') }}/assets/fonts/feather/feather.css" rel="stylesheet">
-    <link href="{{ asset('backend') }}/assets/libs/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
-    <link href="{{ asset('backend') }}/assets/libs/%40mdi/font/css/materialdesignicons.min.css" rel="stylesheet" />
-    <link href="{{ asset('backend') }}/assets/libs/simplebar/dist/simplebar.min.css" rel="stylesheet">
+    <link href="{{ $backendAsset('fonts/feather/feather.css') }}" rel="stylesheet">
+    <link href="{{ $backendAsset('libs/bootstrap-icons/font/bootstrap-icons.css') }}" rel="stylesheet" />
+    <link href="{{ $backendAsset('libs/%40mdi/font/css/materialdesignicons.min.css') }}" rel="stylesheet" />
+    <link href="{{ $backendAsset('libs/simplebar/dist/simplebar.min.css') }}" rel="stylesheet">
 
     <!-- Multi Tags CSS / JS -->
-    <link rel="stylesheet" href="{{ asset('backend') }}/assets/libs/@yaireo/tagify/dist/tagify.css">
-    <script src="{{ asset('backend') }}/assets/libs/@yaireo/tagify/dist/tagify.min.js"></script>
+    <link rel="stylesheet" href="{{ $backendAsset('libs/@yaireo/tagify/dist/tagify.css') }}">
+    <script src="{{ $backendAsset('libs/@yaireo/tagify/dist/tagify.min.js') }}"></script>
 
     <!-- Theme CSS -->
-    <link rel="stylesheet" href="{{ asset('backend') }}/assets/css/theme.min.css">
+    <link rel="stylesheet" href="{{ $backendAsset('css/theme.min.css') }}">
     <!-- Sweet Alert JS -->
-    <script src="{{ asset('backend') }}/assets/js/sweetalert2@11.js"></script>
+    <script src="{{ $backendAsset('js/sweetalert2@11.js') }}"></script>
     <!-- CUSTOM CSS -->
     @include('backend.layouts.css')
 
@@ -135,15 +139,15 @@
     <!-- Script -->
 
     <!-- Libs JS -->
-    <script src="{{ asset('backend') }}/assets/libs/jquery/dist/jquery.min.js"></script>
-    <script src="{{ asset('backend') }}/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('backend') }}/assets/libs/simplebar/dist/simplebar.min.js"></script>
+    <script src="{{ $backendAsset('libs/jquery/dist/jquery.min.js') }}"></script>
+    <script src="{{ $backendAsset('libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ $backendAsset('libs/simplebar/dist/simplebar.min.js') }}"></script>
     <!-- Theme JS -->
-    <script src="{{ asset('backend') }}/assets/js/theme.min.js"></script>
-    <script src="{{ asset('backend') }}/assets/libs/apexcharts/dist/apexcharts.min.js"></script>
-    <script src="{{ asset('backend') }}/assets/js/vendors/chart.js"></script>
-    <script src="{{ asset('backend') }}/assets/libs/flatpickr/dist/flatpickr.min.js"></script>
-    <script src="{{ asset('backend') }}/assets/js/vendors/flatpickr.js"></script>
+    <script src="{{ $backendAsset('js/theme.min.js') }}"></script>
+    <script src="{{ $backendAsset('libs/apexcharts/dist/apexcharts.min.js') }}"></script>
+    <script src="{{ $backendAsset('js/vendors/chart.js') }}"></script>
+    <script src="{{ $backendAsset('libs/flatpickr/dist/flatpickr.min.js') }}"></script>
+    <script src="{{ $backendAsset('js/vendors/flatpickr.js') }}"></script>
 
 </body>
 

@@ -11,9 +11,17 @@
                     </ol>
                 </nav>
             </div>
-            <a href="{{ route('backend_Erp_Employees_Index') }}" class="btn btn-primary">
-                <i class="fa-solid fa-id-card-clip me-2"></i>Employee Records
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('backend_Erp_Employees_Index') }}" class="btn btn-primary">
+                    <i class="fa-solid fa-id-card-clip me-2"></i>Employee Records
+                </a>
+                <a href="{{ route('backend_Erp_Clients_Index') }}" class="btn btn-outline-primary">
+                    <i class="fa-solid fa-building-user me-2"></i>Client Operations
+                </a>
+                <a href="{{ route('backend_Erp_Documents_Index') }}" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-passport me-2"></i>Compliance
+                </a>
+            </div>
         </div>
 
         <div class="admin-command-hero mb-4">
@@ -134,6 +142,92 @@
                             @endforeach
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <h2 class="h5 mb-1">Full Admin Panel Coverage</h2>
+                        <small class="text-muted">Read-only route and permission coverage for every admin section linked to the PSFM operations dashboard.</small>
+                    </div>
+                    <span class="badge bg-light text-dark border">
+                        {{ collect($adminPanelCoverage)->sum('permitted') }} accessible / {{ collect($adminPanelCoverage)->sum('total') }} modules
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach ($adminPanelCoverage as $group)
+                        <div class="col-xl-4 col-lg-6">
+                            <div class="border rounded-3 p-3 h-100 bg-white">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                    <div>
+                                        <h3 class="h6 mb-1 fw-bold">{{ $group['group'] }}</h3>
+                                        <small class="text-muted">{{ $group['available'] }}/{{ $group['total'] }} routes available, {{ $group['permitted'] }} accessible for this admin.</small>
+                                    </div>
+                                    <span class="badge bg-{{ $group['available'] === $group['total'] ? 'success' : 'warning text-dark' }}">
+                                        {{ $group['available'] === $group['total'] ? 'Ready' : 'Check' }}
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach ($group['modules'] as $module)
+                                        @if ($module['route_available'] && $module['can_open'])
+                                            <a class="btn btn-sm btn-outline-dark" href="{{ route($module['route']) }}">
+                                                <i class="fa-solid {{ $module['icon'] }} me-1"></i>{{ $module['label'] }}
+                                            </a>
+                                        @else
+                                            <span class="badge bg-light text-dark border py-2">
+                                                <i class="fa-solid {{ $module['icon'] }} me-1"></i>{{ $module['label'] }}
+                                                - {{ $module['route_available'] ? 'locked' : 'missing route' }}
+                                            </span>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-1">ERP Add-On Roadmap</h2>
+                <small class="text-muted">Recommended additions based on the current admin panel, ERP modules, and PSFM operations workflow.</small>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach ($erpExpansionPlan as $item)
+                        @php
+                            $canOpenRoadmapRoute = \Illuminate\Support\Facades\Route::has($item['route'])
+                                && \App\Support\AdminPermissions::can(\Illuminate\Support\Facades\Auth::guard('admin')->user(), $item['permission']);
+                            $priorityTone = match ($item['priority']) {
+                                'Critical' => 'danger',
+                                'High' => 'warning text-dark',
+                                default => 'secondary',
+                            };
+                        @endphp
+                        <div class="col-md-6 col-xl-4">
+                            <div class="admin-smart-option h-100">
+                                <div class="d-flex align-items-start justify-content-between gap-3">
+                                    <div>
+                                        <span class="badge bg-{{ $priorityTone }} mb-2">{{ $item['priority'] }}</span>
+                                        <h3 class="h6 mb-1 fw-bold">{{ $item['title'] }}</h3>
+                                        <p class="mb-2 text-muted">{{ $item['detail'] }}</p>
+                                        <small class="text-muted">Status: {{ $item['status'] }}</small>
+                                    </div>
+                                    @if ($canOpenRoadmapRoute)
+                                        <a href="{{ route($item['route']) }}" class="btn btn-sm btn-outline-primary">
+                                            Open
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>

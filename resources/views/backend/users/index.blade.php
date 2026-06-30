@@ -24,9 +24,7 @@
                             </ol>
                         </nav>
                     </div>
-                    <!-- button -->
                     <div>
-                        {{-- <a href="#" class="me-5 text-body"><i class="fe fe-upload me-2"></i>Export</a> --}}
                         <a href="{{ route('backend_Users_Create') }}" class="btn btn-primary me-2">
                             <i class="fa-solid fa-plus me-2"></i>Add User
                         </a>
@@ -161,16 +159,18 @@
                     <div class="card-body col-md-12">
                         <!-- Form -->
                         <form action="{{ route('backend_Users_Search') }}" method="GET"
-                            class="d-flex align-items-right col-12 col-md-8 col-lg-12">
-                            <span class="pt-2 position-absolute ps-3 search-icon">
-                                <i class="fe fe-search"></i>
-                            </span>
-                            <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
-                                placeholder="Filter">
-                            <button class="input-group-text btn btn-primary" type="submit">
+                            class="d-flex flex-column flex-md-row gap-2 align-items-stretch col-12">
+                            <div class="position-relative flex-grow-1">
+                                <span class="pt-2 position-absolute ps-3 search-icon">
+                                    <i class="fe fe-search"></i>
+                                </span>
+                                <input type="search" name="search" class="form-control ps-6" value="{{ request('search') }}"
+                                    placeholder="Search user name, username, phone, or record ID" aria-label="Search portal users">
+                            </div>
+                            <button class="btn btn-primary" type="submit" aria-label="Search portal users">
                                 <i class="fa-solid fa-search"></i>
                             </button>
-                            <a href="{{ route('backend_Users_Index') }}" class="btn btn-dark">
+                            <a href="{{ route('backend_Users_Index') }}" class="btn btn-dark" aria-label="Reset user search">
                                 <i class="fa-solid fa-arrow-rotate-right"></i>
                             </a>
                         </form>
@@ -198,44 +198,38 @@
                                 </thead>
                                 <tbody>
                                     <!-- Table body -->
-                                    @foreach ($users as $item)
+                                    @forelse ($users as $item)
+                                        @php
+                                            $userName = $item->name ?: 'Untitled PSFM portal user';
+                                            $userAvatarFilename = \App\Support\PublicMedia::safeFilename($item->avatar ?? null);
+                                            $userAvatarPath = $userAvatarFilename ? base_path('media/profile/' . $userAvatarFilename) : null;
+                                            $userImagePath = $userAvatarPath && file_exists($userAvatarPath)
+                                                ? asset('/media/profile/' . $userAvatarFilename)
+                                                : asset('/media/profile/default.png');
+                                            $userCheckboxId = 'userRow' . $item->id;
+                                            $userDropdownId = 'userStatusDropdown' . $item->id;
+                                        @endphp
                                         <tr>
                                             <td>
                                                 <div class="form-check">
-                                                    <input type="checkbox" class="form-check-input" id="productOne">
-                                                    <label class="form-check-label" for="productOne"></label>
+                                                    <input type="checkbox" class="form-check-input" id="{{ $userCheckboxId }}">
+                                                    <label class="form-check-label" for="{{ $userCheckboxId }}"></label>
                                                 </div>
                                             </td>
                                             <td>
-                                                <a href="#" class="text-inherit">
+                                                <a href="{{ route('backend_Users_Edit', $item->id) }}" class="text-inherit">
                                                     <div class="d-flex align-items-center">
                                                         <div>
-                                                            @php
-                                                                # Auth User Defaiult Image Set
-                                                                if ($item) {
-                                                                    $userImagePath =
-                                                                        asset('/media/profile') .
-                                                                        '/' .
-                                                                        ($item->avatar ?? 'default.png');
-                                                                    if (
-                                                                        !file_exists('media/profile/' . $item->avatar)
-                                                                    ) {
-                                                                        $userImagePath = asset(
-                                                                            '/media/profile/default.png',
-                                                                        );
-                                                                    }
-                                                                }
-                                                            @endphp
-                                                            <img src="{{ $userImagePath }}" alt="1"
+                                                            <img src="{{ $userImagePath }}" alt="{{ $userName }} portal profile"
                                                                 class="rounded img-4by3-md">
                                                         </div>
                                                     </div>
                                                 </a>
                                             </td>
                                             <td>
-                                                <a href="#" class="text-inherit">
+                                                <a href="{{ route('backend_Users_Edit', $item->id) }}" class="text-inherit">
                                                     <h5 class="mb-0 text-primary-hover">
-                                                        {{ $item->name }}
+                                                        {{ $userName }}
 
                                                     </h5>
                                                     <b>ID :</b> {{ $item->id ?? 'N/A' }} <br>
@@ -247,7 +241,7 @@
                                                 </a>
                                                 <hr class="my-1">
 
-                                                <form action="{{ route('backend_Users_Destory', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Archive/delete this user account from the admin list?')">
+                                                <form action="{{ route('backend_Users_Destory', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm({{ Js::from('Archive/delete ' . $userName . ' from the admin list?') }})">
                                                     @csrf
                                                     <button class="btn btn-sm btn-outline-danger me-1 mt-1" type="submit">
                                                     <i class="fe fe-trash me-1"></i>
@@ -285,22 +279,22 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                @if ($item->status == 1)
+                                                @if ((int) $item->status === 1)
                                                     <span class="badge bg-success badge-dot me-1"></span> Active
-                                                @elseif ($item->status == 2)
+                                                @elseif ((int) $item->status === 2)
                                                     <span class="badge bg-info badge-dot me-1"></span> Pending
-                                                @elseif($item->status == 0)
+                                                @elseif ((int) $item->status === 0)
                                                     <span class="badge bg-warning badge-dot me-1"></span> Draft
                                                 @else
-                                                    null
+                                                    <span class="text-muted">Unclassified</span>
                                                 @endif
                                                 <span class="dropdown dropstart">
-                                                    <a class="btn-icon btn btn-ghost btn-sm rounded-circle" href="#"
-                                                        role="button" id="productDropdown1" data-bs-toggle="dropdown"
-                                                        data-bs-offset="-20,20" aria-expanded="false">
+                                                    <button class="btn-icon btn btn-ghost btn-sm rounded-circle" type="button"
+                                                        id="{{ $userDropdownId }}" data-bs-toggle="dropdown"
+                                                        data-bs-offset="-20,20" aria-expanded="false" aria-label="Change {{ $userName }} status">
                                                         <i class="fe fe-more-vertical"></i>
-                                                    </a>
-                                                    <span class="dropdown-menu" aria-labelledby="productDropdown1"
+                                                    </button>
+                                                    <span class="dropdown-menu" aria-labelledby="{{ $userDropdownId }}"
                                                         style="">
                                                         <span class="dropdown-header">Status</span>
                                                         @foreach ([1 => 'Active', 2 => 'Pending', 0 => 'Draft'] as $statusValue => $statusLabel)
@@ -316,7 +310,13 @@
                                                 </span>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="py-4 text-center text-muted">
+                                                No portal users match the current view.
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>

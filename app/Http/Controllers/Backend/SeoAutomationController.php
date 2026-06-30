@@ -13,6 +13,7 @@ use App\Services\PsfmBilingualSeoContentService;
 use App\Services\PsfmArabicSeoAuditService;
 use App\Services\PsfmAutoFaqGenerator;
 use App\Services\PsfmEnglishSeoAuditService;
+use App\Services\OpenAiResponsesClient;
 use App\Services\PsfmSeoAiAssistService;
 use App\Services\SeoBlogDraftGenerator;
 use App\Support\AdminDashboardSnapshot;
@@ -286,6 +287,30 @@ class SeoAutomationController extends Controller
         ])));
 
         return redirect()->route('backend_Seo_Automation_Index')->with('success_message', 'SEO topic added to queue.');
+    }
+
+    public function prefillTopicWithAi(OpenAiResponsesClient $openAi)
+    {
+        $settings = SeoAutomationSetting::current();
+        $bilingual = app(PsfmBilingualSeoContentService::class);
+        $suggestion = $this->aiTopicAgentSuggestion($settings, $bilingual, $openAi);
+
+        $this->recordAutomationLog('seo_topic_ai_prefill', 'completed', 'AI Topic Agent prepared a bilingual topic prefill for admin review. No blog, slug, route, sitemap, or public content was created.', [
+            'title' => $suggestion['title'],
+            'title_ar' => $suggestion['title_ar'],
+            'suggested_slug' => $suggestion['suggested_slug'],
+            'target_city' => $suggestion['target_city'],
+            'target_service_slug' => $suggestion['target_service_slug'],
+            'image_brief' => $suggestion['image_brief'],
+            'image_alt_text' => $suggestion['image_alt_text'],
+            'source' => $suggestion['ai_prefill_source'],
+            'guardrail' => 'Prefill only. Final Add Topic submission re-checks duplicate title, Arabic title, and slug before queueing.',
+        ]);
+
+        return redirect()
+            ->to(route('backend_Seo_Automation_Index') . '#seo-add-topic')
+            ->withInput($suggestion)
+            ->with('success_message', 'AI Topic Agent filled a bilingual topic suggestion. Review the English and Arabic fields, then click Add Topic if approved.');
     }
 
     public function storeProgrammaticPage(Request $request)
@@ -1976,6 +2001,54 @@ class SeoAutomationController extends Controller
         }
     }
 
+    public function fixDuplicateSeoNames(PsfmEnglishSeoAuditService $englishAuditService, PsfmArabicSeoAuditService $arabicAuditService)
+    {
+        try {
+            $result = $this->fixDuplicateSeoNameFields();
+            $englishHealth = $englishAuditService->audit();
+            $arabicHealth = $arabicAuditService->audit();
+            $updated = (int) ($result['updated_total'] ?? 0);
+            $message = $updated > 0
+                ? "Duplicate SEO title/H1/H2 fixer completed. {$updated} draft-only field value(s) were renamed without deleting records or changing slugs, URLs, canonicals, sitemap, redirects, status, or public routes."
+                : 'Duplicate SEO title/H1/H2 fixer completed. No safe draft-only duplicate name fields needed changes.';
+
+            SeoAutomationSetting::current()->update($this->filterSettingData([
+                'english_seo_health' => $englishHealth,
+                'arabic_seo_health' => $arabicHealth,
+                'last_auto_optimization_at' => now(),
+                'last_auto_optimization_status' => 'completed',
+                'last_auto_optimization_message' => $message,
+                'last_english_seo_audit_at' => now(),
+                'last_english_seo_audit_status' => $englishHealth['status'] ?? 'completed',
+                'last_english_seo_audit_message' => 'English SEO health refreshed after duplicate name fixer.',
+                'last_arabic_seo_audit_at' => now(),
+                'last_arabic_seo_audit_status' => $arabicHealth['status'] ?? 'completed',
+                'last_arabic_seo_audit_message' => 'Arabic SEO health refreshed after duplicate name fixer.',
+            ]));
+
+            $this->recordAutomationLog('duplicate_seo_name_fix', 'completed', $message, [
+                'updated' => $result,
+                'english_counts_after' => $englishHealth['counts'] ?? [],
+                'arabic_counts_after' => $arabicHealth['counts'] ?? [],
+                'guardrail' => 'Draft/noindex name fields only. No removal, publishing, slug, URL, canonical, sitemap, redirect, backlink, or public route change.',
+            ]);
+
+            return redirect()->route('backend_Seo_Automation_Index')->with('success_message', $message);
+        } catch (Throwable $exception) {
+            report($exception);
+            $message = 'Duplicate SEO title/H1 fixer failed: ' . $exception->getMessage();
+
+            SeoAutomationSetting::current()->update($this->filterSettingData([
+                'last_auto_optimization_at' => now(),
+                'last_auto_optimization_status' => 'failed',
+                'last_auto_optimization_message' => $message,
+            ]));
+            $this->recordAutomationLog('duplicate_seo_name_fix', 'failed', $message);
+
+            return redirect()->route('backend_Seo_Automation_Index')->with('error_message', $message);
+        }
+    }
+
     private function lines(string $value): array
     {
         return collect(preg_split('/\r\n|\r|\n|,/', $value) ?: [])
@@ -1985,6 +2058,342 @@ class SeoAutomationController extends Controller
             ->all();
     }
 
+    private function fixDuplicateSeoNameFields(): array
+    {
+        $result = [
+            'updated_total' => 0,
+            'blogs' => 0,
+            'programmatic_drafts' => 0,
+            'h2_headings' => 0,
+            'skipped_protected_records' => 0,
+            'fields' => [],
+        ];
+
+        if (Schema::hasTable('blogs')) {
+            foreach (['title', 'meta_title', 'h1', 'title_ar', 'meta_title_ar', 'h1_ar'] as $column) {
+                if (!Schema::hasColumn('blogs', $column)) {
+                    continue;
+                }
+
+                $fieldResult = $this->fixDuplicateBlogNameColumn($column);
+                $result['updated_total'] += $fieldResult['updated'];
+                $result['blogs'] += $fieldResult['updated'];
+                $result['skipped_protected_records'] += $fieldResult['skipped_protected'];
+                $result['fields']["blogs.{$column}"] = $fieldResult;
+            }
+
+            foreach (['description', 'description_ar'] as $column) {
+                if (!Schema::hasColumn('blogs', $column)) {
+                    continue;
+                }
+
+                $fieldResult = $this->fixDuplicateBlogH2Column($column);
+                $result['updated_total'] += $fieldResult['updated'];
+                $result['blogs'] += $fieldResult['updated'];
+                $result['h2_headings'] += $fieldResult['updated'];
+                $result['skipped_protected_records'] += $fieldResult['skipped_protected'];
+                $result['fields']["blogs.{$column}.h2"] = $fieldResult;
+            }
+        }
+
+        if (Schema::hasTable('programmatic_seo_pages')) {
+            foreach (['seo_title', 'seo_title_en', 'h1', 'h1_en', 'seo_title_ar', 'h1_ar'] as $column) {
+                if (!Schema::hasColumn('programmatic_seo_pages', $column)) {
+                    continue;
+                }
+
+                $fieldResult = $this->fixDuplicateProgrammaticNameColumn($column);
+                $result['updated_total'] += $fieldResult['updated'];
+                $result['programmatic_drafts'] += $fieldResult['updated'];
+                $result['skipped_protected_records'] += $fieldResult['skipped_protected'];
+                $result['fields']["programmatic_seo_pages.{$column}"] = $fieldResult;
+            }
+
+            foreach (['intro_content', 'intro_content_en', 'intro_content_ar', 'service_details', 'service_details_en', 'service_details_ar'] as $column) {
+                if (!Schema::hasColumn('programmatic_seo_pages', $column)) {
+                    continue;
+                }
+
+                $fieldResult = $this->fixDuplicateProgrammaticH2Column($column);
+                $result['updated_total'] += $fieldResult['updated'];
+                $result['programmatic_drafts'] += $fieldResult['updated'];
+                $result['h2_headings'] += $fieldResult['updated'];
+                $result['skipped_protected_records'] += $fieldResult['skipped_protected'];
+                $result['fields']["programmatic_seo_pages.{$column}.h2"] = $fieldResult;
+            }
+        }
+
+        return $result;
+    }
+
+    private function fixDuplicateBlogH2Column(string $column): array
+    {
+        $result = ['updated' => 0, 'records_checked' => 0, 'skipped_protected' => 0];
+
+        Blog::query()
+            ->whereNotNull($column)
+            ->where($column, '<>', '')
+            ->orderBy('id')
+            ->chunkById(50, function ($blogs) use ($column, &$result) {
+                foreach ($blogs as $blog) {
+                    $result['records_checked']++;
+
+                    if (!$this->blogCanReceiveSafeNameFix($blog)) {
+                        $result['skipped_protected']++;
+                        continue;
+                    }
+
+                    $updatedHtml = $this->renameDuplicateH2Headings((string) $blog->{$column}, Str::endsWith($column, '_ar'));
+
+                    if ($updatedHtml === (string) $blog->{$column}) {
+                        continue;
+                    }
+
+                    $blog->{$column} = $updatedHtml;
+                    $blog->save();
+                    $result['updated']++;
+                }
+            });
+
+        return $result;
+    }
+
+    private function fixDuplicateProgrammaticH2Column(string $column): array
+    {
+        $result = ['updated' => 0, 'records_checked' => 0, 'skipped_protected' => 0];
+
+        ProgrammaticSeoPage::query()
+            ->whereNotNull($column)
+            ->where($column, '<>', '')
+            ->orderBy('id')
+            ->chunkById(50, function ($pages) use ($column, &$result) {
+                foreach ($pages as $page) {
+                    $result['records_checked']++;
+
+                    if (!$this->programmaticCanReceiveSafeNameFix($page)) {
+                        $result['skipped_protected']++;
+                        continue;
+                    }
+
+                    $updatedHtml = $this->renameDuplicateH2Headings((string) $page->{$column}, Str::endsWith($column, '_ar'));
+
+                    if ($updatedHtml === (string) $page->{$column}) {
+                        continue;
+                    }
+
+                    $page->{$column} = $updatedHtml;
+                    $page->save();
+                    $result['updated']++;
+                }
+            });
+
+        return $result;
+    }
+
+    private function renameDuplicateH2Headings(string $html, bool $isArabic): string
+    {
+        if (!Str::contains(Str::lower($html), '<h2')) {
+            return $html;
+        }
+
+        $seen = [];
+
+        return (string) preg_replace_callback('/<h2([^>]*)>(.*?)<\/h2>/isu', function (array $matches) use (&$seen, $isArabic) {
+            $plain = trim((string) preg_replace('/\s+/u', ' ', strip_tags($matches[2])));
+            $key = Str::lower($plain);
+
+            if ($key === '') {
+                return $matches[0];
+            }
+
+            $seen[$key] = ($seen[$key] ?? 0) + 1;
+
+            if ($seen[$key] === 1) {
+                return $matches[0];
+            }
+
+            $suffix = $isArabic
+                ? ' - تفصيل النطاق ' . $seen[$key]
+                : ' - Scope Detail ' . $seen[$key];
+            $replacement = e(Str::limit($plain . $suffix, 180, ''));
+
+            return '<h2' . $matches[1] . '>' . $replacement . '</h2>';
+        }, $html);
+    }
+
+    private function fixDuplicateBlogNameColumn(string $column): array
+    {
+        $result = ['updated' => 0, 'groups' => 0, 'skipped_protected' => 0];
+        $groups = Blog::query()
+            ->whereNotNull($column)
+            ->where($column, '<>', '')
+            ->selectRaw("LOWER(TRIM({$column})) as duplicate_value, COUNT(*) as aggregate")
+            ->groupBy('duplicate_value')
+            ->having('aggregate', '>', 1)
+            ->pluck('duplicate_value')
+            ->all();
+
+        foreach ($groups as $duplicateValue) {
+            $result['groups']++;
+            $records = Blog::query()
+                ->whereRaw("LOWER(TRIM({$column})) = ?", [$duplicateValue])
+                ->orderBy('id')
+                ->get();
+            $keepFirst = true;
+
+            foreach ($records as $record) {
+                if ($keepFirst) {
+                    $keepFirst = false;
+                    continue;
+                }
+
+                if (!$this->blogCanReceiveSafeNameFix($record)) {
+                    $result['skipped_protected']++;
+                    continue;
+                }
+
+                $value = $this->uniqueBlogNameValue($record, $column);
+                $record->{$column} = $value;
+                $record->save();
+                $result['updated']++;
+            }
+        }
+
+        return $result;
+    }
+
+    private function fixDuplicateProgrammaticNameColumn(string $column): array
+    {
+        $result = ['updated' => 0, 'groups' => 0, 'skipped_protected' => 0];
+        $groups = ProgrammaticSeoPage::query()
+            ->whereNotNull($column)
+            ->where($column, '<>', '')
+            ->selectRaw("LOWER(TRIM({$column})) as duplicate_value, COUNT(*) as aggregate")
+            ->groupBy('duplicate_value')
+            ->having('aggregate', '>', 1)
+            ->pluck('duplicate_value')
+            ->all();
+
+        foreach ($groups as $duplicateValue) {
+            $result['groups']++;
+            $records = ProgrammaticSeoPage::query()
+                ->whereRaw("LOWER(TRIM({$column})) = ?", [$duplicateValue])
+                ->orderBy('id')
+                ->get();
+            $keepFirst = true;
+
+            foreach ($records as $record) {
+                if ($keepFirst) {
+                    $keepFirst = false;
+                    continue;
+                }
+
+                if (!$this->programmaticCanReceiveSafeNameFix($record)) {
+                    $result['skipped_protected']++;
+                    continue;
+                }
+
+                $value = $this->uniqueProgrammaticNameValue($record, $column);
+                $record->{$column} = $value;
+                $record->save();
+                $result['updated']++;
+            }
+        }
+
+        return $result;
+    }
+
+    private function blogCanReceiveSafeNameFix(Blog $blog): bool
+    {
+        $isGeneratedDraft = Schema::hasColumn('blogs', 'is_generated_draft') && (bool) ($blog->is_generated_draft ?? false);
+        $isUnpublished = (string) ($blog->status ?? '0') !== '1';
+
+        return $isGeneratedDraft || $isUnpublished;
+    }
+
+    private function programmaticCanReceiveSafeNameFix(ProgrammaticSeoPage $page): bool
+    {
+        $status = Str::lower((string) ($page->status ?? 'draft'));
+        $indexStatus = Str::lower((string) ($page->index_status ?? 'noindex,follow'));
+
+        return $status !== 'published' && Str::contains($indexStatus, 'noindex');
+    }
+
+    private function uniqueBlogNameValue(Blog $blog, string $column): string
+    {
+        $isArabic = Str::endsWith($column, '_ar');
+        $baseTitle = trim((string) ($isArabic ? ($blog->title_ar ?? '') : ($blog->title ?? '')));
+        $fallback = $isArabic
+            ? 'مسودة مراجعة خدمات PSFM في السعودية'
+            : 'PSFM Saudi Facility Services Review Draft';
+        $topic = $baseTitle !== '' ? preg_replace('/\s*\|\s*PSFM.*$/iu', '', $baseTitle) : $fallback;
+        $topic = preg_replace('/\s*-\s*Review Angle\s+\d+(?:\s+\d+)?$/iu', '', (string) $topic) ?: $topic;
+        $topic = preg_replace('/\s*-\s*زاوية مراجعة رقم\s+\d+(?:\s+\d+)?$/u', '', (string) $topic) ?: $topic;
+        $suffix = $isArabic
+            ? ' - زاوية مراجعة رقم ' . $blog->id
+            : ' - Review Angle ' . $blog->id;
+        $brand = $isArabic ? ' | PSFM السعودية' : ' | PSFM Saudi Arabia';
+        $candidate = in_array($column, ['meta_title', 'meta_title_ar'], true)
+            ? Str::limit($topic . $suffix . $brand, $isArabic ? 82 : 75, '')
+            : Str::limit($topic . $suffix, 255, '');
+        $counter = 2;
+
+        while ($this->blogNameValueExists($column, $candidate, (int) $blog->id)) {
+            $candidate = in_array($column, ['meta_title', 'meta_title_ar'], true)
+                ? Str::limit($topic . $suffix . " {$counter}" . $brand, $isArabic ? 82 : 75, '')
+                : Str::limit($topic . $suffix . " {$counter}", 255, '');
+            $counter++;
+        }
+
+        return $candidate;
+    }
+
+    private function uniqueProgrammaticNameValue(ProgrammaticSeoPage $page, string $column): string
+    {
+        $isArabic = Str::endsWith($column, '_ar');
+        $bilingual = app(PsfmBilingualSeoContentService::class);
+        $city = trim((string) ($page->city ?: 'Saudi Arabia'));
+        $service = trim((string) ($page->service ?: 'Facility Management'));
+        $cityAr = $bilingual->arabicCity($city);
+        $serviceAr = $bilingual->arabicService($service);
+        $base = $isArabic
+            ? "{$serviceAr} في {$cityAr}"
+            : "{$service} in {$city}";
+        $suffix = $isArabic
+            ? ' - صفحة مراجعة رقم ' . $page->id
+            : ' - Review Page ' . $page->id;
+        $brand = $isArabic ? ' | PSFM السعودية' : ' | PSFM Saudi Arabia';
+        $candidate = Str::contains($column, 'seo_title')
+            ? Str::limit($base . $suffix . $brand, $isArabic ? 82 : 75, '')
+            : Str::limit($base . $suffix, 180, '');
+        $counter = 2;
+
+        while ($this->programmaticNameValueExists($column, $candidate, (int) $page->id)) {
+            $candidate = Str::contains($column, 'seo_title')
+                ? Str::limit($base . $suffix . " {$counter}" . $brand, $isArabic ? 82 : 75, '')
+                : Str::limit($base . $suffix . " {$counter}", 180, '');
+            $counter++;
+        }
+
+        return $candidate;
+    }
+
+    private function blogNameValueExists(string $column, string $value, int $exceptId): bool
+    {
+        return Blog::query()
+            ->where('id', '<>', $exceptId)
+            ->whereRaw("LOWER(TRIM({$column})) = ?", [Str::lower(trim($value))])
+            ->exists();
+    }
+
+    private function programmaticNameValueExists(string $column, string $value, int $exceptId): bool
+    {
+        return ProgrammaticSeoPage::query()
+            ->where('id', '<>', $exceptId)
+            ->whereRaw("LOWER(TRIM({$column})) = ?", [Str::lower(trim($value))])
+            ->exists();
+    }
+
     private function englishFallbackTopicTitle(array $data, string $titleAr): string
     {
         $service = trim((string) ($data['category'] ?? $data['target_service_slug'] ?? 'PSFM service'));
@@ -1992,6 +2401,318 @@ class SeoAutomationController extends Controller
         $hash = substr(sha1($titleAr . '|' . $service . '|' . $city), 0, 8);
 
         return Str::limit("Arabic SEO Draft - {$service} - {$city} - {$hash}", 255, '');
+    }
+
+    private function aiTopicAgentSuggestion(SeoAutomationSetting $settings, PsfmBilingualSeoContentService $bilingual, OpenAiResponsesClient $openAi): array
+    {
+        $aiSuggestion = $this->generateAiTopicSuggestionWithOpenAi($settings, $openAi);
+
+        if (!empty($aiSuggestion)) {
+            $normalized = $this->normalizeAiTopicSuggestion($aiSuggestion, $settings, $bilingual, 'openai_agent');
+
+            if (!$this->topicCandidateExists($normalized['title'], $normalized['title_ar'], $normalized['suggested_slug'])) {
+                return $normalized;
+            }
+        }
+
+        return $this->fallbackAiTopicSuggestion($settings, $bilingual);
+    }
+
+    private function generateAiTopicSuggestionWithOpenAi(SeoAutomationSetting $settings, OpenAiResponsesClient $openAi): array
+    {
+        if (blank(config('psfm_ai.api_key'))) {
+            return [];
+        }
+
+        $recentBlogs = Blog::latest('id')->limit(35)->get(['title', 'slug']);
+        $recentTopics = SeoTopicQueue::latest('id')->limit(35)->get(['title', 'slug']);
+        $services = $this->defaultTopicServices();
+        $cities = $this->defaultTopicCities($settings);
+
+        $response = $openAi->create([
+            'model' => config('psfm_ai.models.seo', config('psfm_ai.models.structured', config('psfm_ai.model', 'gpt-5.5'))),
+            'input' => [
+                [
+                    'role' => 'system',
+                    'content' => 'You are PSFM AI Topic Agent for Saudi Arabia facility management SEO. Return JSON only. Create one English and Arabic blog topic prefill for admin review. Do not publish, do not create a blog, do not change slugs, routes, sitemap, canonicals, redirects, backlinks, Google profile data, or public content. Avoid duplicate titles and slugs from the provided recent records. Use premium Saudi/GCC corporate wording and avoid unsupported claims.',
+                ],
+                [
+                    'role' => 'user',
+                    'content' => json_encode([
+                        'business' => 'Premium Support Facility Management Ltd, Saudi Arabia',
+                        'objective' => 'Prepare one bilingual admin-reviewed SEO blog topic that can be added to the queue after human review.',
+                        'approved_services' => $services,
+                        'target_cities' => $cities,
+                        'settings_keywords' => array_slice((array) $settings->keyword_list, 0, 20),
+                        'recent_existing_blogs' => $recentBlogs->map(fn (Blog $blog) => [
+                            'title' => $blog->title,
+                            'slug' => $blog->slug,
+                        ])->values()->all(),
+                        'recent_existing_topics' => $recentTopics->map(fn (SeoTopicQueue $topic) => [
+                            'title' => $topic->title,
+                            'slug' => $topic->slug,
+                        ])->values()->all(),
+                        'required_fields' => [
+                            'title',
+                            'title_ar',
+                            'focus_keyword',
+                            'focus_keyword_ar',
+                            'secondary_keywords',
+                            'secondary_keywords_ar',
+                            'target_service_slug',
+                            'target_city',
+                            'category',
+                            'category_ar',
+                            'image_brief',
+                            'image_alt_text',
+                        ],
+                        'guardrails' => [
+                            'English and Arabic only.',
+                            'No fake rankings, guaranteed availability, unsupported certifications, or client names.',
+                            'Use one approved service slug only.',
+                            'Make the title specific enough to avoid duplicate SEO topics.',
+                            'Image brief must describe approved PSFM-safe facility, manpower, cleaning, or maintenance visuals without client logos, faces, private sites, or unsupported claims.',
+                        ],
+                    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+                ],
+            ],
+            'text' => $openAi->jsonSchemaTextFormat('psfm_ai_topic_prefill', [
+                'type' => 'object',
+                'additionalProperties' => false,
+                'properties' => [
+                    'title' => ['type' => 'string'],
+                    'title_ar' => ['type' => 'string'],
+                    'focus_keyword' => ['type' => 'string'],
+                    'focus_keyword_ar' => ['type' => 'string'],
+                    'secondary_keywords' => ['type' => 'string'],
+                    'secondary_keywords_ar' => ['type' => 'string'],
+                    'target_service_slug' => ['type' => 'string'],
+                    'target_city' => ['type' => 'string'],
+                    'category' => ['type' => 'string'],
+                    'category_ar' => ['type' => 'string'],
+                    'image_brief' => ['type' => 'string'],
+                    'image_alt_text' => ['type' => 'string'],
+                ],
+                'required' => [
+                    'title',
+                    'title_ar',
+                    'focus_keyword',
+                    'focus_keyword_ar',
+                    'secondary_keywords',
+                    'secondary_keywords_ar',
+                    'target_service_slug',
+                    'target_city',
+                    'category',
+                    'category_ar',
+                    'image_brief',
+                    'image_alt_text',
+                ],
+            ]),
+            'max_output_tokens' => min(900, (int) config('psfm_ai.max_output_tokens', 420) + 300),
+        ], (string) config('psfm_ai.reasoning_effort', 'low'), [
+            'workflow' => 'seo_topic_ai_prefill',
+            'timeout' => config('psfm_ai.structured.timeout', config('psfm_ai.timeout', 12)),
+            'prompt_cache_key' => 'psfm-seo-topic-prefill-v1',
+        ]);
+
+        $structured = is_array($response) ? $openAi->structuredOutput($response) : null;
+
+        return is_array($structured) ? $structured : [];
+    }
+
+    private function normalizeAiTopicSuggestion(array $data, SeoAutomationSetting $settings, PsfmBilingualSeoContentService $bilingual, string $source): array
+    {
+        $service = collect($this->defaultTopicServices())
+            ->firstWhere('slug', trim((string) ($data['target_service_slug'] ?? '')))
+            ?: $this->defaultTopicServices()[0];
+        $city = Str::limit(trim((string) ($data['target_city'] ?? '')), 120, '') ?: $this->firstSettingValue((array) $settings->target_cities, 'Jeddah');
+        $serviceLabel = $service['label'];
+        $serviceAr = $bilingual->arabicService($serviceLabel);
+        $cityAr = $bilingual->arabicCity($city);
+        $title = Str::limit(trim((string) ($data['title'] ?? '')), 255, '') ?: "{$serviceLabel} Planning Checklist for {$city} Facilities";
+        $titleAr = Str::limit(trim((string) ($data['title_ar'] ?? '')), 255, '') ?: "{$serviceAr} في {$cityAr}: قائمة مراجعة للمنشآت";
+        $slug = $this->uniqueTopicSuggestionSlug($title);
+        $imageBrief = trim((string) ($data['image_brief'] ?? ''));
+        $imageAlt = trim((string) ($data['image_alt_text'] ?? ''));
+
+        return [
+            'language_mode' => SeoAutomationSetting::LANGUAGE_BOTH,
+            'title' => $title,
+            'title_ar' => $titleAr,
+            'suggested_slug' => $slug,
+            'focus_keyword' => Str::limit(trim((string) ($data['focus_keyword'] ?? '')), 255, '') ?: Str::lower("{$serviceLabel} in {$city}"),
+            'focus_keyword_ar' => Str::limit(trim((string) ($data['focus_keyword_ar'] ?? '')), 255, '') ?: "{$serviceAr} في {$cityAr}",
+            'secondary_keywords' => Str::limit(trim((string) ($data['secondary_keywords'] ?? '')), 1000, '') ?: implode(', ', [
+                "{$serviceLabel} Saudi Arabia",
+                "{$serviceLabel} {$city}",
+                'facility support services KSA',
+                'commercial facility management Saudi Arabia',
+                'PSFM Saudi Arabia',
+            ]),
+            'secondary_keywords_ar' => Str::limit(trim((string) ($data['secondary_keywords_ar'] ?? '')), 1000, '') ?: implode('، ', [
+                "{$serviceAr} في السعودية",
+                "{$serviceAr} في {$cityAr}",
+                'خدمات إدارة مرافق في السعودية',
+                'دعم مرافق تجارية وصناعية',
+                'PSFM السعودية',
+            ]),
+            'target_service_slug' => $service['slug'],
+            'target_city' => $city,
+            'category' => Str::limit(trim((string) ($data['category'] ?? '')), 120, '') ?: $service['category'],
+            'category_ar' => Str::limit(trim((string) ($data['category_ar'] ?? '')), 120, '') ?: $serviceAr,
+            'image_brief' => Str::limit($imageBrief !== '' ? $imageBrief : "Create a clean corporate facility management image for {$serviceLabel} in {$city}: PSFM-safe office, maintenance, cleaning, or operations setting, no client logos, no identifiable faces, no unsafe site conditions, premium Saudi/GCC business tone.", 1000, ''),
+            'image_alt_text' => Str::limit($imageAlt !== '' ? $imageAlt : "{$serviceLabel} support for facilities in {$city} by PSFM Saudi Arabia", 180, ''),
+            'ai_prefill_source' => $source,
+        ];
+    }
+
+    private function fallbackAiTopicSuggestion(SeoAutomationSetting $settings, PsfmBilingualSeoContentService $bilingual): array
+    {
+        $services = $this->defaultTopicServices();
+        $cities = $this->defaultTopicCities($settings);
+        $angles = [
+            'Procurement Checklist',
+            'Operations Planning Guide',
+            'Facility Manager Review Guide',
+            'Contract Scope Checklist',
+            'Service Readiness Guide',
+        ];
+
+        foreach ($cities as $city) {
+            foreach ($services as $service) {
+                foreach ($angles as $angle) {
+                    $serviceAr = $bilingual->arabicService($service['label']);
+                    $cityAr = $bilingual->arabicCity($city);
+                    $title = "{$service['label']} {$angle} for {$city} Facilities";
+                    $titleAr = "{$serviceAr} في {$cityAr}: دليل مراجعة للمنشآت";
+                    $slug = $this->uniqueTopicSuggestionSlug($title);
+
+                    if ($this->topicCandidateExists($title, $titleAr, $slug)) {
+                        continue;
+                    }
+
+                    return $this->normalizeAiTopicSuggestion([
+                        'title' => $title,
+                        'title_ar' => $titleAr,
+                        'focus_keyword' => Str::lower("{$service['label']} in {$city}"),
+                        'focus_keyword_ar' => "{$serviceAr} في {$cityAr}",
+                        'secondary_keywords' => implode(', ', [
+                            "{$service['label']} Saudi Arabia",
+                            "{$service['label']} {$city}",
+                            'facility support services KSA',
+                            'commercial facility management Saudi Arabia',
+                            'PSFM Saudi Arabia',
+                        ]),
+                        'secondary_keywords_ar' => implode('، ', [
+                            "{$serviceAr} في السعودية",
+                            "{$serviceAr} في {$cityAr}",
+                            'شركة إدارة مرافق في السعودية',
+                            'دعم مرافق تجارية وصناعية',
+                            'PSFM السعودية',
+                        ]),
+                        'target_service_slug' => $service['slug'],
+                        'target_city' => $city,
+                        'category' => $service['category'],
+                        'category_ar' => $serviceAr,
+                        'image_brief' => "Create a clean corporate facility management image for {$service['label']} in {$city}: professional site support, maintenance or service team context, no client logos, no identifiable faces, no private site details, no unsafe work conditions.",
+                        'image_alt_text' => "{$service['label']} support for facilities in {$city} by PSFM Saudi Arabia",
+                    ], $settings, $bilingual, 'rule_based_agent');
+                }
+            }
+        }
+
+        $hash = substr(sha1(now()->toDateTimeString()), 0, 6);
+
+        return $this->normalizeAiTopicSuggestion([
+            'title' => "Facility Management Review Guide for Saudi Facilities {$hash}",
+            'title_ar' => "دليل مراجعة إدارة المرافق في السعودية {$hash}",
+            'target_city' => 'Jeddah',
+            'target_service_slug' => 'facilities-management',
+            'image_brief' => 'Create a clean corporate PSFM facility management image for Saudi business operations: office, maintenance, cleaning, or site coordination context, no client logos, no identifiable faces, no unsafe work conditions.',
+            'image_alt_text' => 'PSFM facility management support for Saudi business operations',
+        ], $settings, $bilingual, 'rule_based_agent');
+    }
+
+    private function topicCandidateExists(string $title, string $titleAr, string $slug): bool
+    {
+        $title = Str::lower(trim($title));
+        $titleAr = Str::lower(trim($titleAr));
+        $slug = Str::lower(trim($slug));
+
+        if ($title !== '' && SeoTopicQueue::whereRaw('LOWER(title) = ?', [$title])->exists()) {
+            return true;
+        }
+
+        if ($slug !== '' && SeoTopicQueue::whereRaw('LOWER(slug) = ?', [$slug])->exists()) {
+            return true;
+        }
+
+        if ($titleAr !== '' && Schema::hasColumn('seo_topic_queues', 'title_ar') && SeoTopicQueue::whereRaw('LOWER(title_ar) = ?', [$titleAr])->exists()) {
+            return true;
+        }
+
+        $blogDuplicate = Blog::query()
+            ->where(function ($query) use ($title, $titleAr, $slug) {
+                if ($title !== '') {
+                    $query->orWhereRaw('LOWER(title) = ?', [$title])
+                        ->orWhereRaw('LOWER(meta_title) = ?', [Str::lower($title . ' | PSFM Saudi Arabia')]);
+                }
+
+                if ($slug !== '') {
+                    $query->orWhereRaw('LOWER(slug) = ?', [$slug]);
+                }
+
+                if ($titleAr !== '' && Schema::hasColumn('blogs', 'title_ar')) {
+                    $query->orWhereRaw('LOWER(title_ar) = ?', [$titleAr]);
+                }
+            })
+            ->exists();
+
+        return $blogDuplicate;
+    }
+
+    private function uniqueTopicSuggestionSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'seo-topic';
+        $candidate = $base;
+        $counter = 2;
+
+        while ($this->topicCandidateExists('', '', $candidate)) {
+            $candidate = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $candidate;
+    }
+
+    private function firstSettingValue(array $values, string $fallback): string
+    {
+        return trim((string) collect($values)->filter()->first()) ?: $fallback;
+    }
+
+    private function defaultTopicCities(SeoAutomationSetting $settings): array
+    {
+        $cities = collect((array) $settings->target_cities)
+            ->map(fn ($city) => trim((string) $city))
+            ->filter()
+            ->values()
+            ->all();
+
+        return !empty($cities) ? $cities : ['Jeddah', 'Riyadh', 'Dammam', 'Makkah', 'Madinah'];
+    }
+
+    private function defaultTopicServices(): array
+    {
+        return [
+            ['slug' => 'facilities-management', 'label' => 'Facility Management', 'category' => 'Facility Management'],
+            ['slug' => 'manpower-supply-services', 'label' => 'Manpower Supply', 'category' => 'Manpower'],
+            ['slug' => 'specialized-cleaning-services', 'label' => 'Commercial Cleaning Services', 'category' => 'Cleaning'],
+            ['slug' => 'soft-services-housekeeping', 'label' => 'Housekeeping Services', 'category' => 'Soft Services'],
+            ['slug' => 'maintenance-operation-services', 'label' => 'Maintenance and Operations Services', 'category' => 'Maintenance'],
+            ['slug' => 'mep-contracting', 'label' => 'Electrical and MEP Maintenance', 'category' => 'MEP Maintenance'],
+            ['slug' => 'civil-construction', 'label' => 'Civil Works and Renovation Support', 'category' => 'Civil Works'],
+            ['slug' => 'industrial-services', 'label' => 'Industrial Facility Management', 'category' => 'Industrial Services'],
+        ];
     }
 
     private function uniqueTopicSlug(string $title): string

@@ -22,6 +22,8 @@ class AdminImageUpload
         $existingFilename = self::existingSameDirectoryFilename($image, $directory);
 
         if ($existingFilename !== null) {
+            self::mirrorToPublicMedia($existingFilename, $directory);
+
             return $existingFilename;
         }
 
@@ -58,14 +60,20 @@ class AdminImageUpload
                     File::delete($temporaryPath);
                 }
 
+                self::mirrorToPublicMedia($compressedName, $directory);
+
                 return $compressedName;
             }
+
+            self::mirrorToPublicMedia($temporaryName, $directory);
 
             return $temporaryName;
         }
 
         $storedName = $filename . '.' . $extension;
         $image->move($targetPath, $storedName);
+
+        self::mirrorToPublicMedia($storedName, $directory);
 
         return $storedName;
     }
@@ -114,5 +122,35 @@ class AdminImageUpload
         if (File::exists($path)) {
             File::delete($path);
         }
+
+        $publicPath = self::publicMediaPath($filename, $directory);
+
+        if ($publicPath && File::exists($publicPath)) {
+            File::delete($publicPath);
+        }
+    }
+
+    protected static function mirrorToPublicMedia(string $filename, string $directory): void
+    {
+        $sourcePath = base_path(trim($directory, '/') . DIRECTORY_SEPARATOR . basename($filename));
+        $publicPath = self::publicMediaPath($filename, $directory);
+
+        if (! $publicPath || ! File::exists($sourcePath)) {
+            return;
+        }
+
+        File::ensureDirectoryExists(dirname($publicPath));
+        File::copy($sourcePath, $publicPath);
+    }
+
+    protected static function publicMediaPath(string $filename, string $directory): ?string
+    {
+        $directory = trim($directory, '/');
+
+        if ($directory === '' || ! Str::startsWith($directory, 'media/')) {
+            return null;
+        }
+
+        return public_path($directory . DIRECTORY_SEPARATOR . basename($filename));
     }
 }

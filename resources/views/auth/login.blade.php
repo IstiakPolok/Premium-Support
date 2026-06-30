@@ -18,13 +18,13 @@
             'title' => $locale === 'ar' ? 'بوابة الموظفين' : 'Employee Portal',
             'eyebrow' => $locale === 'ar' ? 'دخول موظفي PSFM المعتمدين للعمليات والموارد البشرية.' : 'Approved PSFM employee access for HR and operations.',
             'login_label' => $locale === 'ar' ? 'بريد الموظف أو اسم المستخدم أو الجوال' : 'Employee Email, Username, or Phone',
-            'help' => $locale === 'ar' ? 'يجب أن يكون الحساب مرتبطا بسجل موظف فعال في نظام PSFM.' : 'The account must be active and linked to a PSFM employee record.',
+            'help' => $locale === 'ar' ? 'يجب أن يكون الحساب مطابقا لملف موظف معتمد لدى PSFM.' : 'The account must match an approved PSFM employee profile.',
         ],
         'vendor' => [
             'title' => $locale === 'ar' ? 'بوابة الموردين وإدارة البائعين' : 'Supplier Portal / Vendor Management Portal',
             'eyebrow' => $locale === 'ar' ? 'دخول الموردين المعتمدين لمراجعة التنسيق والجاهزية.' : 'Approved supplier access for vendor coordination and readiness.',
             'login_label' => $locale === 'ar' ? 'بريد المورد أو اسم المستخدم أو الجوال' : 'Supplier Email, Username, or Phone',
-            'help' => $locale === 'ar' ? 'يجب أن يكون الحساب مرتبطا بسجل مورد فعال في نظام PSFM.' : 'The account must be active and linked to a PSFM vendor record.',
+            'help' => $locale === 'ar' ? 'يجب أن يكون الحساب مطابقا لملف مورد معتمد لدى PSFM.' : 'The account must match an approved PSFM supplier profile.',
         ],
         'support' => [
             'title' => $locale === 'ar' ? 'دعم بوابة PSFM' : 'PSFM Support Portal',
@@ -42,6 +42,7 @@
     $forgotLabel = $locale === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?';
     $contactLabel = $locale === 'ar' ? 'تواصل مع PSFM' : 'Contact PSFM';
     $loginButtonLabel = $locale === 'ar' ? 'تسجيل الدخول' : 'Login';
+    $supportPortalUrl = \Illuminate\Support\Facades\Route::has('support_Login') ? route('support_Login') : route('frontend_Contact_Index');
     $passwordLabel = $locale === 'ar' ? 'كلمة المرور' : 'Password';
     $twoFactorLabel = $locale === 'ar' ? 'رمز التحقق عند التفعيل' : 'Verification Code if Enabled';
     $emailPlaceholder = $locale === 'ar' ? 'أدخل البريد الإلكتروني أو اسم المستخدم' : 'Enter your email or username';
@@ -53,14 +54,14 @@
         : 'PSFM portal access is reserved for approved employees and suppliers. If your account is not active, contact HR, Procurement, or PSFM support.';
     $accessSteps = $locale === 'ar'
         ? [
-            ['title' => 'حساب فعال', 'body' => 'يجب أن تكون حالة المستخدم فعالة في لوحة الإدارة.'],
-            ['title' => 'ربط بسجل ERP', 'body' => 'حساب الموظف أو المورد يجب أن يكون مرتبطا بسجل داخلي صحيح.'],
-            ['title' => 'مراجعة آمنة', 'body' => 'لا يتم عرض بيانات الرواتب أو الموردين إلا للحساب المناسب.'],
+            ['title' => 'حساب معتمد', 'body' => 'يجب أن يكون حساب البوابة فعالا ومعتمدا لدى PSFM.'],
+            ['title' => 'ملف مطابق', 'body' => 'يجب أن يتطابق دخول الموظف أو المورد مع ملفه المعتمد لدى PSFM.'],
+            ['title' => 'وصول آمن', 'body' => 'تعرض بيانات الموارد البشرية أو الموردين للحساب المخول فقط.'],
         ]
         : [
-            ['title' => 'Active account', 'body' => 'The user account must be active in the admin panel.'],
-            ['title' => 'ERP linked', 'body' => 'Employee or supplier users must be linked to the correct internal ERP record.'],
-            ['title' => 'Safe review', 'body' => 'Payroll, HR, and supplier details are only shown to the matching portal type.'],
+            ['title' => 'Approved account', 'body' => 'The portal account must be active and approved by PSFM.'],
+            ['title' => 'Verified profile', 'body' => 'Employee and supplier access must match the approved PSFM profile.'],
+            ['title' => 'Secure access', 'body' => 'HR, account, and supplier information is shown only to the authorised portal user.'],
         ];
 @endphp
 
@@ -112,18 +113,22 @@
         background: rgba(255, 255, 255, 0.08);
     }
 
-    .psfm-login-info h2 {
-        color: #ffffff;
+    .psfm-login-page .psfm-login-info h2 {
+        color: #ffffff !important;
         font-size: clamp(1.8rem, 3vw, 3rem);
         line-height: 1.06;
         letter-spacing: 0;
         margin-bottom: 16px;
     }
 
-    .psfm-login-info p,
-    .psfm-login-step p {
-        color: rgba(255, 255, 255, 0.78);
+    .psfm-login-page .psfm-login-info p,
+    .psfm-login-page .psfm-login-step p {
+        color: rgba(255, 255, 255, 0.9) !important;
         line-height: 1.7;
+    }
+
+    .psfm-login-page .psfm-login-step strong {
+        color: #ffffff !important;
     }
 
     .psfm-login-steps {
@@ -369,7 +374,7 @@
                                         <a href="{{ route('supplier_Login') }}" class="btn {{ $intendedPortal === 'vendor' ? 'btn-danger' : 'btn-outline-secondary' }} w-100">
                                             <i class="fa-solid fa-truck-field me-1"></i>{{ $supplierLabel }}
                                         </a>
-                                        <a href="{{ route('support_Login') }}" class="btn {{ $intendedPortal === 'support' ? 'btn-danger' : 'btn-outline-secondary' }} w-100">
+                                        <a href="{{ $supportPortalUrl }}" class="btn {{ $intendedPortal === 'support' ? 'btn-danger' : 'btn-outline-secondary' }} w-100">
                                             <i class="fa-solid fa-headset me-1"></i>{{ $supportLabel }}
                                         </a>
                                 </div>

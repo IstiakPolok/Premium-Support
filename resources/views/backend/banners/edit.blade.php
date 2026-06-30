@@ -91,7 +91,7 @@
                         <!-- Card Header -->
                         <div class="card-body">
                             <!-- input -->
-                            <img src="{{ asset('/media/banner') . '/' . $banner->image }}" alt="1"
+                            <img src="{{ asset('/media/banner') . '/' . $banner->image }}" alt="{{ $banner->title ?? 'PSFM banner image preview' }}"
                                 class="rounded img-fluid">
                         </div>
                     </div>

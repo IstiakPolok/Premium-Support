@@ -32,12 +32,13 @@ class CopyrightMonitorController extends Controller
             'high_risk' => CopyrightMonitorResult::where('similarity_score', '>=', 75)->whereIn('risk_level', ['high_similarity', 'likely_copy'])->count(),
             'action_needed' => CopyrightMonitorResult::where('status', 'action_needed')->count(),
         ];
+        $configuration = $this->configurationStatus();
 
         if ($request->wantsJson()) {
-            return response()->json(compact('results', 'summary'));
+            return response()->json(compact('results', 'summary', 'configuration'));
         }
 
-        return view('backend.copyright-monitor.index', compact('results', 'summary', 'filter'));
+        return view('backend.copyright-monitor.index', compact('results', 'summary', 'filter', 'configuration'));
     }
 
     public function run(Request $request, CopyrightMonitorService $monitor)
@@ -115,5 +116,31 @@ class CopyrightMonitorController extends Controller
         return redirect()
             ->route('backend_Copyright_Monitor_Index', $request->only('filter'))
             ->with('success_message', 'Copyright monitor status updated.');
+    }
+
+    private function configurationStatus(): array
+    {
+        $provider = strtolower((string) config('copyright_monitor.search_provider', 'disabled'));
+        $searchKeyConfigured = $provider !== 'disabled'
+            && filled((string) (config("copyright_monitor.search_keys.{$provider}") ?: config('copyright_monitor.search_api_key')));
+        $sourceUrls = collect(config('copyright_monitor.source_urls', []))
+            ->push(config('copyright_monitor.source_url'))
+            ->map(fn ($url) => rtrim((string) $url, '/'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+        $adminEmail = (string) config('copyright_monitor.admin_email');
+
+        return [
+            'openai_configured' => filled((string) config('psfm_ai.api_key')),
+            'search_provider' => $provider,
+            'search_configured' => $searchKeyConfigured,
+            'google_cse_configured' => $provider !== 'google' || filled((string) config('copyright_monitor.google_cse_id')),
+            'source_urls' => $sourceUrls,
+            'source_paths' => config('copyright_monitor.source_paths', ['/']),
+            'admin_email' => $adminEmail,
+            'admin_email_configured' => filter_var($adminEmail, FILTER_VALIDATE_EMAIL) !== false,
+        ];
     }
 }

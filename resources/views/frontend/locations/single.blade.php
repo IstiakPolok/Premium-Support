@@ -116,6 +116,7 @@
 @section('content')
     @php
         $contact = config('psfm.contact');
+        $localizedUrl = static fn (string $url): string => \App\Support\LocalizedSeoUrl::forLocale($url, app()->getLocale());
         $serviceNames = trans('site.service_names');
         $serviceSummaries = trans('site.service_summaries');
         $locationLabel = $locationPage['headline'];
@@ -128,8 +129,8 @@
             <div class="container">
                 <h2 class="breadcrumb-title">{{ $locationPage['headline'] }}</h2>
                 <ul class="breadcrumb-menu">
-                    <li><a href="{{ route('home_Index') }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
-                    <li><a href="{{ route('frontend_Locations_Index') }}">{{ __('site.navigation.locations') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('home_Index')) }}"><i class="far fa-home"></i> {{ __('site.navigation.home') }}</a></li>
+                    <li><a href="{{ $localizedUrl(route('frontend_Locations_Index')) }}">{{ __('site.navigation.locations') }}</a></li>
                     <li class="active">{{ $locationPage['headline'] }}</li>
                 </ul>
                 <p class="psfm-breadcrumb-summary">{{ $locationPage['summary'] }}</p>
@@ -162,7 +163,7 @@
                                 <span class="seo-chip"><i class="fas fa-screwdriver-wrench"></i> {{ app()->getLocale() === 'ar' ? 'دعم HVAC / MEP' : 'HVAC / MEP Support' }}</span>
                             </div>
                             <div class="seo-cta-group">
-                                <a href="{{ route('frontend_Contact_Index') }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="location_detail_quote_top">
+                                <a href="{{ $localizedUrl(route('frontend_Contact_Index')) }}" class="theme-btn" data-psfm-event="quote_click" data-psfm-cta="location_detail_quote_top">
                                     {{ __('site.buttons.request_quote') }} <i class="far fa-arrow-right"></i>
                                 </a>
                                 <a href="https://wa.me/{{ $contact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="theme-btn theme-btn-white" data-psfm-event="whatsapp_click" data-psfm-cta="location_detail_whatsapp_top">
@@ -193,7 +194,7 @@
             'intro' => str_contains(strtolower($slug), 'jeddah')
                 ? (app()->getLocale() === 'ar' ? 'لأن جدة هي مقر PSFM الرئيسي، يتم إعطاء طلبات جدة عناية خاصة في مراجعة النطاق، سرعة التنسيق، التخطيط للقوى العاملة، وضبط جودة الخدمة.' : 'Because Jeddah is PSFM’s head office city, Jeddah enquiries receive strong focus around scope review, coordination speed, manpower planning, and quality supervision.')
                 : (app()->getLocale() === 'ar' ? 'تراجع PSFM طلبات المدن السعودية بناءً على الموقع، نطاق الخدمة، جاهزية الحشد، ومتطلبات التشغيل قبل إعداد عرض السعر.' : 'PSFM reviews Saudi city enquiries based on location, service scope, mobilization readiness, and operating requirements before quotation.'),
-            'ctaUrl' => route('frontend_Contact_Index') . '?location=' . urlencode($locationLabel) . '&purpose=local-service-review',
+            'ctaUrl' => $localizedUrl(route('frontend_Contact_Index') . '?location=' . urlencode($locationLabel) . '&purpose=local-service-review'),
         ])
 
         <section class="seo-section pt-0">
@@ -230,7 +231,7 @@
                     <h2 class="seo-section-title">{{ __('site.locations.related_services') }}</h2>
                     <div class="seo-link-grid">
                         @foreach ($services as $service)
-                            <a href="{{ route('frontend_Service_Single', $service->slug) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="location_detail_related_service" data-psfm-service="{{ $service->slug }}">
+                            <a href="{{ $localizedUrl(route('frontend_Service_Single', $service->slug)) }}" class="seo-link-card" data-psfm-event="service_link_click" data-psfm-track-only="1" data-psfm-cta="location_detail_related_service_{{ $service->slug }}" data-psfm-service="{{ $service->slug }}">
                                 <h3>{{ data_get($serviceNames, $service->slug, $service->title) }}</h3>
                                 <p>{{ \App\Support\PublicBlogContent::publicSummary(data_get($serviceSummaries, $service->slug, $service->sort_description)) }}</p>
                             </a>
@@ -276,7 +277,7 @@
                         <h2 class="seo-section-title">{{ __('site.locations.insights_title') }}</h2>
                         <div class="seo-blog-grid">
                             @foreach ($blogs as $blog)
-                                <a href="{{ route('frontend_Blog_Single', $blog->slug) }}" class="seo-link-card" data-psfm-event="blog_cta_click" data-psfm-track-only="1" data-psfm-cta="location_detail_related_blog">
+                                <a href="{{ $localizedUrl(route('frontend_Blog_Single', $blog->slug)) }}" class="seo-link-card" data-psfm-event="blog_cta_click" data-psfm-track-only="1" data-psfm-cta="location_detail_related_blog_{{ $blog->slug }}">
                                     <h3>{{ $blog->title }}</h3>
                                     <p>{{ \Illuminate\Support\Str::limit(strip_tags(\App\Support\PublicBlogContent::publicSummary($blog->sort_description) ?? $blog->meta_description ?? ''), 140) }}</p>
                                 </a>

@@ -34,7 +34,7 @@ class AdminBannersController extends Controller
 
     public function backend_Banners_Drafts()
     {
-        $banners = Banner::where('status', 3)->latest('id')->paginate(10);
+        $banners = Banner::where('status', 0)->latest('id')->paginate(10);
 
         return $this->renderBannerIndex($banners);
     }

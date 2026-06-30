@@ -196,7 +196,7 @@
                             <div class="col-12 col-md-6">
                                 <p class="mb-2"><strong><i class="fa-solid fa-link me-2"></i>Source Page:</strong>
                                     @if ($contact->source_page)
-                                        <a href="{{ $contact->source_page }}" target="_blank" rel="noopener">{{ \Illuminate\Support\Str::limit($contact->source_page, 70) }}</a>
+                                        <a href="{{ $contact->source_page }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit($contact->source_page, 70) }}</a>
                                     @else
                                         N/A
                                     @endif
@@ -245,7 +245,7 @@
                                     View
                                 </a>
                                 <a class="btn btn-sm btn-outline-danger me-1 mt-1"
-                                    href="{{ route('backend_Contact_Destory', $contact->id) }}"
+                                    href="{{ route('backend_Contact_Destroy', $contact->id) }}"
                                     onclick="return confirm('Are you sure you want to delete enquiry #{{ $contact->id }}?')">
                                     <i class="fa-solid fa-trash me-2"></i>
                                     Delete

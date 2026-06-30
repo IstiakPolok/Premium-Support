@@ -51,34 +51,44 @@
         </div>
 
         <div class="card border-0 shadow-sm mb-4 admin-integration-readiness">
+            @php
+                $visibleIntegrationReadiness = collect($integrationReadiness)
+                    ->reject(fn (array $integration): bool => ($integration['status'] ?? null) === 'missing')
+                    ->values();
+                $reviewReadyIntegrationCount = $visibleIntegrationReadiness
+                    ->filter(fn (array $integration): bool => ($integration['status_label'] ?? null) === 'Review ready')
+                    ->count();
+            @endphp
             <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
                     <h2 class="h5 mb-0">Business Tool Readiness</h2>
-                    <small class="text-muted">Configuration status for approved AI, research, reporting, and website-ideation placeholders. Status only; no connector action is triggered.</small>
+                    <small class="text-muted">Configured and review-ready business tools only. Status only; no connector action is triggered.</small>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <span class="badge bg-success">{{ $integrationReadinessSummary['configured'] ?? 0 }} configured</span>
-                    <span class="badge bg-secondary">{{ $integrationReadinessSummary['missing'] ?? 0 }} missing</span>
-                    <span class="badge bg-warning text-dark">{{ $integrationReadinessSummary['error'] ?? 0 }} partial</span>
+                <div class="d-flex flex-wrap gap-2 admin-readiness-summary-badges">
+                    <span class="badge bg-success">{{ $visibleIntegrationReadiness->count() }} active items</span>
+                    @if ($reviewReadyIntegrationCount > 0)
+                        <span class="badge bg-light text-dark border">{{ $reviewReadyIntegrationCount }} review ready</span>
+                    @endif
                 </div>
             </div>
             <div class="card-body">
                 <div class="admin-integration-grid">
-                    @foreach ($integrationReadiness as $integration)
+                    @foreach ($visibleIntegrationReadiness as $integration)
                         <div class="admin-integration-tile">
-                            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                                <div>
+                            <div class="admin-integration-heading d-flex align-items-start justify-content-between gap-2 mb-2">
+                                <div class="admin-integration-title">
                                     <span class="small text-muted text-uppercase">{{ $integration['category'] }}</span>
                                     <h3 class="h6 mb-0">{{ $integration['label'] }}</h3>
                                 </div>
                                 <span class="badge admin-safe-badge bg-{{ $integration['tone'] }}">{{ $integration['status_label'] }}</span>
                             </div>
                             <p class="small text-muted mb-2">{{ $integration['admin_note'] }}</p>
-                            <p class="small mb-2"><strong>Required env:</strong> {{ implode(', ', $integration['required_env']) }}</p>
-                            @if (!empty($integration['missing_env']))
-                                <p class="small text-danger mb-2"><strong>Missing:</strong> {{ implode(', ', $integration['missing_env']) }}</p>
+                            @if (!empty($integration['required_env']))
+                                <p class="small mb-2"><strong>Required env:</strong> {{ implode(', ', $integration['required_env']) }}</p>
+                            @else
+                                <p class="small mb-2"><strong>Required env:</strong> No API key required for this review-only workflow.</p>
                             @endif
-                            <p class="small text-danger mb-0"><strong>Guardrail:</strong> {{ $integration['guardrail'] }}</p>
+                            <p class="small text-muted mb-0"><strong>Guardrail:</strong> {{ $integration['guardrail'] }}</p>
                         </div>
                     @endforeach
                 </div>

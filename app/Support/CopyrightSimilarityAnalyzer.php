@@ -138,7 +138,7 @@ class CopyrightSimilarityAnalyzer
     private function recommendedAction(int $score): string
     {
         return match (true) {
-            $score >= 90 => 'Potentially copied page. Review evidence, capture screenshots, and prepare a professional takedown or clarification request after management review.',
+            $score >= 90 => 'Potentially copied page. Review evidence, capture screenshots, and prepare management-reviewed outreach or a clarification request.',
             $score >= 75 => 'High similarity detected. Review matched wording and layout before deciding whether to contact the website owner or hosting provider.',
             $score >= 55 => 'Medium similarity detected. Keep under observation and manually review whether the content is generic industry wording or PSFM-specific copy.',
             $score >= 30 => 'Low similarity. No immediate action required unless repeated across several pages.',

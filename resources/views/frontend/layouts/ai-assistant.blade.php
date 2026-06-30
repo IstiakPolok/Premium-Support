@@ -60,7 +60,7 @@
             'company_name' => 'ما اسم الشركة؟',
             'contact_person' => 'ما اسم مسؤول التواصل؟',
             'mobile' => 'ما رقم الجوال أو واتساب؟',
-            'email' => 'ما البريد الإلكتروني؟',
+            'email' => 'ما البريد الإلكتروني؟ يمكنك كتابة تخطي إذا لم يتوفر.',
             'required_service' => 'ما الخدمة المطلوبة؟',
             'project_location' => 'ما موقع المشروع أو المدينة؟',
             'site_type' => 'ما نوع الموقع أو القطاع؟',
@@ -124,7 +124,7 @@
             'company_name' => 'What is your company name?',
             'contact_person' => 'Who is the contact person for this enquiry?',
             'mobile' => 'What mobile or WhatsApp number should PSFM use?',
-            'email' => 'What email address should PSFM use?',
+            'email' => 'What email address should PSFM use? You may type skip if not available.',
             'required_service' => 'Which service do you require?',
             'project_location' => 'What is the project location or city?',
             'site_type' => 'What is the site type or sector?',
@@ -143,7 +143,19 @@
     $aiCurrentPath = '/' . trim(request()->path(), '/');
     $aiCurrentPath = $aiCurrentPath === '/' ? '/' : preg_replace('#^/(en|ar)(?=/|$)#', '', $aiCurrentPath);
     $aiCurrentPath = $aiCurrentPath === '' ? '/' : $aiCurrentPath;
-    $aiCompactPaths = ['/', '/about', '/careers', '/jobs', '/contact', '/vendors-registration', '/vendor-registration', '/vendors'];
+    $aiCompactPaths = [
+        '/',
+        '/about',
+        '/careers',
+        '/jobs',
+        '/contact',
+        '/vendors-registration',
+        '/vendor-registration',
+        '/vendors',
+        '/privacy-policy',
+        '/terms-and-conditions',
+        '/payment-policy',
+    ];
     $aiAssistantClasses = ['psfm-ai-assistant'];
     if ($aiCurrentPath === '/') {
         $aiAssistantClasses[] = 'is-home-page';
@@ -152,6 +164,9 @@
         $aiAssistantClasses[] = 'is-mobile-compact-page';
         $aiAssistantClasses[] = 'is-conversion-critical-page';
     }
+
+    $aiAssistantVisualOnly = false;
+    $aiAssistantVisualHref = \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale);
 @endphp
 
 @if (config('psfm_ai.enabled', true))
@@ -164,21 +179,29 @@
         data-whatsapp-url="{{ $aiWhatsAppUrl }}"
         data-services-url="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Service_Index'), $aiLocale) }}"
         data-contact-url="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale) }}"
+        data-assistant-mode="{{ $aiAssistantVisualOnly ? 'visual' : 'chat' }}"
+        data-request-timeout="{{ (int) config('psfm_ai.public.request_timeout_ms', 14000) }}"
         data-labels='@json($aiLabels, JSON_UNESCAPED_UNICODE)'
         aria-label="{{ $aiLabels['title'] }}"
     >
-        <button class="psfm-ai-launcher" type="button" aria-label="{{ $aiLabels['launcher'] }}" aria-expanded="false" data-psfm-event="assistant_launcher_click" data-psfm-track-only="1" data-psfm-cta="ai_launcher" data-psfm-service="ai-assistant">
+        @if ($aiAssistantVisualOnly)
+        <a class="psfm-ai-launcher" href="{{ $aiAssistantVisualHref }}" aria-label="{{ $aiLabels['launcher'] }}" data-psfm-event="assistant_visual_cta_click" data-psfm-track-only="1" data-psfm-cta="ai_visual_launcher" data-psfm-service="ai-assistant">
+            <span class="psfm-ai-launcher-icon"><i class="fa-solid fa-comments"></i></span>
+            <span class="psfm-ai-launcher-text">{{ $aiLabels['launcher'] }}</span>
+        </a>
+        @else
+        <button class="psfm-ai-launcher" type="button" aria-label="{{ $aiLabels['launcher'] }}" aria-expanded="false" aria-controls="psfm-ai-panel" data-psfm-event="assistant_launcher_click" data-psfm-track-only="1" data-psfm-cta="ai_launcher" data-psfm-service="ai-assistant">
             <span class="psfm-ai-launcher-icon"><i class="fa-solid fa-comments"></i></span>
             <span class="psfm-ai-launcher-text">{{ $aiLabels['launcher'] }}</span>
         </button>
 
-        <div class="psfm-ai-panel" hidden>
+        <div class="psfm-ai-panel" id="psfm-ai-panel" role="dialog" aria-modal="false" aria-labelledby="psfm-ai-title" aria-describedby="psfm-ai-status" hidden>
             <header class="psfm-ai-header">
                 <div class="psfm-ai-header-main">
                     <span class="psfm-ai-header-icon" aria-hidden="true"><i class="fa-solid fa-headset"></i></span>
                     <div>
-                        <strong>{{ $aiLabels['title'] }}</strong>
-                        <span>{{ $aiLabels['status'] }}</span>
+                        <strong id="psfm-ai-title">{{ $aiLabels['title'] }}</strong>
+                        <span id="psfm-ai-status">{{ $aiLabels['status'] }}</span>
                     </div>
                 </div>
                 <button class="psfm-ai-close" type="button" aria-label="{{ $aiLabels['close'] }}">
@@ -212,13 +235,13 @@
 
                     <div class="psfm-ai-quick-actions" id="psfm-ai-quick-actions" aria-label="{{ $aiLabels['quickServices'] }}">
                     @foreach ($quickActions as $action)
-                        <button type="button" data-ai-prompt="{{ $action }}" data-psfm-event="assistant_quick_service_click" data-psfm-track-only="1" data-psfm-cta="ai_quick_service" data-psfm-service="ai-assistant">{{ $action }}</button>
+                        <button type="button" data-ai-prompt="{{ $action }}" data-psfm-event="assistant_quick_service_click" data-psfm-track-only="1" data-psfm-cta="ai_quick_service_{{ $loop->iteration }}" data-psfm-service="ai-assistant">{{ $action }}</button>
                     @endforeach
                 </div>
             </div>
 
             <form class="psfm-ai-input-row">
-                <textarea name="message" rows="2" maxlength="900" placeholder="{{ $aiLabels['placeholder'] }}" required></textarea>
+                <textarea name="message" rows="2" maxlength="900" placeholder="{{ $aiLabels['placeholder'] }}" aria-label="{{ $aiLabels['placeholder'] }}" autocomplete="off" required></textarea>
                 <button type="submit" aria-label="{{ $aiLabels['send'] }}"><i class="fa-solid fa-paper-plane"></i></button>
             </form>
 
@@ -229,26 +252,26 @@
                     <em>{{ $aiLabels['summaryEmpty'] }}</em>
                 </p>
                 <div class="psfm-ai-lead-grid">
-                    <input name="name" type="text" placeholder="{{ $aiLabels['name'] }}" required>
-                    <input name="phone" type="tel" placeholder="{{ $aiLabels['phone'] }}" required>
-                    <input name="email" type="email" placeholder="{{ $aiLabels['email'] }}">
+                    <input name="name" type="text" placeholder="{{ $aiLabels['name'] }}" aria-label="{{ $aiLabels['name'] }}" autocomplete="organization" required>
+                    <input name="phone" type="tel" placeholder="{{ $aiLabels['phone'] }}" aria-label="{{ $aiLabels['phone'] }}" autocomplete="tel" inputmode="tel" required>
+                    <input name="email" type="email" placeholder="{{ $aiLabels['email'] }}" aria-label="{{ $aiLabels['email'] }}" autocomplete="email">
                     <select name="service_market" required aria-label="{{ $aiLabels['market'] }}" title="{{ $aiLabels['marketHelp'] }}">
                         @foreach ($aiMarketOptions as $marketKey => $marketLabel)
                             <option value="{{ $marketKey }}" @selected($marketKey === 'saudi-arabia')>{{ $marketLabel }}</option>
                         @endforeach
                     </select>
-                    <input name="address" type="text" placeholder="{{ $aiLabels['city'] }}" required>
-                    <input name="reason" type="text" placeholder="{{ $aiLabels['service'] }}" required>
-                    <select name="engagement_type">
+                    <input name="address" type="text" placeholder="{{ $aiLabels['city'] }}" aria-label="{{ $aiLabels['city'] }}" autocomplete="address-level2" required>
+                    <input name="reason" type="text" placeholder="{{ $aiLabels['service'] }}" aria-label="{{ $aiLabels['service'] }}" autocomplete="off" required>
+                    <select name="engagement_type" aria-label="{{ $aiLabels['type'] }}">
                         <option value="Monthly Contract">{{ $aiLabels['monthly'] }}</option>
                         <option value="One-Time Service">{{ $aiLabels['once'] }}</option>
                         <option value="Project-Based">{{ $aiLabels['project'] }}</option>
                     </select>
-                    <input name="manpower_quantity" type="number" min="1" max="100000" placeholder="{{ $aiLabels['quantity'] }}">
-                    <input name="preferred_start_date" type="date" placeholder="{{ $aiLabels['start'] }}">
+                    <input name="manpower_quantity" type="number" min="1" max="100000" placeholder="{{ $aiLabels['quantity'] }}" aria-label="{{ $aiLabels['quantity'] }}" inputmode="numeric">
+                    <input name="preferred_start_date" type="date" placeholder="{{ $aiLabels['start'] }}" aria-label="{{ $aiLabels['start'] }}">
                 </div>
-                <textarea name="special_requirements" rows="2" maxlength="1200" placeholder="{{ $aiLabels['leadQuestions']['special_requirements'] }}"></textarea>
-                <textarea name="message" rows="3" maxlength="2500" placeholder="{{ $aiLabels['details'] }}" required></textarea>
+                <textarea name="special_requirements" rows="2" maxlength="1200" placeholder="{{ $aiLabels['leadQuestions']['special_requirements'] }}" aria-label="{{ $aiLabels['leadQuestions']['special_requirements'] }}" autocomplete="off"></textarea>
+                <textarea name="message" rows="3" maxlength="2500" placeholder="{{ $aiLabels['details'] }}" aria-label="{{ $aiLabels['details'] }}" autocomplete="off" required></textarea>
                 <button type="submit" class="psfm-ai-lead-submit">{{ $aiLabels['submitLead'] }}</button>
             </form>
 
@@ -256,8 +279,11 @@
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale) }}" data-psfm-event="quote_click" data-psfm-cta="ai_footer_quote" data-psfm-service="ai-assistant">{{ $aiLabels['quote'] }}</a>
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Service_Index'), $aiLocale) }}" data-psfm-event="services_click" data-psfm-cta="ai_footer_services" data-psfm-service="ai-assistant">{{ $aiLabels['services'] }}</a>
                 <a href="{{ \App\Support\LocalizedSeoUrl::forLocale(route('frontend_Contact_Index'), $aiLocale) }}" data-psfm-event="contact_click" data-psfm-cta="ai_footer_contact" data-psfm-service="ai-assistant">{{ $aiLabels['contact'] }}</a>
-                <a href="{{ $aiWhatsAppUrl }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="ai_footer_whatsapp" data-psfm-service="ai-assistant">{{ $aiLabels['whatsapp'] }}</a>
+                @if ($aiWhatsAppUrl)
+                    <a href="{{ $aiWhatsAppUrl }}" target="_blank" rel="noopener noreferrer" data-psfm-event="whatsapp_click" data-psfm-cta="ai_footer_whatsapp" data-psfm-service="ai-assistant">{{ $aiLabels['whatsapp'] }}</a>
+                @endif
             </footer>
         </div>
+        @endif
     </section>
 @endif
