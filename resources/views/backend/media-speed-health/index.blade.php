@@ -151,6 +151,25 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="asset_scope">Operational Use</label>
+                        <select id="asset_scope" name="asset_scope" class="form-select">
+                            <option value="">All Uses</option>
+                            @foreach ([
+                                'public_facing' => 'Public-facing',
+                                'admin_only' => 'Admin-only',
+                                'service_page' => 'Service page',
+                                'blog' => 'Blog',
+                                'seo_critical' => 'SEO-critical',
+                                'unused' => 'Unused',
+                                'duplicate' => 'Duplicate',
+                                'large' => 'Large',
+                                'missing_images' => 'Missing image',
+                            ] as $scope => $label)
+                                <option value="{{ $scope }}" @selected(($assetFilters['asset_scope'] ?? '') === $scope)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-md-2 d-grid">
                         <button class="btn btn-dark">Filter Assets</button>
                     </div>
@@ -190,6 +209,9 @@
                                     </span>
                                     <span class="badge bg-{{ $asset->duplicate_status === 'exact_duplicate' ? 'warning text-dark' : 'success' }}">
                                         {{ \Illuminate\Support\Str::headline($asset->duplicate_status) }}
+                                    </span>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ (int) ($asset->usages_count ?? 0) > 0 ? 'Confirm before replace' : 'Confirm before cleanup' }}
                                     </span>
                                     <div class="small text-muted mt-1">Source: {{ $asset->upload_source ?: 'Inventory scan' }}</div>
                                 </td>
@@ -269,6 +291,25 @@
                         <label class="form-label small">Search</label>
                         <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Page, section, problem, fix">
                     </div>
+                    <div class="col-md-2">
+                        <label class="form-label small">Use / Risk</label>
+                        <select name="issue_scope" class="form-select">
+                            <option value="">All Risks</option>
+                            @foreach ([
+                                'public_facing' => 'Public-facing',
+                                'admin_only' => 'Admin-only',
+                                'service_page' => 'Service page',
+                                'blog' => 'Blog',
+                                'seo_critical' => 'SEO-critical',
+                                'unused' => 'Unused',
+                                'duplicate' => 'Duplicate',
+                                'large' => 'Large',
+                                'missing_images' => 'Missing image',
+                            ] as $scope => $label)
+                                <option value="{{ $scope }}" @selected(($filters['issue_scope'] ?? '') === $scope)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-md-1 d-grid">
                         <button class="btn btn-dark">Filter</button>
                     </div>
@@ -315,7 +356,8 @@
                                     <strong>Reuse:</strong> {{ $issue->existing_asset_to_reuse ?: 'Review required' }}<br>
                                     <strong>New Asset:</strong> {{ $issue->new_asset_needed ? 'Yes' : 'No' }}<br>
                                     <strong>Duplicate Risk:</strong> {{ $issue->duplicate_risk }}<br>
-                                    <strong>Approval:</strong> {{ $issue->approval_required ? 'Yes' : 'No' }}
+                                    <strong>Approval:</strong> {{ $issue->approval_required ? 'Yes' : 'No' }}<br>
+                                    <span class="badge bg-light text-dark border">Approval-only cleanup</span>
                                 </td>
                                 <td class="media-health-status-col">
                                     @if ($canManageMediaHealth)

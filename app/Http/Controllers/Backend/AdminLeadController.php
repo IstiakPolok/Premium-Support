@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\AiDraftApprovalLog;
 use App\Models\Lead;
 use App\Support\AdminPermissions;
 use App\Support\LeadAiReviewService;
@@ -402,12 +403,26 @@ class AdminLeadController extends Controller
     {
         $service = app(LeadOpportunityService::class);
         $service->apply($lead);
+        $draftContent = $this->leadQuotationDraft($lead->refresh());
         $lead->status = Lead::STATUS_QUOTATION_SENT;
         $lead->pipeline_stage = Lead::STAGE_QUOTATION_SENT;
         $lead->review_bucket = Lead::BUCKET_CLIENT;
         $lead->last_action_at = now();
         $lead->save();
         $lead->recordActivity('quotation_created', 'Quotation workflow started', 'Lead moved to quotation sent.', [], $adminId);
+        $this->recordAiDraftLog([
+            'draft_type' => 'quotation_draft',
+            'source_module' => 'crm_lead',
+            'source_id' => $lead->id,
+            'status' => 'draft',
+            'generated_by_admin_id' => $adminId,
+            'generated_at' => now(),
+            'draft_content' => $draftContent,
+            'metadata' => [
+                'lead_uuid' => $lead->uuid,
+                'guardrail' => 'Quotation draft only; commercial terms require manual review before client sending.',
+            ],
+        ]);
     }
 
     protected function convertToCustomer(Lead $lead, ?int $adminId): void
@@ -423,6 +438,22 @@ class AdminLeadController extends Controller
     protected function generateAiReview(Lead $lead, ?int $adminId): void
     {
         app(LeadAiReviewService::class)->review($lead, $adminId);
+
+        $lead->refresh();
+        $this->recordAiDraftLog([
+            'draft_type' => 'client_reply',
+            'source_module' => 'crm_lead',
+            'source_id' => $lead->id,
+            'status' => 'draft',
+            'generated_by_admin_id' => $adminId,
+            'generated_at' => now(),
+            'draft_content' => $lead->ai_reply_draft ?: $lead->ai_summary,
+            'metadata' => [
+                'lead_uuid' => $lead->uuid,
+                'ai_reviewed_at' => optional($lead->ai_reviewed_at)->toDateTimeString(),
+                'guardrail' => 'AI generated a draft only. Admin must edit and send manually.',
+            ],
+        ]);
     }
 
     protected function approveReplyForManualSend(Lead $lead, ?int $adminId): void
@@ -435,6 +466,65 @@ class AdminLeadController extends Controller
         $lead->recordActivity('ai_reply_approved', 'AI reply approved for manual send', 'No automatic message was sent. Staff must send the approved draft manually.', [
             'reply_draft' => $lead->ai_reply_draft,
         ], $adminId);
+        $this->approveLatestAiDraftLog($lead, $adminId);
+    }
+
+    protected function recordAiDraftLog(array $attributes): ?AiDraftApprovalLog
+    {
+        if (!Schema::hasTable('ai_draft_approval_logs')) {
+            return null;
+        }
+
+        return AiDraftApprovalLog::create($attributes);
+    }
+
+    protected function approveLatestAiDraftLog(Lead $lead, ?int $adminId): void
+    {
+        if (!Schema::hasTable('ai_draft_approval_logs')) {
+            return;
+        }
+
+        $draft = AiDraftApprovalLog::where('source_module', 'crm_lead')
+            ->where('source_id', $lead->id)
+            ->where('draft_type', 'client_reply')
+            ->latest('id')
+            ->first();
+
+        if (!$draft) {
+            $draft = $this->recordAiDraftLog([
+                'draft_type' => 'client_reply',
+                'source_module' => 'crm_lead',
+                'source_id' => $lead->id,
+                'status' => 'draft',
+                'generated_by_admin_id' => $adminId,
+                'generated_at' => $lead->ai_reviewed_at ?: now(),
+                'draft_content' => $lead->ai_reply_draft,
+                'metadata' => ['lead_uuid' => $lead->uuid],
+            ]);
+        }
+
+        $draft?->update([
+            'status' => 'approved_for_manual_send',
+            'reviewed_by_admin_id' => $adminId,
+            'approved_by_admin_id' => $adminId,
+            'reviewed_at' => now(),
+            'approved_at' => now(),
+            'approved_content' => $lead->ai_reply_draft,
+        ]);
+    }
+
+    protected function leadQuotationDraft(Lead $lead): string
+    {
+        $lines = [
+            'Quotation draft area for CRM lead ' . ($lead->uuid ?: $lead->id),
+            'Client: ' . ($lead->company_name ?: $lead->contact_person ?: 'N/A'),
+            'Service: ' . ($lead->service_requested ?: 'N/A'),
+            'City: ' . ($lead->city ?: 'N/A'),
+            'Recommended next action: ' . ($lead->recommended_next_action ?: 'Confirm scope, site details, manpower/equipment count, and schedule before pricing.'),
+            'Guardrail: Draft only. Pricing, terms, and sending require manual management approval.',
+        ];
+
+        return implode("\n", $lines);
     }
 
     protected function markValid(Lead $lead, ?int $adminId): void
@@ -671,6 +761,37 @@ class AdminLeadController extends Controller
                     $inner->whereIn('status', [Lead::STATUS_QUALIFIED, Lead::STATUS_QUOTATION_REQUIRED])
                         ->orWhere('pipeline_stage', Lead::STAGE_QUOTATION_SENT);
                 }),
+            'quotation_needed' => $query
+                ->whereNotIn('status', $this->closedStatuses())
+                ->where(function ($inner) {
+                    $inner->whereIn('status', [Lead::STATUS_QUALIFIED, Lead::STATUS_QUOTATION_REQUIRED])
+                        ->orWhere('pipeline_stage', Lead::STAGE_QUOTATION_SENT);
+                }),
+            'follow_up_today' => $query
+                ->whereNotNull('follow_up_date')
+                ->whereDate('follow_up_date', today())
+                ->whereNotIn('status', $this->closedStatuses()),
+            'duplicate_spam_review' => $query->where(function ($inner) {
+                $inner->whereIn('review_bucket', [Lead::BUCKET_DUPLICATE, Lead::BUCKET_SPAM])
+                    ->orWhereIn('status', [
+                        Lead::STATUS_DUPLICATE,
+                        Lead::STATUS_SPAM,
+                        Lead::STATUS_SPAM_RISK,
+                        Lead::STATUS_QUARANTINED,
+                        Lead::STATUS_SPAM_INVALID,
+                    ]);
+            }),
+            'overdue_response' => $query
+                ->whereNotIn('status', $this->closedStatuses())
+                ->where(function ($inner) {
+                    $inner->where(function ($due) {
+                        $due->whereNotNull('follow_up_date')
+                            ->where('follow_up_date', '<', now()->startOfDay());
+                    })->orWhere(function ($stale) {
+                        $stale->whereNull('follow_up_date')
+                            ->where('updated_at', '<=', now()->subDays(2));
+                    });
+                }),
             'won_lost' => $query->whereIn('pipeline_stage', [Lead::STAGE_WON, Lead::STAGE_LOST]),
             'spam_invalid' => $query->where('status', Lead::STATUS_SPAM_INVALID),
             'quarantined' => $query->where('status', Lead::STATUS_QUARANTINED),
@@ -740,6 +861,38 @@ class AdminLeadController extends Controller
                 ? Lead::where('opportunity_score', '>=', 70)->whereNull('assigned_staff_id')->whereNotIn('status', $this->closedStatuses())->count()
                 : 0,
             'stale_leads' => Lead::where('updated_at', '<=', now()->subDays(3))->whereNotIn('status', $this->closedStatuses())->count(),
+            'follow_ups_today' => Lead::whereNotNull('follow_up_date')
+                ->whereDate('follow_up_date', today())
+                ->whereNotIn('status', $this->closedStatuses())
+                ->count(),
+            'overdue_response' => Lead::whereNotIn('status', $this->closedStatuses())
+                ->where(function ($query) {
+                    $query->where(function ($due) {
+                        $due->whereNotNull('follow_up_date')
+                            ->where('follow_up_date', '<', now()->startOfDay());
+                    })->orWhere(function ($stale) {
+                        $stale->whereNull('follow_up_date')
+                            ->where('updated_at', '<=', now()->subDays(2));
+                    });
+                })
+                ->count(),
+            'pending_quotations' => Lead::whereNotIn('status', $this->closedStatuses())
+                ->whereIn('status', [Lead::STATUS_QUALIFIED, Lead::STATUS_QUOTATION_REQUIRED])
+                ->count(),
+            'duplicate_spam_review' => Lead::where(function ($query) {
+                $query->whereIn('review_bucket', [Lead::BUCKET_DUPLICATE, Lead::BUCKET_SPAM])
+                    ->orWhereIn('status', [
+                        Lead::STATUS_DUPLICATE,
+                        Lead::STATUS_SPAM,
+                        Lead::STATUS_SPAM_RISK,
+                        Lead::STATUS_QUARANTINED,
+                        Lead::STATUS_SPAM_INVALID,
+                    ]);
+            })->count(),
+            'lead_to_quote' => Lead::whereIn('status', [Lead::STATUS_QUOTATION_REQUIRED, Lead::STATUS_QUOTATION_SENT, Lead::STATUS_CONVERTED, Lead::STATUS_WON])
+                ->count(),
+            'quote_to_client' => Lead::whereIn('status', [Lead::STATUS_CONVERTED, Lead::STATUS_WON])
+                ->count(),
         ];
     }
 
@@ -755,28 +908,28 @@ class AdminLeadController extends Controller
                 'action' => 'Review hot leads',
             ],
             [
-                'title' => 'Unassigned Hot',
-                'value' => $stats['unassigned_hot'] ?? 0,
+                'title' => 'Follow-up Today',
+                'value' => $stats['follow_ups_today'] ?? 0,
                 'tone' => 'warning',
-                'detail' => 'High-value leads that still need an owner.',
-                'route' => route('backend_Leads_Index', ['quick' => 'unassigned_hot']),
-                'action' => 'Assign owner',
+                'detail' => 'Open client records with a follow-up date scheduled for today.',
+                'route' => route('backend_Leads_Index', ['quick' => 'follow_up_today']),
+                'action' => 'Complete follow-up',
             ],
             [
                 'title' => 'Quotation Needed',
-                'value' => $stats['needs_quotation'] ?? 0,
+                'value' => $stats['pending_quotations'] ?? 0,
                 'tone' => 'primary',
                 'detail' => 'Qualified opportunities ready for pricing or quotation follow-up.',
-                'route' => route('backend_Leads_Index', ['quick' => 'needs_quotation']),
+                'route' => route('backend_Leads_Index', ['quick' => 'quotation_needed']),
                 'action' => 'Prepare quote',
             ],
             [
-                'title' => 'Stale Leads',
-                'value' => $stats['stale_leads'] ?? 0,
+                'title' => 'Duplicate / Spam Review',
+                'value' => $stats['duplicate_spam_review'] ?? 0,
                 'tone' => 'secondary',
-                'detail' => 'Open records without recent activity; follow up or close cleanly.',
-                'route' => route('backend_Leads_Index', ['quick' => 'stale_leads']),
-                'action' => 'Clean pipeline',
+                'detail' => 'Recoverable records that need manual review before archive or restore.',
+                'route' => route('backend_Leads_Index', ['quick' => 'duplicate_spam_review']),
+                'action' => 'Review safely',
             ],
         ];
     }

@@ -50,14 +50,18 @@
 
         <div class="row g-3 mb-4">
             @foreach ([
-                ['label' => 'Total Employees', 'value' => $metrics['total_employees'] ?? 0, 'icon' => 'fa-users'],
-                ['label' => 'Active Employees', 'value' => $metrics['active_employees'] ?? 0, 'icon' => 'fa-user-check'],
-                ['label' => 'Total Vendors', 'value' => $metrics['total_vendors'] ?? 0, 'icon' => 'fa-truck-ramp-box'],
-                ['label' => 'Approved Vendors', 'value' => $metrics['approved_vendors'] ?? 0, 'icon' => 'fa-circle-check'],
-                ['label' => 'Active Projects', 'value' => $metrics['active_projects'] ?? 0, 'icon' => 'fa-diagram-project'],
-                ['label' => 'Monthly Revenue', 'value' => 'SAR ' . number_format((float) ($metrics['monthly_revenue'] ?? 0), 2), 'icon' => 'fa-chart-line'],
-                ['label' => 'Open Requests', 'value' => $metrics['open_requests'] ?? 0, 'icon' => 'fa-clipboard-list'],
+                ['label' => 'Active Clients', 'value' => $metrics['active_clients'] ?? 0, 'icon' => 'fa-building-user'],
+                ['label' => 'Active Contracts', 'value' => $metrics['active_contracts'] ?? 0, 'icon' => 'fa-file-signature'],
+                ['label' => 'Deployed Staff', 'value' => $metrics['deployed_staff'] ?? 0, 'icon' => 'fa-helmet-safety'],
+                ['label' => 'Today Attendance', 'value' => $metrics['today_attendance'] ?? 0, 'icon' => 'fa-calendar-check'],
+                ['label' => 'Absent Staff', 'value' => $metrics['absent_staff'] ?? 0, 'icon' => 'fa-user-xmark'],
+                ['label' => 'Open Tickets', 'value' => $metrics['open_tickets'] ?? 0, 'icon' => 'fa-ticket'],
+                ['label' => 'Overdue Invoices', 'value' => $metrics['overdue_invoices'] ?? 0, 'icon' => 'fa-file-invoice-dollar'],
                 ['label' => 'Expiring Documents', 'value' => $metrics['expiring_documents'] ?? 0, 'icon' => 'fa-passport'],
+                ['label' => 'Monthly Revenue', 'value' => 'SAR ' . number_format((float) ($metrics['monthly_revenue'] ?? 0), 2), 'icon' => 'fa-chart-line'],
+                ['label' => 'Pending Approvals', 'value' => $metrics['pending_approvals'] ?? 0, 'icon' => 'fa-clipboard-check'],
+                ['label' => 'Active Projects', 'value' => $metrics['active_projects'] ?? 0, 'icon' => 'fa-diagram-project'],
+                ['label' => 'Approved Vendors', 'value' => $metrics['approved_vendors'] ?? 0, 'icon' => 'fa-circle-check'],
             ] as $metric)
                 <div class="col-sm-6 col-xl-3">
                     <div class="card border-0 shadow-sm admin-stat-card h-100">
@@ -80,7 +84,7 @@
                 ['label' => 'Clients', 'route' => 'backend_Erp_Clients_Index', 'icon' => 'fa-building-user', 'detail' => 'Contracts, service requests, work orders'],
                 ['label' => 'Payroll', 'route' => 'backend_Erp_Payroll_Index', 'icon' => 'fa-money-check-dollar', 'detail' => 'Salary, allowances, deductions, payment status'],
                 ['label' => 'Attendance', 'route' => 'backend_Erp_Attendance_Index', 'icon' => 'fa-calendar-check', 'detail' => 'Daily attendance, shifts, overtime, sites'],
-                ['label' => 'Documents', 'route' => 'backend_Erp_Documents_Index', 'icon' => 'fa-passport', 'detail' => 'Iqama, passport, license, contract expiries'],
+                ['label' => 'Documents', 'route' => 'backend_Erp_Documents_Index', 'icon' => 'fa-passport', 'detail' => 'Iqama, passport, work permit, insurance, medical, contracts'],
                 ['label' => 'Alerts', 'route' => 'backend_Erp_Notifications_Index', 'icon' => 'fa-bell', 'detail' => 'Notifications by role, priority, due date'],
             ] as $module)
                 @if (\Illuminate\Support\Facades\Route::has($module['route']))
@@ -102,7 +106,7 @@
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white">
                         <h2 class="h5 mb-1">Expiring Documents</h2>
-                        <small class="text-muted">Upcoming compliance renewals for Iqama, passport, license, CR, VAT, and contracts.</small>
+                        <small class="text-muted">Upcoming Saudi compliance renewals for Iqama, passport, work permit, insurance, medical, and client contracts.</small>
                     </div>
                     <div class="card-body">
                         <div class="admin-smart-option-list">

@@ -39,10 +39,16 @@
         };
         $activeFilters = collect($config['filters'] ?? [])
             ->filter(fn ($label, $field) => request()->filled($field))
-            ->map(fn ($label, $field) => [
-                'label' => $label,
-                'value' => $displayValue($field, request($field)),
-            ]);
+            ->map(function ($label, $field) use ($config, $displayValue) {
+                $filterOptions = $config['filter_options'][$field] ?? null;
+
+                return [
+                    'label' => $label,
+                    'value' => is_array($filterOptions) && isset($filterOptions[(string) request($field)])
+                        ? $filterOptions[(string) request($field)]
+                        : $displayValue($field, request($field)),
+                ];
+            });
         $resultCount = method_exists($rows, 'total') ? $rows->total() : $rows->count();
     @endphp
     <section class="p-2 p-lg-4 container-fluid">
@@ -172,7 +178,7 @@
                                 <div class="col-lg">
                                     <label class="form-label" for="filter_{{ $field }}">{{ $label }}</label>
                                     @php
-                                        $filterOptions = $config['fields'][$field]['options'] ?? null;
+                                        $filterOptions = $config['filter_options'][$field] ?? ($config['fields'][$field]['options'] ?? null);
                                     @endphp
                                     @if (is_array($filterOptions) && count($filterOptions))
                                         <select id="filter_{{ $field }}" name="{{ $field }}" class="form-select">
@@ -198,7 +204,7 @@
                         @php
                             $quickFilterGroups = collect($config['filters'] ?? [])
                                 ->map(function ($label, $field) use ($config) {
-                                    $options = $config['fields'][$field]['options'] ?? null;
+                                    $options = $config['filter_options'][$field] ?? ($config['fields'][$field]['options'] ?? null);
 
                                     if (!is_array($options) || count($options) === 0) {
                                         return null;

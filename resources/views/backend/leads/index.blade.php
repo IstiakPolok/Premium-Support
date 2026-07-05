@@ -17,7 +17,7 @@
         </div>
 
         <div class="row g-3 mb-3 admin-kpi-grid">
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-lg-2">
                 <div class="card border-0 shadow-sm admin-kpi-card">
                     <div class="card-body">
                         <span class="text-muted small">Main Client Leads</span>
@@ -25,27 +25,43 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-lg-2">
                 <div class="card border-0 shadow-sm admin-kpi-card">
                     <div class="card-body">
-                        <span class="text-muted small">Review Queue</span>
-                        <h3 class="mb-0">{{ number_format($stats['review'] ?? 0) }}</h3>
+                        <span class="text-muted small">Lead-to-Quote</span>
+                        <h3 class="mb-0">{{ number_format($stats['lead_to_quote'] ?? 0) }}</h3>
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-lg-2">
                 <div class="card border-0 shadow-sm admin-kpi-card">
                     <div class="card-body">
-                        <span class="text-muted small">Duplicates / Spam</span>
-                        <h3 class="mb-0">{{ number_format(($stats['duplicates'] ?? 0) + ($stats['spam'] ?? 0)) }}</h3>
+                        <span class="text-muted small">Quote-to-Client</span>
+                        <h3 class="mb-0">{{ number_format($stats['quote_to_client'] ?? 0) }}</h3>
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-lg-2">
                 <div class="card border-0 shadow-sm admin-kpi-card">
                     <div class="card-body">
-                        <span class="text-muted small">Follow-up Due</span>
-                        <h3 class="mb-0">{{ number_format($stats['follow_up_due'] ?? 0) }}</h3>
+                        <span class="text-muted small">Overdue Response</span>
+                        <h3 class="mb-0">{{ number_format($stats['overdue_response'] ?? 0) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="card border-0 shadow-sm admin-kpi-card">
+                    <div class="card-body">
+                        <span class="text-muted small">Pending Quotations</span>
+                        <h3 class="mb-0">{{ number_format($stats['pending_quotations'] ?? 0) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <div class="card border-0 shadow-sm admin-kpi-card">
+                    <div class="card-body">
+                        <span class="text-muted small">Follow-ups Today</span>
+                        <h3 class="mb-0">{{ number_format($stats['follow_ups_today'] ?? 0) }}</h3>
                     </div>
                 </div>
             </div>
@@ -163,8 +179,11 @@
                     $quickFilters = [
                         'new_leads' => ['label' => 'New', 'count' => $stats['new'] ?? 0],
                         'hot_leads' => ['label' => 'Hot', 'count' => $stats['hot_leads'] ?? 0],
+                        'follow_up_today' => ['label' => 'Follow-up Today', 'count' => $stats['follow_ups_today'] ?? 0],
+                        'quotation_needed' => ['label' => 'Quotation Needed', 'count' => $stats['pending_quotations'] ?? 0],
+                        'duplicate_spam_review' => ['label' => 'Duplicate/Spam Review', 'count' => $stats['duplicate_spam_review'] ?? 0],
+                        'overdue_response' => ['label' => 'Overdue Response', 'count' => $stats['overdue_response'] ?? 0],
                         'needs_follow_up' => ['label' => 'Follow-up Due', 'count' => $stats['needs_follow_up'] ?? 0],
-                        'needs_quotation' => ['label' => 'Needs Quotation', 'count' => $stats['needs_quotation'] ?? 0],
                         'quarantined' => ['label' => 'Quarantined', 'count' => $stats['quarantined'] ?? 0],
                         'unassigned_hot' => ['label' => 'Unassigned Hot', 'count' => $stats['unassigned_hot'] ?? 0],
                         'stale_leads' => ['label' => 'Stale', 'count' => $stats['stale_leads'] ?? 0],
@@ -421,12 +440,6 @@
                                 </td>
                             </tr>
 
-                            @include('backend.leads.partials.action-modals', [
-                                'lead' => $lead,
-                                'admins' => $admins,
-                                'statuses' => $statuses,
-                                'priorities' => $priorities,
-                            ])
                         @empty
                             <tr>
                                 <td colspan="8" class="text-center text-muted py-5">No CRM leads found for the selected filters.</td>
@@ -439,5 +452,14 @@
                 {{ $leads->links('vendor.pagination.bootstrap-5') }}
             </div>
         </div>
+
+        @foreach ($leads as $lead)
+            @include('backend.leads.partials.action-modals', [
+                'lead' => $lead,
+                'admins' => $admins,
+                'statuses' => $statuses,
+                'priorities' => $priorities,
+            ])
+        @endforeach
     </section>
 @endsection

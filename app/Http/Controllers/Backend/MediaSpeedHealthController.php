@@ -22,6 +22,7 @@ class MediaSpeedHealthController extends Controller
             'priority',
             'duplicate_risk',
             'recheck_status',
+            'issue_scope',
             'search',
         ]);
         $assetFilters = $request->only([
@@ -29,12 +30,13 @@ class MediaSpeedHealthController extends Controller
             'asset_type',
             'optimization_status',
             'duplicate_status',
+            'asset_scope',
         ]);
 
         $latestRun = PsfmMediaAuditRun::latest()->first();
         $runs = PsfmMediaAuditRun::latest()->limit(8)->get();
         $summary = $this->summary($latestRun);
-        $issues = PsfmMediaAuditIssue::with('asset')
+        $issuesQuery = PsfmMediaAuditIssue::with('asset')
             ->when($filters['issue_type'] ?? null, fn ($query, $value) => $query->where('issue_type', $value))
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
             ->when($filters['priority'] ?? null, fn ($query, $value) => $query->where('priority', $value))
@@ -47,7 +49,9 @@ class MediaSpeedHealthController extends Controller
                         ->orWhere('current_problem', 'like', "%{$value}%")
                         ->orWhere('recommended_fix', 'like', "%{$value}%");
                 });
-            })
+            });
+        $this->applyIssueScope($issuesQuery, (string) ($filters['issue_scope'] ?? ''));
+        $issues = $issuesQuery
             ->latest()
             ->paginate(25)
             ->withQueryString();
@@ -57,7 +61,7 @@ class MediaSpeedHealthController extends Controller
             ->latest()
             ->limit(20)
             ->get();
-        $assets = PsfmMediaAsset::withCount(['usages', 'issues'])
+        $assetsQuery = PsfmMediaAsset::withCount(['usages', 'issues'])
             ->when($assetFilters['asset_search'] ?? null, function ($query, $value) {
                 $query->where(function ($inner) use ($value) {
                     $inner->where('file_path', 'like', "%{$value}%")
@@ -68,7 +72,9 @@ class MediaSpeedHealthController extends Controller
             })
             ->when($assetFilters['asset_type'] ?? null, fn ($query, $value) => $query->where('asset_type', $value))
             ->when($assetFilters['optimization_status'] ?? null, fn ($query, $value) => $query->where('optimization_status', $value))
-            ->when($assetFilters['duplicate_status'] ?? null, fn ($query, $value) => $query->where('duplicate_status', $value))
+            ->when($assetFilters['duplicate_status'] ?? null, fn ($query, $value) => $query->where('duplicate_status', $value));
+        $this->applyAssetScope($assetsQuery, (string) ($assetFilters['asset_scope'] ?? ''));
+        $assets = $assetsQuery
             ->orderByDesc('last_seen_at')
             ->orderByDesc('id')
             ->paginate(12, ['*'], 'assets_page')
@@ -86,6 +92,49 @@ class MediaSpeedHealthController extends Controller
             'assets',
             'assetSummary',
         ));
+    }
+
+    private function applyIssueScope($query, string $scope): void
+    {
+        match ($scope) {
+            'public_facing' => $query->whereNotNull('page_url')->where('page_url', '<>', ''),
+            'admin_only' => $query->where(function ($inner) {
+                $inner->whereNull('page_url')->orWhere('page_url', '');
+            }),
+            'service_page' => $query->where('page_url', 'like', '%service%'),
+            'blog' => $query->where('page_url', 'like', '%blog%'),
+            'seo_critical' => $query->where(function ($inner) {
+                $inner->whereIn('priority', ['Critical', 'High'])
+                    ->orWhere('seo_impact', '<>', '');
+            }),
+            'unused' => $query->whereIn('issue_type', ['Unused Asset', 'Orphan Asset', 'Hidden Useful Asset']),
+            'duplicate' => $query->where('issue_type', 'Duplicate File'),
+            'large' => $query->where('issue_type', 'Large Asset'),
+            'missing_images' => $query->whereIn('issue_type', ['Missing Image', 'Broken Image']),
+            default => null,
+        };
+    }
+
+    private function applyAssetScope($query, string $scope): void
+    {
+        match ($scope) {
+            'public_facing' => $query->whereHas('usages', fn ($usage) => $usage->whereNotNull('page_url')->where('page_url', '<>', '')),
+            'admin_only' => $query->whereDoesntHave('usages', fn ($usage) => $usage->whereNotNull('page_url')->where('page_url', '<>', '')),
+            'service_page' => $query->where(function ($inner) {
+                $inner->whereNotNull('service_category')
+                    ->orWhereHas('usages', fn ($usage) => $usage->where('page_url', 'like', '%service%'));
+            }),
+            'blog' => $query->where(function ($inner) {
+                $inner->where('file_path', 'like', '%blog%')
+                    ->orWhereHas('usages', fn ($usage) => $usage->where('page_url', 'like', '%blog%'));
+            }),
+            'seo_critical' => $query->whereHas('usages', fn ($usage) => $usage->whereNotNull('alt_text')->where('alt_text', '<>', '')),
+            'unused' => $query->whereDoesntHave('usages'),
+            'duplicate' => $query->where('duplicate_status', 'exact_duplicate'),
+            'large' => $query->where('file_size', '>=', 450000),
+            'missing_images' => $query->whereHas('issues', fn ($issue) => $issue->whereIn('issue_type', ['Missing Image', 'Broken Image'])),
+            default => null,
+        };
     }
 
     public function runSpeedScan(MediaSpeedHealthScanner $scanner)

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AiDraftApprovalLog;
 use App\Models\PsfmAiAgentConnectionSetting;
 use App\Services\DigitalGrowth\DigitalGrowthDataImportManager;
 use Illuminate\Support\Facades\Http;
@@ -28,6 +29,8 @@ class PsfmAiAgentsHubService
             'manual_channels' => $this->manualChannels(),
             'data_import_sources' => $this->dataImports->readiness(),
             'guardrails' => $this->guardrails(),
+            'draft_areas' => $this->draftAreas(),
+            'latest_draft_logs' => $this->latestDraftLogs(),
         ];
     }
 
@@ -207,6 +210,40 @@ class PsfmAiAgentsHubService
             'Finance, HR, CRM, contract, and procurement outputs require management approval before action.',
             'Existing contact details, Arabic company name, live URL structure, approved SEO content, and brand identity stay protected.',
         ];
+    }
+
+    private function draftAreas(): array
+    {
+        return [
+            'client_reply' => 'Client reply',
+            'quotation_draft' => 'Quotation draft',
+            'follow_up_message' => 'Follow-up message',
+            'hr_candidate_reply' => 'HR candidate reply',
+            'complaint_response' => 'Complaint response',
+        ];
+    }
+
+    private function latestDraftLogs(): array
+    {
+        if (!Schema::hasTable('ai_draft_approval_logs')) {
+            return [];
+        }
+
+        return AiDraftApprovalLog::latest('id')
+            ->limit(10)
+            ->get()
+            ->map(fn (AiDraftApprovalLog $log): array => [
+                'draft_type' => $log->draft_type,
+                'source_module' => $log->source_module,
+                'source_id' => $log->source_id,
+                'status' => $log->status,
+                'generated_by_admin_id' => $log->generated_by_admin_id,
+                'reviewed_by_admin_id' => $log->reviewed_by_admin_id,
+                'approved_by_admin_id' => $log->approved_by_admin_id,
+                'sent_manually_by_admin_id' => $log->sent_manually_by_admin_id,
+                'generated_at' => optional($log->generated_at ?: $log->created_at)->format('d M Y H:i'),
+            ])
+            ->all();
     }
 
     private function agentInput(array $agent, string $input, ?int $adminId): string

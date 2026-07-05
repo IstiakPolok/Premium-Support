@@ -161,8 +161,16 @@ class PsfmErpController extends Controller
             'total_vendors' => $this->countTable('psfm_vendors'),
             'approved_vendors' => $this->countWhere('psfm_vendors', PsfmVendor::class, 'verification_status', 'approved'),
             'active_projects' => Schema::hasTable('projects') ? Project::where('status', 1)->count() : 0,
+            'active_clients' => $this->countWhere('psfm_erp_clients', PsfmErpClient::class, 'status', 'active'),
+            'active_contracts' => $this->countWhere('psfm_erp_clients', PsfmErpClient::class, 'contract_status', 'active'),
+            'deployed_staff' => $this->deployedStaff(),
+            'today_attendance' => $this->attendanceCountForToday(['present', 'late']),
+            'absent_staff' => $this->attendanceCountForToday(['absent']),
+            'open_tickets' => $this->openRequests(),
+            'overdue_invoices' => 0,
             'monthly_revenue' => $this->monthlyRevenue(),
             'open_requests' => $this->openRequests(),
+            'pending_approvals' => $this->pendingApprovals(),
             'expiring_documents' => $this->tableExists('psfm_compliance_documents')
                 ? PsfmComplianceDocument::whereNotNull('expiry_date')
                     ->whereDate('expiry_date', '<=', $documentWindow)
@@ -364,12 +372,16 @@ class PsfmErpController extends Controller
                 'filters' => [
                     'owner_type' => 'Owner Type',
                     'document_type' => 'Document Type',
+                    'expiry_window' => 'Expiry Window',
                     'status' => 'Status',
                 ],
+                'filter_options' => [
+                    'expiry_window' => ['30' => 'Next 30 Days', '15' => 'Next 15 Days', '7' => 'Next 7 Days'],
+                ],
                 'fields' => [
-                    'owner_type' => ['label' => 'Owner Type', 'type' => 'select', 'options' => ['employee' => 'Employee', 'vendor' => 'Vendor', 'client' => 'Client']],
+                    'owner_type' => ['label' => 'Owner Type', 'type' => 'select', 'options' => ['employee' => 'Employee', 'vendor' => 'Vendor', 'client' => 'Client', 'site' => 'Client Site']],
                     'owner_name' => ['label' => 'Owner Name', 'type' => 'text', 'required' => true, 'max' => 180],
-                    'document_type' => ['label' => 'Document Type', 'type' => 'select', 'options' => ['iqama' => 'Iqama', 'passport' => 'Passport', 'license' => 'License', 'contract' => 'Contract', 'cr' => 'CR', 'vat' => 'VAT']],
+                    'document_type' => ['label' => 'Document Type', 'type' => 'select', 'options' => ['iqama' => 'Iqama', 'passport' => 'Passport', 'work_permit' => 'Work Permit', 'insurance' => 'Insurance', 'medical' => 'Medical', 'client_contract' => 'Client Contract', 'license' => 'License', 'contract' => 'Contract', 'cr' => 'CR', 'vat' => 'VAT']],
                     'document_number' => ['label' => 'Document Number', 'type' => 'text', 'max' => 120],
                     'issue_date' => ['label' => 'Issue Date', 'type' => 'date'],
                     'expiry_date' => ['label' => 'Expiry Date', 'type' => 'date'],
@@ -565,9 +577,22 @@ class PsfmErpController extends Controller
         }
 
         foreach (array_keys($config['filters']) as $field) {
+            if (($config['route_module'] ?? '') === 'documents' && $field === 'expiry_window') {
+                continue;
+            }
+
             $value = trim((string) $request->input($field));
             if ($value !== '') {
                 $query->where($field, $value);
+            }
+        }
+
+        if (($config['route_module'] ?? '') === 'documents' && $request->filled('expiry_window')) {
+            $days = (int) $request->input('expiry_window');
+            if (in_array($days, [7, 15, 30], true)) {
+                $query->whereNotNull('expiry_date')
+                    ->whereDate('expiry_date', '>=', today())
+                    ->whereDate('expiry_date', '<=', today()->addDays($days));
             }
         }
     }
@@ -683,9 +708,49 @@ class PsfmErpController extends Controller
                 'title' => 'Compliance Renewal Command',
                 'status' => ((int) ($metrics['expiring_documents'] ?? 0)) > 0 ? 'Needs review' : 'Monitoring',
                 'priority' => 'Critical',
-                'detail' => 'Group Iqama, passport, license, CR, VAT, and contract renewals by owner type and due window.',
+                'detail' => 'Group Iqama, passport, work permit, insurance, medical, and client contract renewals by owner type and due window.',
                 'route' => 'backend_Erp_Documents_Index',
                 'permission' => 'erp_documents.view',
+            ],
+            [
+                'title' => 'Maintenance Tickets',
+                'status' => 'Planning only',
+                'priority' => 'High',
+                'detail' => 'Future work-order board for corrective, preventive, and emergency maintenance tickets by client site and owner.',
+                'route' => 'backend_Erp_Clients_Index',
+                'permission' => 'erp_clients.view',
+            ],
+            [
+                'title' => 'Invoices & Payment Follow-ups',
+                'status' => 'Planning only',
+                'priority' => 'High',
+                'detail' => 'Future finance workflow for invoice status, overdue receivables, collections notes, and client payment follow-up.',
+                'route' => 'backend_Erp_Clients_Index',
+                'permission' => 'erp_clients.view',
+            ],
+            [
+                'title' => 'Procurement & Material Requests',
+                'status' => 'Planning only',
+                'priority' => 'Medium',
+                'detail' => 'Future purchase request and material issue workflow connected to vendors, jobs, and site operations.',
+                'route' => 'backend_Erp_Vendors_Index',
+                'permission' => 'erp_vendors.view',
+            ],
+            [
+                'title' => 'Assets, Equipment & HSE Incidents',
+                'status' => 'Planning only',
+                'priority' => 'Medium',
+                'detail' => 'Future asset register, equipment tracking, safety observations, incident reports, and corrective action ownership.',
+                'route' => 'backend_Erp_Notifications_Index',
+                'permission' => 'erp_notifications.view',
+            ],
+            [
+                'title' => 'Site Intelligence & Visual Evidence',
+                'status' => 'Planning only - not connected',
+                'priority' => 'Medium',
+                'detail' => 'Future evidence attachments for client sites, projects, work orders, and reports. No SkyWatch, satellite, drone, or external imagery connection is active.',
+                'route' => 'backend_Erp_Projects_Index',
+                'permission' => 'erp_projects.view',
             ],
             [
                 'title' => 'Vendor Approval Pipeline',
@@ -787,6 +852,54 @@ class PsfmErpController extends Controller
         }
 
         return (int) PsfmErpClient::sum('open_service_requests') + (int) PsfmErpClient::sum('open_work_orders');
+    }
+
+    protected function deployedStaff(): int
+    {
+        if (!$this->tableExists('psfm_employees')) {
+            return 0;
+        }
+
+        return PsfmEmployee::where('status', 'active')
+            ->whereNotNull('location')
+            ->where('location', '<>', '')
+            ->count();
+    }
+
+    protected function attendanceCountForToday(array $statuses): int
+    {
+        if (!$this->tableExists('psfm_attendance_records')) {
+            return 0;
+        }
+
+        return PsfmAttendanceRecord::whereDate('work_date', today())
+            ->whereIn('attendance_status', $statuses)
+            ->count();
+    }
+
+    protected function pendingApprovals(): int
+    {
+        $pending = 0;
+
+        if ($this->tableExists('psfm_vendors')) {
+            $pending += PsfmVendor::where('verification_status', 'pending')->count();
+        }
+
+        if ($this->tableExists('psfm_payroll_runs')) {
+            $pending += PsfmPayrollRun::whereIn('payment_status', ['pending', 'hold'])->count();
+        }
+
+        if ($this->tableExists('psfm_compliance_documents')) {
+            $pending += PsfmComplianceDocument::whereIn('status', ['pending', 'renewal_due'])->count();
+        }
+
+        if ($this->tableExists('psfm_operations_notifications')) {
+            $pending += PsfmOperationsNotification::whereIn('status', ['open', 'in_progress'])
+                ->whereIn('priority', ['high', 'urgent'])
+                ->count();
+        }
+
+        return (int) $pending;
     }
 
     protected function countTable(string $table): int
