@@ -7,7 +7,16 @@ updates:
       day: monday
       time: "06:00"
       timezone: Asia/Riyadh
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      composer-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     labels:
       - dependencies
       - php
@@ -19,7 +28,16 @@ updates:
       day: monday
       time: "06:30"
       timezone: Asia/Riyadh
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
     labels:
       - dependencies
       - node
