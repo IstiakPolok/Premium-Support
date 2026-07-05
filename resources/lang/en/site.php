@@ -144,6 +144,9 @@ return [
         'address' => 'Address',
         'required_service' => 'Required Service',
         'manpower_quantity' => 'Required Manpower Quantity',
+        'ifm_scope_details' => 'Turnkey IFM Scope Details',
+        'ifm_scope_placeholder' => 'Example: include pest control, monthly HVAC PPM visits, contingency callouts, replacement manpower, equipment, consumables, spare parts, PPE, transport, accommodation, meals, permits, access rules, and demobilization for a remote site.',
+        'ifm_scope_help' => 'For integrated facility management or remote-site RFQs, confirm what must be included or excluded before PSFM prepares the quotation.',
         'preferred_start_date' => 'Preferred Start Date',
         'engagement_type' => 'Service Type',
         'purpose' => 'Purpose of Contact',
@@ -161,6 +164,7 @@ return [
         ],
         'service_options' => [
             'placeholder' => 'Select Required Service',
+            'integrated_ifm' => 'Integrated Facility Management (IFM)',
             'facility_management' => 'Facility Management',
             'manpower_supply' => 'Manpower Supply',
             'recruitment_workforce' => 'Recruitment & Workforce Supply Services',

@@ -640,12 +640,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::group(['prefix' => 'vendor-registrations'], function () {
             Route::get('/', [AdminVendorRegistrationController::class, 'index'])->name('backend_Vendor_Registrations_Index');
             Route::get('/view/{vendorRegistration}', [AdminVendorRegistrationController::class, 'view'])->name('backend_Vendor_Registrations_View')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::match(['GET', 'POST'], '/status/{vendorRegistration}', [AdminVendorRegistrationController::class, 'status'])->name('backend_Vendor_Registrations_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{vendorRegistration}', [AdminVendorRegistrationController::class, 'status'])->name('backend_Vendor_Registrations_Status')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/sync-erp/{vendorRegistration}', [AdminVendorRegistrationController::class, 'syncToErp'])->name('backend_Vendor_Registrations_Sync_Erp')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/workflow/{vendorRegistration}', [AdminVendorRegistrationController::class, 'workflow'])->name('backend_Vendor_Registrations_Workflow')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminVendorRegistrationController::class, 'bulkAction'])->name('backend_Vendor_Registrations_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destory')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destroy/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destroy/{vendorRegistration}', [AdminVendorRegistrationController::class, 'destroy'])->name('backend_Vendor_Registrations_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
         });
 
         Route::group(['prefix' => 'portal-requests'], function () {
@@ -669,8 +669,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [BackendClientController::class, 'backend_Client_Store'])->name('backend_Client_Store')->middleware('adminVisitor');
             Route::get('/edit/{client}', [BackendClientController::class, 'backend_Client_Edit'])->name('backend_Client_Edit');
             Route::post('/update/{client}', [BackendClientController::class, 'backend_Client_Update'])->name('backend_Client_Update')->middleware('adminVisitor');
-            Route::get('/status/{client}', [BackendClientController::class, 'backend_Client_Status'])->name('backend_Client_Status')->middleware('adminVisitor');
-            Route::get('/destory/{client}', [BackendClientController::class, 'backend_Client_Destory'])->name('backend_Client_Destory')->middleware('adminVisitor');
+            Route::post('/status/{client}', [BackendClientController::class, 'backend_Client_Status'])->name('backend_Client_Status')->middleware('adminVisitor');
+            Route::post('/destory/{client}', [BackendClientController::class, 'backend_Client_Destory'])->name('backend_Client_Destory')->middleware('adminVisitor');
             Route::post('/destroy-selected', [BackendClientController::class, 'backend_Client_Bulk_Delete'])->name('backend_Client_Bulk_Delete')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
@@ -688,9 +688,9 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('/drafts', [JobApplyController::class, 'backend_Job_Apply_Drafts'])->name('backend_Job_Apply_Drafts');
             Route::get('/search', [JobApplyController::class, 'backend_Job_Apply_Search'])->name('backend_Job_Apply_Search');
             Route::get('/view/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_View'])->name('backend_Job_Apply_View')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_Status'])->name('backend_Job_Apply_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_Status'])->name('backend_Job_Apply_Status')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [JobApplyController::class, 'backend_Job_Apply_Bulk_Action'])->name('backend_Job_Apply_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_Destory'])->name('backend_Job_Apply_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{applyJob}', [JobApplyController::class, 'backend_Job_Apply_Destory'])->name('backend_Job_Apply_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
         Route::get('/job_apply/{path?}', function (Request $request, ?string $path = null) {
             $target = '/admin/dashboard/job-apply' . ($path ? '/' . trim($path, '/') : '');
@@ -716,8 +716,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [CareerOpeningController::class, 'backend_Career_Store'])->name('backend_Career_Store')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/edit/{career}', [CareerOpeningController::class, 'backend_Career_Edit'])->name('backend_Career_Edit')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/update/{career}', [CareerOpeningController::class, 'backend_Career_Update'])->name('backend_Career_Update')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{career}', [CareerOpeningController::class, 'backend_Career_Status'])->name('backend_Career_Status')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{career}', [CareerOpeningController::class, 'backend_Career_Destory'])->name('backend_Career_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{career}', [CareerOpeningController::class, 'backend_Career_Status'])->name('backend_Career_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{career}', [CareerOpeningController::class, 'backend_Career_Destory'])->name('backend_Career_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
 
 
@@ -734,8 +734,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminServicesController::class, 'backend_Services_Store'])->name('backend_Services_Store')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/edit/{service}', [AdminServicesController::class, 'backend_Services_Edit'])->name('backend_Services_Edit')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/update/{service}', [AdminServicesController::class, 'backend_Services_Update'])->name('backend_Services_Update')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{service}', [AdminServicesController::class, 'backend_Services_Status'])->name('backend_Services_Status')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{service}', [AdminServicesController::class, 'backend_Services_Destory'])->name('backend_Services_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{service}', [AdminServicesController::class, 'backend_Services_Status'])->name('backend_Services_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{service}', [AdminServicesController::class, 'backend_Services_Destory'])->name('backend_Services_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
         Route::group(['prefix' => 'service-booking'], function () {
             Route::get('/', [AdminServicesController::class, 'backend_Service_Booking_Index'])->name('backend_Service_Booking_Index');
@@ -744,11 +744,11 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('/drafts', [AdminServicesController::class, 'backend_Service_Booking_Drafts'])->name('backend_Service_Booking_Drafts');
             Route::get('/search', [AdminServicesController::class, 'backend_Service_Booking_Search'])->name('backend_Service_Booking_Search');
             Route::get('/view/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_View'])->name('backend_Service_Booking_View')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Status'])->name('backend_Service_Booking_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Status'])->name('backend_Service_Booking_Status')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/workflow/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Workflow'])->name('backend_Service_Booking_Workflow')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminServicesController::class, 'backend_Service_Booking_Bulk_Action'])->name('backend_Service_Booking_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destory')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destroy/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destroy/{serviceBooking}', [AdminServicesController::class, 'backend_Service_Booking_Destory'])->name('backend_Service_Booking_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
           });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminServicesController )==> # [{( END )}] <== BACKEND ==>
@@ -768,8 +768,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminBannersController::class, 'backend_Banners_Store'])->name('backend_Banners_Store')->middleware('adminVisitor');
             Route::get('/edit/{banner}', [AdminBannersController::class, 'backend_Banners_Edit'])->name('backend_Banners_Edit');
             Route::post('/update/{banner}', [AdminBannersController::class, 'backend_Banners_Update'])->name('backend_Banners_Update')->middleware('adminVisitor');
-            Route::get('/status/{banner}', [AdminBannersController::class, 'backend_Banners_Status'])->name('backend_Banners_Status')->middleware('adminVisitor');
-            Route::get('/destory/{banner}', [AdminBannersController::class, 'backend_Banners_Destory'])->name('backend_Banners_Destory')->middleware('adminVisitor');
+            Route::post('/status/{banner}', [AdminBannersController::class, 'backend_Banners_Status'])->name('backend_Banners_Status')->middleware('adminVisitor');
+            Route::post('/destory/{banner}', [AdminBannersController::class, 'backend_Banners_Destory'])->name('backend_Banners_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminBannersController )==> # [{( END )}] <== BACKEND ==>
@@ -800,8 +800,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('/edit/{blog}', [AdminBlogsController::class, 'backend_Blogs_Edit'])->name('backend_Blogs_Edit');
             Route::post('/update/{blog}', [AdminBlogsController::class, 'backend_Blogs_Update'])->name('backend_Blogs_Update')->middleware('adminVisitor');
             Route::post('/publish-now/{blog}', [AdminBlogsController::class, 'backend_Blogs_Publish_Now'])->name('backend_Blogs_Publish_Now')->middleware('adminVisitor');
-            Route::get('/status/{blog}', [AdminBlogsController::class, 'backend_Blogs_Status'])->name('backend_Blogs_Status')->middleware('adminVisitor');
-            Route::get('/destory/{blog}', [AdminBlogsController::class, 'backend_Blogs_Destory'])->name('backend_Blogs_Destory')->middleware('adminVisitor');
+            Route::post('/status/{blog}', [AdminBlogsController::class, 'backend_Blogs_Status'])->name('backend_Blogs_Status')->middleware('adminVisitor');
+            Route::post('/destory/{blog}', [AdminBlogsController::class, 'backend_Blogs_Destory'])->name('backend_Blogs_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminBlogsController )==> # [{( END )}] <== BACKEND ==>
@@ -821,8 +821,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminProjectController::class, 'backend_Project_Store'])->name('backend_Project_Store')->middleware('adminVisitor');
             Route::get('/edit/{project}', [AdminProjectController::class, 'backend_Project_Edit'])->name('backend_Project_Edit');
             Route::post('/update/{project}', [AdminProjectController::class, 'backend_Project_Update'])->name('backend_Project_Update')->middleware('adminVisitor');
-            Route::get('/status/{project}', [AdminProjectController::class, 'backend_Project_Status'])->name('backend_Project_Status')->middleware('adminVisitor');
-            Route::get('/destory/{project}', [AdminProjectController::class, 'backend_Project_Destory'])->name('backend_Project_Destory')->middleware('adminVisitor');
+            Route::post('/status/{project}', [AdminProjectController::class, 'backend_Project_Status'])->name('backend_Project_Status')->middleware('adminVisitor');
+            Route::post('/destory/{project}', [AdminProjectController::class, 'backend_Project_Destory'])->name('backend_Project_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminProjectController )==> # [{( END )}] <== BACKEND ==>
@@ -842,8 +842,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminReviewController::class, 'backend_Review_Store'])->name('backend_Review_Store')->middleware('adminVisitor');
             Route::get('/edit/{review}', [AdminReviewController::class, 'backend_Review_Edit'])->name('backend_Review_Edit');
             Route::post('/update/{review}', [AdminReviewController::class, 'backend_Review_Update'])->name('backend_Review_Update')->middleware('adminVisitor');
-            Route::get('/status/{review}', [AdminReviewController::class, 'backend_Review_Status'])->name('backend_Review_Status')->middleware('adminVisitor');
-            Route::get('/destory/{review}', [AdminReviewController::class, 'backend_Review_Destory'])->name('backend_Review_Destory')->middleware('adminVisitor');
+            Route::post('/status/{review}', [AdminReviewController::class, 'backend_Review_Status'])->name('backend_Review_Status')->middleware('adminVisitor');
+            Route::post('/destory/{review}', [AdminReviewController::class, 'backend_Review_Destory'])->name('backend_Review_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminReviewController )==> # [{( END )}] <== BACKEND ==>
@@ -863,8 +863,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminFaqController::class, 'backend_Faq_Store'])->name('backend_Faq_Store')->middleware('adminVisitor');
             Route::get('/edit/{faq}', [AdminFaqController::class, 'backend_Faq_Edit'])->name('backend_Faq_Edit');
             Route::post('/update/{faq}', [AdminFaqController::class, 'backend_Faq_Update'])->name('backend_Faq_Update')->middleware('adminVisitor');
-            Route::get('/status/{faq}', [AdminFaqController::class, 'backend_Faq_Status'])->name('backend_Faq_Status')->middleware('adminVisitor');
-            Route::get('/destory/{faq}', [AdminFaqController::class, 'backend_Faq_Destory'])->name('backend_Faq_Destory')->middleware('adminVisitor');
+            Route::post('/status/{faq}', [AdminFaqController::class, 'backend_Faq_Status'])->name('backend_Faq_Status')->middleware('adminVisitor');
+            Route::post('/destory/{faq}', [AdminFaqController::class, 'backend_Faq_Destory'])->name('backend_Faq_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminFaqController )==> # [{( END )}] <== BACKEND ==>
@@ -884,8 +884,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminBankController::class, 'backend_Bank_Store'])->name('backend_Bank_Store')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/edit/{bank}', [AdminBankController::class, 'backend_Bank_Edit'])->name('backend_Bank_Edit')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/update/{bank}', [AdminBankController::class, 'backend_Bank_Update'])->name('backend_Bank_Update')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{bank}', [AdminBankController::class, 'backend_Bank_Status'])->name('backend_Bank_Status')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{bank}', [AdminBankController::class, 'backend_Bank_Destory'])->name('backend_Bank_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{bank}', [AdminBankController::class, 'backend_Bank_Status'])->name('backend_Bank_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{bank}', [AdminBankController::class, 'backend_Bank_Destory'])->name('backend_Bank_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminBankController )==> # [{( END )}] <== BACKEND ==>
@@ -905,8 +905,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminCountryController::class, 'backend_Country_Store'])->name('backend_Country_Store')->middleware('adminVisitor', 'adminSuperadmin');
             Route::get('/edit/{country}', [AdminCountryController::class, 'backend_Country_Edit'])->name('backend_Country_Edit')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/update/{country}', [AdminCountryController::class, 'backend_Country_Update'])->name('backend_Country_Update')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{country}', [AdminCountryController::class, 'backend_Country_Status'])->name('backend_Country_Status')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{country}', [AdminCountryController::class, 'backend_Country_Destory'])->name('backend_Country_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{country}', [AdminCountryController::class, 'backend_Country_Status'])->name('backend_Country_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{country}', [AdminCountryController::class, 'backend_Country_Destory'])->name('backend_Country_Destory')->middleware('adminVisitor', 'adminSuperadmin');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminCountryController )==> # [{( END )}] <== BACKEND ==>
@@ -919,11 +919,11 @@ Route::group(['prefix' => 'admin'], function () {
         Route::group(['prefix' => 'contacts'], function () {
             Route::get('/', [AdminContactController::class, 'backend_Contact_Index'])->name('backend_Contact_Index');
             Route::get('/view/{contact}', [AdminContactController::class, 'backend_Contact_View'])->name('backend_Contact_View')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/status/{contact}', [AdminContactController::class, 'backend_Contact_Status'])->name('backend_Contact_Status')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/status/{contact}', [AdminContactController::class, 'backend_Contact_Status'])->name('backend_Contact_Status')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/update', [AdminContactController::class, 'backend_Contact_Update'])->name('backend_Contact_Update')->middleware('adminVisitor', 'adminSuperadmin');
             Route::post('/bulk-action', [AdminContactController::class, 'backend_Contact_Bulk_Action'])->name('backend_Contact_Bulk_Action')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destory/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destory')->middleware('adminVisitor', 'adminSuperadmin');
-            Route::get('/destroy/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destory/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destory')->middleware('adminVisitor', 'adminSuperadmin');
+            Route::post('/destroy/{contact}', [AdminContactController::class, 'backend_Contact_Destory'])->name('backend_Contact_Destroy')->middleware('adminVisitor', 'adminSuperadmin');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminContactController )==> # [{( END )}] <== BACKEND ==>
@@ -1036,8 +1036,8 @@ Route::group(['prefix' => 'admin'], function () {
                 Route::post('/auth-update', [AdminAdminController::class, 'backend_Auth_Admins_Update'])->name('backend_Auth_Admins_Update')->middleware('adminVisitor');
 
                 Route::post('/update/{admin}', [AdminAdminController::class, 'backend_Admins_Update'])->name('backend_Admins_Update')->middleware('adminVisitor');
-                Route::get('/status/{admin}', [AdminAdminController::class, 'backend_Admins_Status'])->name('backend_Admins_Status')->middleware('adminVisitor');
-                Route::get('/destory/{admin}', [AdminAdminController::class, 'backend_Admins_Destory'])->name('backend_Admins_Destory')->middleware('adminVisitor');
+                Route::post('/status/{admin}', [AdminAdminController::class, 'backend_Admins_Status'])->name('backend_Admins_Status')->middleware('adminVisitor');
+                Route::post('/destory/{admin}', [AdminAdminController::class, 'backend_Admins_Destory'])->name('backend_Admins_Destory')->middleware('adminVisitor');
             });
         });
         #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
@@ -1059,8 +1059,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::get('/edit/{user}', [AdminUserController::class, 'backend_Users_Edit'])->name('backend_Users_Edit')->middleware('adminVisitor');
             Route::post('/update/{user}', [AdminUserController::class, 'backend_Users_Update'])->name('backend_Users_Update')->middleware('adminVisitor');
             Route::post('/send-portal-invite/{user}', [AdminUserController::class, 'backend_Users_Send_Portal_Invite'])->name('backend_Users_Send_Portal_Invite')->middleware('adminVisitor');
-            Route::match(['GET', 'POST'], '/status/{user}', [AdminUserController::class, 'backend_Users_Status'])->name('backend_Users_Status')->middleware('adminVisitor');
-            Route::match(['GET', 'POST'], '/destory/{user}', [AdminUserController::class, 'backend_Users_Destory'])->name('backend_Users_Destory')->middleware('adminVisitor');
+            Route::post('/status/{user}', [AdminUserController::class, 'backend_Users_Status'])->name('backend_Users_Status')->middleware('adminVisitor');
+            Route::post('/destory/{user}', [AdminUserController::class, 'backend_Users_Destory'])->name('backend_Users_Destory')->middleware('adminVisitor');
         });
         #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
         #=====>[ThemeWorlds]===>=>{ARI}===>(AdminUserController )==> # [{( END )}] <== BACKEND ==>
@@ -1080,8 +1080,8 @@ Route::group(['prefix' => 'admin'], function () {
             Route::post('/store', [AdminTeamsController::class, 'backend_Teams_Store'])->name('backend_Teams_Store')->middleware('adminVisitor');
             Route::get('/edit/{team}', [AdminTeamsController::class, 'backend_Teams_Edit'])->name('backend_Teams_Edit');
             Route::post('/update/{team}', [AdminTeamsController::class, 'backend_Teams_Update'])->name('backend_Teams_Update')->middleware('adminVisitor');
-            Route::get('/status/{team}', [AdminTeamsController::class, 'backend_Teams_Status'])->name('backend_Teams_Status')->middleware('adminVisitor');
-            Route::get('/destory/{team}', [AdminTeamsController::class, 'backend_Teams_Destory'])->name('backend_Teams_Destory')->middleware('adminVisitor');
+            Route::post('/status/{team}', [AdminTeamsController::class, 'backend_Teams_Status'])->name('backend_Teams_Status')->middleware('adminVisitor');
+            Route::post('/destory/{team}', [AdminTeamsController::class, 'backend_Teams_Destory'])->name('backend_Teams_Destory')->middleware('adminVisitor');
         });
         # ===========>> =========>>> ===========>>>> ============>>>>> ===========<>
         #=====>[ISHA]===>=>{ARI}===>( AdminTeamsController )==> # [{( END )}] <== BACKEND ==>
@@ -1134,7 +1134,7 @@ Route::group(['prefix' => 'admin'], function () {
             #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
             Route::group(['prefix' => 'sitemap'], function () {
                 Route::get('/', [SettingsSitemapController::class, 'admin_Settings_Sitemap'])->name('admin_Settings_Sitemap');
-                Route::get('/update', [SettingsSitemapController::class, 'admin_Settings_Sitemap_Generate'])->name('admin_Settings_Sitemap_Generate')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/update', [SettingsSitemapController::class, 'admin_Settings_Sitemap_Generate'])->name('admin_Settings_Sitemap_Generate')->middleware('adminVisitor', 'adminSuperadmin');
             });
             #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
             #=====>[ThemeWorlds]===>=>{ARI}===>( SettingsSitemapController  )==> # [{( END )}] <== BACKEND ==>
@@ -1146,19 +1146,19 @@ Route::group(['prefix' => 'admin'], function () {
             #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
             Route::group(['prefix' => 'cache'], function () {
                 Route::get('/', [SettingsCacheController::class, 'admin_Settings_Cache'])->name('admin_Settings_Cache');
-                Route::get('/config-clear', [SettingsCacheController::class, 'admin_Settings_ConfigClear'])->name('admin_Settings_ConfigClear')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/cache-clear', [SettingsCacheController::class, 'admin_Settings_CacheClear'])->name('admin_Settings_CacheClear')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/route-clear', [SettingsCacheController::class, 'admin_Settings_RouteClear'])->name('admin_Settings_RouteClear')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/view-clear', [SettingsCacheController::class, 'admin_Settings_ViewClear'])->name('admin_Settings_ViewClear')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/event-clear', [SettingsCacheController::class, 'admin_Settings_EventClear'])->name('admin_Settings_EventClear')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/optimize-clear', [SettingsCacheController::class, 'admin_Settings_OptimizeClear'])->name('admin_Settings_OptimizeClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/config-clear', [SettingsCacheController::class, 'admin_Settings_ConfigClear'])->name('admin_Settings_ConfigClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/cache-clear', [SettingsCacheController::class, 'admin_Settings_CacheClear'])->name('admin_Settings_CacheClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/route-clear', [SettingsCacheController::class, 'admin_Settings_RouteClear'])->name('admin_Settings_RouteClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/view-clear', [SettingsCacheController::class, 'admin_Settings_ViewClear'])->name('admin_Settings_ViewClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/event-clear', [SettingsCacheController::class, 'admin_Settings_EventClear'])->name('admin_Settings_EventClear')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/optimize-clear', [SettingsCacheController::class, 'admin_Settings_OptimizeClear'])->name('admin_Settings_OptimizeClear')->middleware('adminVisitor', 'adminSuperadmin');
 
-                Route::get('/config-cache', [SettingsCacheController::class, 'admin_Settings_ConfigCache'])->name('admin_Settings_ConfigCache')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/cache-cache', [SettingsCacheController::class, 'admin_Settings_CacheCache'])->name('admin_Settings_CacheCache')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/route-cache', [SettingsCacheController::class, 'admin_Settings_RouteCache'])->name('admin_Settings_RouteCache')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/view-cache', [SettingsCacheController::class, 'admin_Settings_ViewCache'])->name('admin_Settings_ViewCache')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/event-cache', [SettingsCacheController::class, 'admin_Settings_EventCache'])->name('admin_Settings_EventCache')->middleware('adminVisitor', 'adminSuperadmin');
-                Route::get('/optimize', [SettingsCacheController::class, 'admin_Settings_Optimize'])->name('admin_Settings_Optimize')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/config-cache', [SettingsCacheController::class, 'admin_Settings_ConfigCache'])->name('admin_Settings_ConfigCache')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/cache-cache', [SettingsCacheController::class, 'admin_Settings_CacheCache'])->name('admin_Settings_CacheCache')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/route-cache', [SettingsCacheController::class, 'admin_Settings_RouteCache'])->name('admin_Settings_RouteCache')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/view-cache', [SettingsCacheController::class, 'admin_Settings_ViewCache'])->name('admin_Settings_ViewCache')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/event-cache', [SettingsCacheController::class, 'admin_Settings_EventCache'])->name('admin_Settings_EventCache')->middleware('adminVisitor', 'adminSuperadmin');
+                Route::post('/optimize', [SettingsCacheController::class, 'admin_Settings_Optimize'])->name('admin_Settings_Optimize')->middleware('adminVisitor', 'adminSuperadmin');
             });
             #=====>[ThemeWorlds]=================>=>{ARI}======> # [{( = )}] ==>
             #=====>[ThemeWorlds]===>=>{ARI}===>( SettingsCacheController  )==> # [{( END )}] <== BACKEND ==>

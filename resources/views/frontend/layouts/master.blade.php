@@ -954,6 +954,29 @@
                 transform: none !important;
             }
         }
+
+        /* Keep the opened assistant panel fully inside short desktop and mobile viewports. */
+        .psfm-ai-assistant.is-open .psfm-ai-panel,
+        .psfm-ai-assistant.is-open.is-home-page .psfm-ai-panel,
+        .psfm-ai-assistant.is-open.is-conversion-critical-page .psfm-ai-panel {
+            max-height: min(520px, calc(100vh - 170px)) !important;
+        }
+
+        @media (max-width: 575.98px) {
+            .psfm-ai-assistant.is-open .psfm-ai-panel,
+            .psfm-ai-assistant.is-open.is-home-page .psfm-ai-panel,
+            .psfm-ai-assistant.is-open.is-conversion-critical-page .psfm-ai-panel {
+                max-height: min(480px, calc(100vh - 154px)) !important;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .psfm-ai-assistant,
+            .psfm-ai-assistant.is-home-page,
+            .psfm-ai-assistant.is-conversion-critical-page {
+                z-index: 2147483002 !important;
+            }
+        }
     </style>
     <link rel="stylesheet" href="{{ asset($psfmPublicPolishCssPath) }}?v={{ $psfmAssetVersion($psfmPublicPolishCssPath) }}">
     <!-- Sweet Alert JS -->

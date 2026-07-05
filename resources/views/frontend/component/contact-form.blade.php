@@ -3,7 +3,13 @@
         $marketOptions = trans('site.contact.market_options');
         $marketOptions = is_array($marketOptions) ? $marketOptions : \App\Support\LeadMarket::marketOptions();
         $requestedLocation = old('address', request('location'));
-        $cityPlaceholder = app()->getLocale() === 'ar'
+        $isArabic = app()->getLocale() === 'ar';
+        $contactText = static function (string $key, string $fallback): string {
+            $translated = __($key);
+
+            return $translated === $key ? $fallback : $translated;
+        };
+        $cityPlaceholder = $isArabic
             ? 'مثال: جدة - حي الفيصلية، الرياض، الدمام'
             : 'Example: Jeddah - Al Faisaliyyah, Riyadh, Dammam';
     @endphp
@@ -68,7 +74,7 @@
         <label class="text-dark form-label" for="reason">{{ __('site.contact.required_service') }} <span class="text-danger">*</span></label>
         <select name="reason" id="reason" class="form-select text-dark" autocomplete="off" required>
             <option value="">{{ __('site.contact.service_options.placeholder') }}</option>
-            <option value="Integrated Facility Management (IFM)">{{ __('site.contact.service_options.integrated_ifm') }}</option>
+            <option value="Integrated Facility Management (IFM)">{{ $contactText('site.contact.service_options.integrated_ifm', $isArabic ? 'إدارة مرافق متكاملة (IFM)' : 'Integrated Facility Management (IFM)') }}</option>
             <option value="Facility Management">{{ __('site.contact.service_options.facility_management') }}</option>
             <option value="Manpower Supply">{{ __('site.contact.service_options.manpower_supply') }}</option>
             <option value="Recruitment & Workforce Supply Services">{{ __('site.contact.service_options.recruitment_workforce') }}</option>
@@ -117,9 +123,9 @@
     </div>
 
     <div class="mb-3 col-12">
-        <label class="form-label" for="ifm_scope_details">{{ __('site.contact.ifm_scope_details') }}</label>
-        <textarea class="form-control" name="ifm_scope_details" id="ifm_scope_details" rows="3" maxlength="1500" placeholder="{{ __('site.contact.ifm_scope_placeholder') }}" autocomplete="off"></textarea>
-        <div class="form-text">{{ __('site.contact.ifm_scope_help') }}</div>
+        <label class="form-label" for="ifm_scope_details">{{ $contactText('site.contact.ifm_scope_details', $isArabic ? 'تفاصيل نطاق IFM المتكامل' : 'Turnkey IFM Scope Details') }}</label>
+        <textarea class="form-control" name="ifm_scope_details" id="ifm_scope_details" rows="3" maxlength="1500" placeholder="{{ $contactText('site.contact.ifm_scope_placeholder', $isArabic ? 'مثال: تضمين مكافحة الحشرات، صيانة HVAC الشهرية، الطوارئ، المعدات، المستهلكات، النقل، السكن، التصاريح، وإنهاء الحشد.' : 'Example: include pest control, monthly HVAC PPM visits, contingency callouts, equipment, consumables, transport, accommodation, permits, and demobilization.') }}" autocomplete="off"></textarea>
+        <div class="form-text">{{ $contactText('site.contact.ifm_scope_help', $isArabic ? 'لطلبات إدارة المرافق المتكاملة أو المواقع البعيدة، وضح ما يجب إدراجه أو استثناؤه قبل تجهيز عرض السعر.' : 'For integrated facility management or remote-site RFQs, confirm what must be included or excluded before PSFM prepares the quotation.') }}</div>
     </div>
 
     <div class="mb-3 col-12 col-md-6">

@@ -8,6 +8,7 @@
     <meta name="keywords" content="">
     <meta name="author" content="Premium Support Facility Management Company Ltd">
     <meta name="robots" content="noindex,nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Favicon icon-->
     @php
         $logo = \App\Support\AdminBrandAssets::logo();
@@ -148,6 +149,73 @@
     <script src="{{ $backendAsset('js/vendors/chart.js') }}"></script>
     <script src="{{ $backendAsset('libs/flatpickr/dist/flatpickr.min.js') }}"></script>
     <script src="{{ $backendAsset('js/vendors/flatpickr.js') }}"></script>
+    <script>
+        document.addEventListener('click', function (event) {
+            var anchor = event.target.closest('a[href]');
+
+            if (!anchor) {
+                return;
+            }
+
+            var href = anchor.getAttribute('href');
+
+            if (!href) {
+                return;
+            }
+
+            var url;
+
+            try {
+                url = new URL(href, window.location.origin);
+            } catch (error) {
+                return;
+            }
+
+            if (url.origin !== window.location.origin || !url.pathname.startsWith('/admin/dashboard/')) {
+                return;
+            }
+
+            var postOnlyPatterns = [
+                /\/status\/[^/]+\/?$/,
+                /\/destory\/[^/]+\/?$/,
+                /\/destroy\/[^/]+\/?$/,
+                /\/settings\/sitemap\/update\/?$/,
+                /\/settings\/cache\/(?:config-clear|cache-clear|route-clear|view-clear|event-clear|optimize-clear|config-cache|cache-cache|route-cache|view-cache|event-cache|optimize)\/?$/
+            ];
+
+            if (!postOnlyPatterns.some(function (pattern) { return pattern.test(url.pathname); })) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            if ((/\/(?:destory|destroy)\//.test(url.pathname) || /\/settings\/(?:sitemap|cache)\//.test(url.pathname))
+                && !window.confirm('Please confirm this admin action.')) {
+                return;
+            }
+
+            var token = document.querySelector('meta[name="csrf-token"]');
+
+            if (!token) {
+                return;
+            }
+
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url.href;
+            form.style.display = 'none';
+
+            var csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = token.getAttribute('content');
+
+            form.appendChild(csrfInput);
+            document.body.appendChild(form);
+            form.submit();
+        }, true);
+    </script>
 
 </body>
 

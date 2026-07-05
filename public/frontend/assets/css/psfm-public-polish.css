@@ -3503,3 +3503,41 @@ html body .main .blog-area.psfm-blog-area section.psfm-blog-empty-state .psfm-bl
     border-color: #07172c !important;
     color: #ffffff !important;
 }
+
+/* Final assistant viewport and stacking guard; this stylesheet loads after critical assistant CSS. */
+.psfm-ai-assistant.is-open .psfm-ai-panel,
+.psfm-ai-assistant.is-open.is-home-page .psfm-ai-panel,
+.psfm-ai-assistant.is-open.is-conversion-critical-page .psfm-ai-panel {
+    max-height: min(520px, calc(100vh - 170px)) !important;
+}
+
+@media (max-width: 991.98px) {
+    body .psfm-ai-assistant,
+    body .psfm-ai-assistant.is-home-page,
+    body .psfm-ai-assistant.is-mobile-compact-page,
+    body .psfm-ai-assistant.is-conversion-critical-page {
+        z-index: 2147483002 !important;
+    }
+
+    body .psfm-ai-assistant:not(.is-open),
+    body .psfm-ai-assistant.is-home-page:not(.is-open),
+    body .psfm-ai-assistant.is-mobile-compact-page:not(.is-open),
+    body .psfm-ai-assistant.is-conversion-critical-page:not(.is-open) {
+        top: calc(100vh - 138px) !important;
+        bottom: auto !important;
+    }
+
+    html[dir="rtl"] body .psfm-ai-assistant,
+    body .psfm-ai-assistant[dir="rtl"] {
+        right: auto !important;
+        left: 10px !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .psfm-ai-assistant.is-open .psfm-ai-panel,
+    .psfm-ai-assistant.is-open.is-home-page .psfm-ai-panel,
+    .psfm-ai-assistant.is-open.is-conversion-critical-page .psfm-ai-panel {
+        max-height: min(480px, calc(100vh - 154px)) !important;
+    }
+}
