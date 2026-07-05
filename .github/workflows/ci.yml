@@ -1,0 +1,83 @@
+name: PSFM Laravel CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  laravel:
+    name: Laravel and frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      APP_ENV: testing
+      APP_DEBUG: false
+      APP_URL: http://localhost
+      DB_CONNECTION: sqlite
+      DB_DATABASE: database/database.sqlite
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      OPENAI_API_KEY: ""
+      PSFM_AGENTS_SDK_ENABLED: false
+      CAMPAIGN_STUDIO_ENABLED: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: bcmath, ctype, curl, dom, fileinfo, filter, gd, intl, json, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Prepare Laravel environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          mkdir -p database
+          touch database/database.sqlite
+
+      - name: Validate Laravel routes
+        run: |
+          php artisan route:list --path=ai-assistant
+          php artisan route:list --path=contact
+
+      - name: Run database migrations
+        run: php artisan migrate --force
+
+      - name: Run focused PHP smoke tests
+        run: |
+          php artisan test \
+            tests/Feature/AiAssistantOpenAiTest.php \
+            tests/Feature/WebsiteAssistantLeadTest.php \
+            tests/Unit/OpenAiResponsesClientTest.php
+
+      - name: Build frontend assets
+        run: npm run build --if-present
+
+      - name: Validate PSFM Agents SDK contract
+        run: npm run agent:psfm:dry-run --if-present
